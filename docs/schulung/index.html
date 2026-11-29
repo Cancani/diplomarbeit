@@ -363,8 +363,8 @@ const STEPS = [
     [A + 'status --name {name}']],
   ['Zurücksetzen, falls nötig', 'Die Maschine wird neu erstellt, Daten darin gehen verloren.',
     [A + 'reset --name {name}']],
-  ['Abbauen', 'Nach dem Unterricht entfernt `delete` die Maschine vollständig.',
-    [A + 'delete --name {name}']]];
+  ['Abbauen', 'Nach dem Unterricht entfernt `delete` die Maschine vollständig. Danach zeigt der Status «Gespeicherter Zustand: Nicht vorhanden».',
+    [A + 'delete --name {name}', A + 'status --name {name}']]];
 const validName = n => ID.test(n) && n.length <= 63;
 function renderSteps() {
   const raw = $('lname').value.trim(), ok = validName(raw), nm = ok ? raw : '<Name>';
