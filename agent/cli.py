@@ -112,7 +112,7 @@ def build_parser():
                                  help='Zielplattform')
             command.add_argument('--operation-id', help=OPERATION_ID_HELP)
             command.add_argument('--parallel', type=vm_count, default=1,
-                                 help='Gleichzeitige KubeVirt-Erstellungsaufträge (Standard: 1).')
+                                 help='Gleichzeitige Erstellungsaufträge (Standard: 1).')
             command.add_argument('--timeout-seconds', type=positive_seconds, default=900,
                                  help='Gesamte Zeitgrenze bis zur HTTP-Bereitschaft (Standard: 900)')
         if name in ('reset', 'delete'):
@@ -177,9 +177,8 @@ def run(args):
     if args.operation == 'status' and args.run_id is None:
         return overview(config, args.platform, args.json, args.all)
     if args.operation == 'create':
-        if args.parallel > args.count or (args.parallel > 1 and args.platform != 'kubevirt'):
-            print('--parallel darf bei KubeVirt höchstens --count sein und muss bei AWS 1 sein.',
-                  file=sys.stderr)
+        if args.parallel > args.count:
+            print('--parallel darf höchstens --count sein.', file=sys.stderr)
             return 1
         if not args.definition.is_file():
             print(f'Ungültig: Die Datei {args.definition} wurde nicht gefunden.', file=sys.stderr)

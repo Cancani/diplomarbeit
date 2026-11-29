@@ -237,6 +237,50 @@ class AgentCliTests(unittest.TestCase):
             with store.connection() as connection:
                 self.assertEqual(connection.execute('SELECT COUNT(*) FROM runs').fetchone()[0], MAX_VMS)
 
+    def test_parallel_create_also_overlaps_on_aws(self):
+        with tempfile.TemporaryDirectory() as folder:
+            config = Path(folder)/'aws.yaml'
+            config.write_text(yaml.safe_dump({
+                'stateFile': 'state.sqlite3',
+                'adapters': {'aws': {'command': 'unused', 'args': [], 'timeoutSeconds': 30}},
+            }), encoding='utf-8')
+            args = build_parser().parse_args([
+                '--config', str(config), 'create', str(ROOT/'modell/beispiele/referenz.yaml'),
+                '--platform', 'aws', '--name', 'gruppe', '--count', '3', '--parallel', '2',
+            ])
+            first_pair = Barrier(2, timeout=5)
+            platforms = []
+
+            def create(config, run_id, operation_id, platform, model, timeout, *, cancel):
+                platforms.append(platform)
+                if run_id in ('gruppe-1', 'gruppe-2'):
+                    first_pair.wait()
+                emit('create_started', run_id, operation_id)
+
+            output = StringIO()
+            with patch('agent.lebenszyklus.create', side_effect=create), redirect_stdout(output):
+                self.assertEqual(run(args), 0)
+        self.assertEqual(platforms, ['aws'] * 3)
+        for run_id in ('gruppe-1', 'gruppe-2', 'gruppe-3'):
+            self.assertIn(f'[{run_id}] Lernumgebung wird erstellt.', output.getvalue())
+
+    def test_parallel_above_count_is_rejected(self):
+        with tempfile.TemporaryDirectory() as folder:
+            config = Path(folder)/'config.yaml'
+            config.write_text(yaml.safe_dump({'stateFile': 'state.sqlite3', 'adapters': {
+                platform: {'command': 'unused', 'args': [], 'timeoutSeconds': 30}
+                for platform in ('kubevirt', 'aws')}}), encoding='utf-8')
+            for platform in ('kubevirt', 'aws'):
+                with self.subTest(platform=platform), patch('agent.lebenszyklus.create') as create, \
+                        redirect_stderr(StringIO()) as stderr:
+                    args = build_parser().parse_args([
+                        '--config', str(config), 'create', str(ROOT/'modell/beispiele/referenz.yaml'),
+                        '--platform', platform, '--name', 'gruppe', '--count', '2', '--parallel', '3',
+                    ])
+                    self.assertEqual(run(args), 1)
+                    self.assertIn('--parallel darf höchstens --count sein.', stderr.getvalue())
+                    create.assert_not_called()
+
     def test_valid_create_reports_adapter_start_failure(self):
         with tempfile.TemporaryDirectory() as folder:
             config = Path(folder)/'config.yaml'
