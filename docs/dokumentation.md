@@ -17,7 +17,7 @@
 
 Ich habe eine Referenzumgebung mit derselben YAML-Datei auf KubeVirt und AWS EC2 bereitgestellt. Der Python-Agent prüft die Datei mit einem JSON-Schema und speichert die Definition sowie die Ressourcen-IDs in SQLite, die Plattformadapter spricht er über MCP an. Auf beiden Plattformen habe ich die VM erstellt, den HTTP-Testdienst geprüft, die Umgebung aus der gespeicherten Definition neu aufgebaut und die Testressourcen entfernt.
 
-Auf KubeVirt habe ich unter anderem geprüft, wie sich ein hart beendeter Agentenprozess und eine verzögerte Adapterantwort auf einen Reset auswirken. Im AWS Learner Lab habe ich einen Reset nach Ctrl+C mit derselben Operationskennung fortgesetzt. Mehrere Lernumgebungen lassen sich auf beiden Plattformen als Gruppe erstellen, zurücksetzen und abbauen; ein unterbrochener Gruppenauftrag wird mit der gemeinsamen Operationskennung fortgesetzt. Die Nachweise stehen bei den jeweiligen [KubeVirt-](#55-funktionsprufung-des-lokalen-agenten) und [AWS-Funktionsprüfungen](#56-funktionsprufung-des-aws-agenten).
+Auf KubeVirt habe ich unter anderem geprüft, wie sich ein hart beendeter Agentenprozess und eine verzögerte Adapterantwort auf einen Reset auswirken. Im AWS Learner Lab habe ich einen Reset nach Ctrl+C mit derselben Operationskennung fortgesetzt. Mehrere Lernumgebungen lassen sich auf beiden Plattformen als Gruppe erstellen, zurücksetzen und abbauen; ein unterbrochener Gruppenauftrag wird mit der gemeinsamen Operationskennung fortgesetzt. Mit `--parallel` starten die Erstellungen einer Gruppe auf beiden Plattformen gleichzeitig. Die Nachweise stehen bei den jeweiligen [KubeVirt-](#55-funktionsprufung-des-lokalen-agenten) und [AWS-Funktionsprüfungen](#56-funktionsprufung-des-aws-agenten).
 
 Für LernMAAS habe ich drei Basisläufe erfasst. Der Median vom Start des Aufbaus bis zur ersten erfolgreichen HTTP-Antwort betrug 692,909 s. Die [Diskussion](#6-diskussion-des-bisherigen-ergebnisses) ordnet die Funktionsnachweise und die Grenzen des Vergleichs ein.
 
@@ -1672,7 +1672,7 @@ Für eine unabhängige Abbaukontrolle werden vor delete die UIDs und Speichermet
 
 #### Mehrere Lernumgebungen erstellen
 
-Mit `--count` werden mehrere Läufe aus derselben Definition erstellt. Auf KubeVirt legt `--parallel` fest, wie viele Starts gleichzeitig laufen. Das folgende Beispiel erstellt `kv-parallel-1` und `kv-parallel-2`:
+Mit `--count` werden mehrere Läufe aus derselben Definition erstellt. Wie viele Starts gleichzeitig laufen, legt auf beiden Plattformen `--parallel` fest. Das folgende Beispiel erstellt `kv-parallel-1` und `kv-parallel-2`:
 
 ```bash
 python -m agent create modell/beispiele/referenz.yaml --platform kubevirt \
@@ -2108,6 +2108,8 @@ In weiteren Funktionsläufen habe ich den Abbruch während der Erstellung, den h
 In einem von zwei Gruppenläufen meldete der Abbau der zweiten Lernumgebung einmal `resource_conflict`. Die anschliessende Statusabfrage zeigte eine laufende Instanz mit den erwarteten Ressourcen, und die Wiederholung von delete entfernte die Lernumgebung vollständig. Die Ursache ist nicht geklärt.
 
 Die Live-Tests der Wiederaufnahme decken damit Ctrl+C während der Erstellung und des Abbaus sowie den harten Agentenabbruch während des Abbaus ab. Die Fortsetzung nach Timeouts in der Abbau- und Erstellungsphase ist zusätzlich automatisiert geprüft. Auch diese Läufe sind Funktionsprüfungen auf Grundlage der Konsolenausgaben.
+
+Seit Commit `9f27881` lässt die Kommandozeile `--parallel` auch auf AWS zu. Am 29.11.2026 habe ich zwei Gruppen mit je zwei Lernumgebungen und `--parallel 2` erstellt. In beiden Läufen starteten die zwei Erstellungen gleichzeitig, beide Maschinen erreichten VM- und HTTP-Bereitschaft, und der Befehl endete nach 81 s beziehungsweise 50 s. Der Abbau lief nacheinander und dauerte in beiden Läufen 399 s. Danach zeigte der Status für alle vier Maschinen `Nicht vorhanden` und keine zugehörigen Ressourcen. Die direkte AWS-Abfrage lieferte leere Listen für nicht beendete Instanzen, Volumes, Netzwerkschnittstellen und Security Groups ausser `default`. Die Dauer stammt aus den Zeitstempeln vor und nach jedem Befehl. Einen Abbruch während gleichzeitiger Starts habe ich auf AWS nicht geprüft.
 
 ## 6 Diskussion des bisherigen Ergebnisses
 
