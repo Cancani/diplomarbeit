@@ -80,6 +80,8 @@ input:disabled{background:var(--pale);color:var(--mute)}
 .what{margin:10px 0 0;padding:0;list-style:none}
 .small{font:14px Arial,Helvetica,sans-serif;min-height:34px;padding:0 12px;background:#fff;color:var(--ink);border:1px solid var(--ink);cursor:pointer}
 .small:hover{border-color:var(--red);color:var(--red)}
+.small:disabled{opacity:.4;cursor:not-allowed}
+.namebar{max-width:380px;margin:22px 0 4px}
 .steps{list-style:none;counter-reset:s;margin:24px 0 22px;padding:0;border-bottom:1px solid var(--rule)}
 .steps>li{counter-increment:s;display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;padding:20px 0;border-top:1px solid var(--rule)}
 .steps>li::before{content:counter(s);color:var(--red);font-weight:700;font-size:30px;line-height:1}
@@ -148,13 +150,21 @@ SSH: 192.0.2.10, Port 32718</pre>
 </section>
 
 <nav class="nav" aria-label="Abschnitte"><div class="wrap">
-  <a href="#baukasten">Baukasten</a><a href="#ablauf">Ablauf</a><a href="#status">Status</a><a href="#gruppe">Gruppen</a><a href="#probleme">Probleme</a><a href="#grenzen">Grenzen</a>
+  <a href="#ablauf">Ablauf</a><a href="#baukasten">Baukasten</a><a href="#status">Status</a><a href="#gruppe">Gruppen</a><a href="#probleme">Probleme</a><a href="#grenzen">Grenzen</a>
 </div></nav>
 
 <main>
+<section class="sec" id="ablauf"><div class="wrap">
+  <h2>Ablauf für eine Lektion</h2>
+  <p>Für eine Lektion mit einer Testmaschine gehen Sie so vor. Tragen Sie zuerst den Namen Ihrer Maschine ein, die Befehle in den Schritten übernehmen ihn.</p>
+  <div class="namebar"><label class="lab" for="lname">Name der Maschine</label><input type="text" id="lname" value="demo-01" spellcheck="false" autocapitalize="off"><div class="err" id="e-lname" aria-live="polite"></div></div>
+  <ol class="steps" id="steps"></ol>
+  <p>Die Plattform geben Sie nur bei <code>create</code> an, die übrigen Befehle lesen sie aus dem gespeicherten Zustand. Eine kurze Hilfe zu jedem Befehl zeigt zum Beispiel <code>python -m agent reset --help</code>.</p>
+</div></section>
+
 <section class="sec" id="baukasten"><div class="wrap">
   <h2>Befehlsbaukasten</h2>
-  <p>Wählen Sie Aktion, Plattform und Name. Der Baukasten setzt daraus den passenden Befehl zusammen. Alle Befehle laufen auf dem Agentenhost im Verzeichnis <code>~/diplomarbeit</code>, nachdem Sie die Python-Umgebung mit <code>source .venv/bin/activate</code> aktiviert haben.</p>
+  <p>Für alle anderen Fälle setzt der Baukasten den passenden Befehl zusammen, zum Beispiel für AWS, für Gruppen oder zum Fortsetzen eines Auftrags. Wählen Sie Aktion, Plattform und Name. Die Befehle laufen wie im Ablauf auf dem Agentenhost im Verzeichnis <code>~/diplomarbeit</code>.</p>
   <div class="tool">
     <form class="panel" id="form" autocomplete="off">
       <div class="field"><span class="lab">Aktion</span><div class="seg mono" id="act" role="group" aria-label="Aktion">
@@ -172,7 +182,7 @@ SSH: 192.0.2.10, Port 32718</pre>
       <div class="field" id="f-name"><label class="lab" for="name">Name der Maschine</label><input type="text" id="name" value="demo-01" spellcheck="false" autocapitalize="off"><div class="err" id="e-name" aria-live="polite"></div></div>
       <div class="row2" id="f-num">
         <div class="field"><label class="lab" for="count">Anzahl Maschinen</label><input type="number" id="count" min="1" max="30" value="1"><div class="err" id="e-count" aria-live="polite"></div></div>
-        <div class="field" id="f-par"><label class="lab" for="par">Davon gleichzeitig</label><input type="number" id="par" min="1" max="30" value="1" aria-describedby="h-par"><div class="hint" id="h-par">Nur auf KubeVirt</div></div>
+        <div class="field" id="f-par"><label class="lab" for="par">Davon gleichzeitig</label><input type="number" id="par" min="1" max="30" value="1" aria-describedby="h-par"><div class="hint" id="h-par">Auf AWS entstehen die Maschinen nacheinander.</div></div>
       </div>
       <label class="check" id="f-all"><input type="checkbox" id="all">Auch abgebaute Maschinen zeigen</label>
       <label class="check" id="f-resume"><input type="checkbox" id="resume">Unterbrochenen Auftrag fortsetzen</label>
@@ -186,13 +196,6 @@ SSH: 192.0.2.10, Port 32718</pre>
       <ul class="what" id="what"></ul>
     </div>
   </div>
-</div></section>
-
-<section class="sec" id="ablauf"><div class="wrap">
-  <h2>Ablauf für eine Lektion</h2>
-  <p>Für eine Lektion mit einer Testmaschine gehen Sie so vor.</p>
-  <ol class="steps" id="steps"></ol>
-  <p>Die Plattform geben Sie nur bei <code>create</code> an, die übrigen Befehle lesen sie aus dem gespeicherten Zustand. Eine kurze Hilfe zu jedem Befehl zeigt zum Beispiel <code>python -m agent reset --help</code>.</p>
 </div></section>
 
 <section class="sec" id="status"><div class="wrap">
@@ -272,7 +275,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('button[data-copy]');
   if (b && !b.disabled) copyText(b.dataset.copy, b);
 });
-const line = cmd => `<div class="cmdline"><code>${esc(cmd)}</code><button type="button" class="small" data-copy="${esc(cmd)}">Kopieren</button></div>`;
+const line = (cmd, off) => `<div class="cmdline"><code>${esc(cmd)}</code><button type="button" class="small" data-copy="${esc(cmd)}"${off ? ' disabled' : ''}>Kopieren</button></div>`;
 
 const S = {act: 'create', plat: 'kubevirt', scope: 'one'};
 const CHANGING = ['create', 'reset', 'delete'];
@@ -350,20 +353,31 @@ $('form').addEventListener('change', e => { if (e.target.id === 'count' || e.tar
 $('form').addEventListener('submit', e => e.preventDefault());
 
 const STEPS = [
+  ['Am Agentenhost anmelden', 'Verbinden Sie zuerst das VPN ins HF-Labor. Danach melden Sie sich mit Ihrem privaten Schlüssel auf dem Agentenhost an.',
+    ['ssh -i <privater Schlüssel> ubuntu@10.1.24.5']],
   ['Vorbereiten', 'Python-Umgebung aktivieren, die Plattform prüfen und nachsehen, ob der gewünschte Name noch frei ist.',
     ['cd ~/diplomarbeit && source .venv/bin/activate', A + 'platform-status --platform kubevirt', A + 'status']],
   ['Erstellen', 'Der Agent wartet, bis der Testdienst antwortet. Das dauert einige Minuten.',
-    [A + 'create modell/beispiele/referenz.yaml --platform kubevirt --name demo-01']],
+    [A + 'create modell/beispiele/referenz.yaml --platform kubevirt --name {name}']],
   ['Prüfen', 'Die Ausgabe muss «HTTP-Dienst: Bereit» zeigen und nennt die Adressen für HTTP und SSH.',
-    [A + 'status --name demo-01']],
+    [A + 'status --name {name}']],
   ['Zurücksetzen, falls nötig', 'Die Maschine wird neu erstellt, Daten darin gehen verloren.',
-    [A + 'reset --name demo-01']],
+    [A + 'reset --name {name}']],
   ['Abbauen', 'Nach dem Unterricht entfernt `delete` die Maschine vollständig.',
-    [A + 'delete --name demo-01']]];
-$('steps').innerHTML = STEPS.map(s => `<li><div><h3>${esc(s[0])}</h3><p>${fmt(s[1])}</p>${s[2].map(line).join('')}</div></li>`).join('');
+    [A + 'delete --name {name}']]];
+const validName = n => ID.test(n) && n.length <= 63;
+function renderSteps() {
+  const raw = $('lname').value.trim(), ok = validName(raw), nm = ok ? raw : '<Name>';
+  $('e-lname').textContent = ok ? '' : (raw ? 'Erlaubt sind Kleinbuchstaben, Ziffern und einzelne Bindestriche, höchstens 63 Zeichen. Beispiel: demo-01' : 'Bitte einen Namen angeben.');
+  $('steps').innerHTML = STEPS.map(s => `<li><div><h3>${esc(s[0])}</h3><p>${fmt(s[1])}</p>${s[2].map(c => line(c.replace('{name}', nm), !ok && c.includes('{name}'))).join('')}</div></li>`).join('');
+  renderStat(ok ? raw : 'demo-01');
+  tokenize();
+}
+$('lname').addEventListener('input', () => { $('name').value = $('lname').value; renderSteps(); build() });
+$('name').addEventListener('input', () => { $('lname').value = $('name').value; renderSteps() });
 
 const STAT = [
-  ['Maschine: demo-01', 'Der Name, den Sie beim Erstellen gewählt haben.'],
+  ['Maschine: {name}', 'Der Name, den Sie beim Erstellen gewählt haben.'],
   ['Auftrag: 8e3b41c7f02a49d5b6c1e97a04d23f6b', 'Kennung des letzten Auftrags, nur zum Fortsetzen nach einem Abbruch nötig.'],
   ['Gespeicherter Zustand: Bereit', 'Was der Agent zuletzt festgehalten hat, etwa Bereit, Wird erstellt oder Fehler.'],
   ['VM: Läuft', 'Zustand der virtuellen Maschine auf der Plattform.'],
@@ -373,7 +387,9 @@ const STAT = [
   ['Zugehörige Ressourcen: 7 (Ausführung 2, Speicher 3, Netzwerk 2)', 'Weitere Ressourcen für Ausführung, Speicher und Netzwerk.'],
   ['HTTP: http://192.0.2.10:31119/', 'Adresse des Testdienstes.'],
   ['SSH: 192.0.2.10, Port 32718', 'Host und Port für den Zugang.']];
-$('stat').innerHTML = STAT.map(r => `<tr${r[2] ? ' class="key"' : ''}><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('');
+function renderStat(nm) {
+  $('stat').innerHTML = STAT.map(r => `<tr${r[2] ? ' class="key"' : ''}><td>${esc(r[0].replace('{name}', nm))}</td><td>${esc(r[1])}</td></tr>`).join('');
+}
 
 const GROUP = [
   ['Drei Maschinen gleichzeitig erstellen', 'create modell/beispiele/referenz.yaml --platform kubevirt --name klasse --count 3 --parallel 3'],
@@ -407,6 +423,7 @@ function markNav() {
 }
 addEventListener('scroll', () => { if (!pending) { pending = true; requestAnimationFrame(markNav) } }, {passive: true});
 
+renderSteps();
 build();
 tokenize();
 markNav();
