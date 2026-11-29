@@ -159,7 +159,7 @@ SSH: 192.0.2.10, Port 32718</pre>
   <p>Für eine Lektion mit einer Testmaschine gehen Sie so vor. Tragen Sie zuerst den Namen Ihrer Maschine ein, die Befehle in den Schritten übernehmen ihn.</p>
   <div class="namebar"><label class="lab" for="lname">Name der Maschine</label><input type="text" id="lname" value="demo-01" spellcheck="false" autocapitalize="off"><div class="err" id="e-lname" aria-live="polite"></div></div>
   <ol class="steps" id="steps"></ol>
-  <p>Die Plattform geben Sie nur bei <code>create</code> an, die übrigen Befehle lesen sie aus dem gespeicherten Zustand. Eine kurze Hilfe zu jedem Befehl zeigt zum Beispiel <code>python -m agent reset --help</code>.</p>
+  <p>Die Plattform geben Sie bei <code>create</code> und <code>platform-status</code> an, die übrigen Befehle lesen sie aus dem gespeicherten Zustand. Eine kurze Hilfe zu jedem Befehl zeigt zum Beispiel <code>python -m agent reset --help</code>.</p>
 </div></section>
 
 <section class="sec" id="baukasten"><div class="wrap">
@@ -226,7 +226,7 @@ SSH: 192.0.2.10, Port 32718</pre>
 
 <section class="sec" id="grenzen"><div class="wrap">
   <h2>Grenzen des Proof of Concept</h2>
-  <p>Die Maschinen enthalten Ubuntu und den Testdienst, aber noch keine Modulsoftware. AWS läuft im AWS Academy Learner Lab, dessen Sitzungen zeitlich begrenzt sind. Bevor der Agent im Unterricht eingesetzt werden kann, müssen Zuständigkeiten, Berechtigungen und das Aufräumen nicht mehr benötigter Maschinen geregelt sein.</p>
+  <p>Die Maschinen enthalten Ubuntu und den Testdienst, aber noch keine Modulsoftware. Auf AWS laufen sie im AWS Academy Learner Lab. Dessen Sitzungen sind zeitlich begrenzt, und mehr als neun Instanzen gleichzeitig sind nicht möglich. Bevor der Agent im Unterricht eingesetzt werden kann, müssen Zuständigkeiten, Berechtigungen und das Aufräumen nicht mehr benötigter Maschinen geregelt sein.</p>
 </div></section>
 </main>
 
@@ -353,17 +353,17 @@ $('form').addEventListener('change', e => { if (e.target.id === 'count' || e.tar
 $('form').addEventListener('submit', e => e.preventDefault());
 
 const STEPS = [
-  ['Am Agentenhost anmelden', 'Verbinden Sie zuerst das VPN ins HF-Labor. Danach melden Sie sich mit Ihrem privaten Schlüssel auf dem Agentenhost an.',
+  ['Am Agentenhost anmelden', 'Verbinden Sie zuerst das VPN ins HF-Labor. Danach melden Sie sich mit Ihrem privaten Schlüssel auf dem Agentenhost an. Am vorbereiteten Arbeitsplatz ist dieser Schritt schon erledigt.',
     ['ssh -i <privater Schlüssel> ubuntu@10.1.24.5']],
   ['Vorbereiten', 'Python-Umgebung aktivieren, die Plattform prüfen und nachsehen, ob der gewünschte Name noch frei ist.',
     ['cd ~/diplomarbeit && source .venv/bin/activate', A + 'platform-status --platform kubevirt', A + 'status']],
   ['Erstellen', 'Der Agent wartet, bis der Testdienst antwortet. Das dauert einige Minuten.',
     [A + 'create modell/beispiele/referenz.yaml --platform kubevirt --name {name}']],
-  ['Prüfen', 'Die Ausgabe muss «HTTP-Dienst: Bereit» zeigen und nennt die Adressen für HTTP und SSH.',
-    [A + 'status --name {name}']],
+  ['Prüfen', 'Die Ausgabe muss «HTTP-Dienst: Bereit» zeigen und nennt die Adressen für HTTP und SSH. Mit Host und Port aus der Zeile SSH wechseln Sie in die Maschine, mit `exit` kehren Sie auf den Agentenhost zurück.',
+    [A + 'status --name {name}', 'ssh -p <Port> ubuntu@<Host>', 'exit']],
   ['Zurücksetzen, falls nötig', 'Die Maschine wird neu erstellt, Daten darin gehen verloren.',
     [A + 'reset --name {name}']],
-  ['Abbauen', 'Nach dem Unterricht entfernt `delete` die Maschine vollständig. Danach zeigt der Status «Gespeicherter Zustand: Nicht vorhanden».',
+  ['Abbauen', 'Nach dem Unterricht entfernt `delete` die Maschine vollständig. Danach zeigt der Status «Gespeicherter Zustand: Nicht vorhanden» und «Zugehörige Ressourcen: 0».',
     [A + 'delete --name {name}', A + 'status --name {name}']]];
 const validName = n => ID.test(n) && n.length <= 63;
 function renderSteps() {
