@@ -201,7 +201,7 @@ SSH: 192.0.2.10, Port 32718</pre>
   <table class="stat"><thead><tr><th scope="col">Zeile in der Ausgabe</th><th scope="col">Bedeutung</th></tr></thead><tbody id="stat"></tbody></table>
   <p>Eine laufende VM heisst noch nicht, dass die Lernenden arbeiten können. Massgebend ist die Zeile HTTP-Dienst.</p>
   <h3>Zugang in die Maschine</h3>
-  <p>Den Zugang öffnen Sie vom Agentenhost aus, Host und Port stehen in der Zeile SSH: <code>ssh -i &lt;privater Schlüssel&gt; -p &lt;Port&gt; ubuntu@&lt;Host&gt;</code>. Auf AWS gilt Port 22, dort entfällt <code>-p &lt;Port&gt;</code>. Nach einem Reset können sich Adresse und Port ändern.</p>
+  <p>Den Zugang öffnen Sie vom Agentenhost aus, Host und Port stehen in der Zeile SSH: <code>ssh -p &lt;Port&gt; ubuntu@&lt;Host&gt;</code>. Auf AWS gilt Port 22, dort entfällt <code>-p &lt;Port&gt;</code>. Den passenden Schlüssel verwendet SSH auf dem Agentenhost automatisch. Bei der ersten Anmeldung fragt SSH nach dem Host-Schlüssel der Maschine, das bestätigen Sie mit <code>yes</code>. Nach einem Reset können sich Adresse und Port ändern.</p>
 </div></section>
 
 <section class="sec" id="gruppe"><div class="wrap two">
@@ -389,7 +389,8 @@ const CASES = [
   ['Verbindung abgebrochen', 'Die Kennung steht bei `status --name` in der Zeile «Auftrag». Mit ihr den Befehl neu starten, der Agent setzt den Auftrag fort.'],
   ['Gruppe abgebrochen', 'Die Meldung nennt eine gemeinsame Kennung, mit der derselbe Befehl die ganze Gruppe fortsetzt. Alternativ die Gruppe mit `delete --count` abbauen und neu erstellen.'],
   ['Meldung resource_conflict', 'Den Befehl wiederholen. Tritt die Meldung erneut auf, den Informatikdienst kontaktieren.'],
-  ['m426.yaml auf AWS abgelehnt', 'Die Definition läuft nur auf KubeVirt. Auf AWS wurde nichts erstellt.']];
+  ['m426.yaml auf AWS abgelehnt', 'Die Definition läuft nur auf KubeVirt. Auf AWS wurde nichts erstellt.'],
+  ['SSH meldet «REMOTE HOST IDENTIFICATION HAS CHANGED»', 'Der Port gehörte früher einer anderen Maschine. Den alten Eintrag mit `ssh-keygen -R "[<Host>]:<Port>"` entfernen, auf AWS mit `ssh-keygen -R <Host>`. Danach neu anmelden.']];
 $('cases').innerHTML = CASES.map(c => `<tr><td>${esc(c[0])}</td><td>${fmt(c[1])}</td></tr>`).join('');
 
 const links = [...document.querySelectorAll('.nav a')];
