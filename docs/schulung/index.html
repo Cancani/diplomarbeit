@@ -404,7 +404,7 @@ const CASES = [
   ['Abbruch mit Ctrl+C oder Zeitüberschreitung', 'Denselben Befehl mit `--operation-id` und der Kennung aus der Meldung wiederholen.'],
   ['Verbindung abgebrochen', 'Die Kennung steht bei `status --name` in der Zeile «Auftrag». Mit ihr den Befehl neu starten, der Agent setzt den Auftrag fort.'],
   ['Gruppe abgebrochen', 'Die Meldung nennt eine gemeinsame Kennung, mit der derselbe Befehl die ganze Gruppe fortsetzt. Alternativ die Gruppe mit `delete --count` abbauen und neu erstellen.'],
-  ['Meldung resource_conflict', 'Den Befehl wiederholen. Bleibt die Meldung, im Betriebs- und Übergabehandbuch nachschlagen.'],
+  ['Meldung resource_conflict', 'Den Befehl nach kurzer Zeit wiederholen.'],
   ['m426.yaml auf AWS abgelehnt', 'Die Definition läuft nur auf KubeVirt. Auf AWS wurde nichts erstellt.'],
   ['SSH meldet «REMOTE HOST IDENTIFICATION HAS CHANGED»', 'Unter dieser Adresse lief früher eine andere Maschine, etwa vor einem Reset. Den alten Eintrag mit `ssh-keygen -R "[<Host>]:<Port>"` entfernen, auf AWS mit `ssh-keygen -R <Host>`. Danach neu anmelden.']];
 $('cases').innerHTML = CASES.map(c => `<tr><td>${esc(c[0])}</td><td>${fmt(c[1])}</td></tr>`).join('');
