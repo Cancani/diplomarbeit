@@ -2215,8 +2215,12 @@ Die Bestätigung des aktiven Budgetempfängers ist kein Test einer tatsächlich 
 
 ## Hilfsmittel
 
-- **ChatGPT** für Codevorschläge und Formulierungshilfe in der Dokumentation.
-- **Claude Code** für die Implementierung des MCP-Statusservers.
+Ich habe zwei KI-Werkzeuge eingesetzt.
+
+- **Claude (Claude Code und Chat):** Entwurf und Überarbeitung von Code und Tests, Prüfung von Änderungen, Aufbereitung meiner Terminalausgaben, Exporte und Bildschirmfotos zu den Nachweisauszügen und Auswertungsnotizen, Formulierung und Überarbeitung der Dokumentation, Schulungsunterlagen und Schulungsseite.
+- **ChatGPT:** Textkorrektur und Formulierungshilfe.
+
+Die Läufe auf LernMAAS, KubeVirt und AWS habe ich selbst durchgeführt. Ich entscheide, welche Vorschläge ich übernehme, und prüfe die Änderungen anhand der Anforderungen und der Tests. Wo ein Nachweis von übermittelten oder gemeldeten Angaben spricht, stammen die Angaben von mir und die Aufbereitung vom Werkzeug.
 
 ## Kontakt
 
