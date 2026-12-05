@@ -1,4 +1,5 @@
 from datetime import datetime
+import getpass
 import hashlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import importlib.util
@@ -401,7 +402,7 @@ class MesslaufCase(WorldCase):
         self.machine = f'{self.series}-01'
         self.run_folder = self.target/self.series/self.machine
 
-    def invoke(self, *extra, number=1, series=None, stdin=None, mode='automatisch'):
+    def invoke(self, *extra, number=1, series=None, stdin=None, mode='automatisch', env=None):
         result = subprocess.run([
             sys.executable, str(SCRIPT), '--platform', self.platform, '--serie', series or self.series,
             '--lauf', str(number), '--bedienung', mode, '--config', str(self.config),
@@ -409,7 +410,7 @@ class MesslaufCase(WorldCase):
             '--kubectl-command', *self.tool('kubectl'), '--aws-command', *self.tool('aws'),
             '--ssh-command', *self.tool('ssh'), *extra,
         ], input=stdin, stdin=None if stdin is not None else subprocess.DEVNULL, capture_output=True,
-            text=True, encoding='utf-8', timeout=240, cwd=self.folder)
+            text=True, encoding='utf-8', timeout=240, cwd=self.folder, env=env)
         self.assertNotIn('Traceback', result.stderr)
         return result
 
@@ -568,8 +569,9 @@ class KubevirtRunTests(RunCase):
         self.assertEqual([entry['eingabe'] for entry in actions], commands)
         self.assertEqual(actions[1]['befehl'][-5:], ['--operation-id', 'reset-' + self.machine,
                                                      '--timeout-seconds', '1200', '--json'])
-        self.assertTrue(all(entry['exitcode'] == 0 for entry in commands_log
-                            if entry['befehl'][0] != 'timedatectl'))
+        # Git und timedatectl beschreiben nur die Umgebung; ihr Exitcode hängt vom Rechner ab.
+        self.assertEqual([entry['befehl'][:3] for entry in commands_log
+                          if entry['exitcode'] != 0 and entry['befehl'][0] not in ('git', 'timedatectl')], [])
         self.assertNotIn(wrong, (self.run_folder/'befehle.jsonl').read_text(encoding='utf-8'))
 
         self.assertEqual(self.read('create.jsonl')[-1]['event'], 'ready')
@@ -621,6 +623,18 @@ class FailureTests(RunCase):
         self.assertNotIn('create.jsonl', self.files())
         self.assertIsNone(messlauf.stored_inventory(self.folder/'state.sqlite3', self.machine))
         self.assert_checksums_cover_every_file()
+
+    def test_without_a_git_name_the_login_name_is_recorded_and_no_command_fails(self):
+        empty = self.folder/'gitconfig'
+        empty.write_text('', encoding='utf-8')
+        env = {**os.environ, 'GIT_CONFIG_GLOBAL': str(empty), 'GIT_CONFIG_SYSTEM': str(empty)}
+        local = subprocess.run(['git', '-C', str(ROOT), 'config', '--local', '--default', '', '--get', 'user.name'],
+                               capture_output=True, text=True, encoding='utf-8', env=env).stdout.strip()
+        self.assertEqual(self.invoke(mode='hand', stdin='', env=env).returncode, 1)
+        lookups = [entry for entry in self.read('befehle.jsonl')
+                   if entry['befehl'][0] == 'git' and 'user.name' in entry['befehl']]
+        self.assertEqual([entry['exitcode'] for entry in lookups], [0])
+        self.assertEqual(self.read('lauf.json')['person'], local or getpass.getuser())
 
     def test_a_failed_guest_login_stops_the_run_and_cleans_up_nothing(self):
         self.disturb('ssh')

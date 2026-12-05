@@ -649,7 +649,9 @@ class Run:
         self.write_json('lauf.json', {
             'lauf': self.machine, 'serie': args.serie, 'nummer': args.lauf, 'plattform': args.platform,
             'vorbereitet_utc': utc_now(), 'host': socket.gethostname(), 'bedienung': args.bedienung,
-            'person': args.person or self.git('config', 'user.name') or getpass.getuser(),
+            # --default: Ohne gesetzten Git-Namen liefert die Abfrage leer statt eines Fehlercodes.
+            'person': (args.person or self.git('config', '--default', '', '--get', 'user.name')
+                       or getpass.getuser()),
             'code': {'commit': commit, 'arbeitsverzeichnis_sauber': changed == '' if changed is not None else None,
                      'abweichende_dateien': changed_paths(changed or ''),
                      'messskript_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
