@@ -26,3 +26,9 @@ docs/nachweise/testvm.yaml -text -whitespace
 
 # Budgetexport und Auswertung bytegleich erhalten
 docs/nachweise/aws-budget-20261015/** -text -whitespace
+
+# Messläufe des Agenten als Originalnachweise bytegleich erhalten
+docs/messungen/laeufe/kv-serie-*/** -text -whitespace
+docs/messungen/laeufe/kv-probe-*/** -text -whitespace
+docs/messungen/laeufe/aws-serie-*/** -text -whitespace
+docs/messungen/laeufe/aws-probe-*/** -text -whitespace
