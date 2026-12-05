@@ -653,15 +653,36 @@ Die Rückmeldungen zur Bedienung aus dem zweiten Review habe ich vor der Schulun
 | Statusausgabe | Die Statusansicht nennt die Zahl der virtuellen Maschinen getrennt von den zugehörigen Ressourcen und gliedert diese nach Ausführung, Speicher und Netzwerk. | Kapitel 4.3 |
 | MCP und Programmaufruf | Der Start über `python -m agent`, die Stationen eines Befehls und die beiden MCP-Verbindungen sind beschrieben. Die Hilfe zeigt den Programmnamen und Beispielbefehle. | Kapitel 4.3 und 4.10 |
 
-Die automatisierten Tests decken die Übersicht, die getrennte Zählung, die Gruppenbefehle und die Hilfe ab. Die vollständige JSON-Ausgabe der Statusabfrage einer einzelnen Lernumgebung bleibt unverändert. Nach den Anpassungen habe ich Erstellung, Reset, Abbau, Abbruch und Wiederaufnahme auf KubeVirt und AWS erneut geprüft, für einzelne Lernumgebungen und für Gruppen. Die Ergebnisse stehen in den Kapiteln 5.5 und 5.6. Die Schulung, die RASCI-Abstimmung und die formalen Messserien sind noch offen.
+Die automatisierten Tests decken die Übersicht, die getrennte Zählung, die Gruppenbefehle und die Hilfe ab. Die vollständige JSON-Ausgabe der Statusabfrage einer einzelnen Lernumgebung bleibt unverändert. Nach den Anpassungen habe ich Erstellung, Reset, Abbau, Abbruch und Wiederaufnahme auf KubeVirt und AWS erneut geprüft, für einzelne Lernumgebungen und für Gruppen. Die Ergebnisse stehen in den Kapiteln 5.5 und 5.6. Die Schulung ist durchgeführt, ihr Ergebnis steht im folgenden Abschnitt. Die RASCI-Abstimmung und die formalen Messserien sind noch offen.
 
 ##### Schulung und Feedbackrückfluss
 
-Die Schulung richtet sich an eine Lehrperson mit Erfahrung in der bestehenden MAAS-Umgebung. Eine Lehrperson der TBZ, die MAAS bis Ende des letzten Schuljahres im Unterricht eingesetzt hat, hat ihre Teilnahme zugesagt. Vorgesehen sind 60 Minuten. Die Schulung ist auf Donnerstag, 03.12.2026, 16:30 bis 17:30 Uhr angesetzt. Nach einer Einführung führt die teilnehmende Person Erstellung, Statusprüfung, Reset und Abbau selbst aus. Die benötigten Zugänge werden vorbereitet. Lernziele, Ablauf und Lernerfolgskontrolle sind im Entwurf einer Instruktionsplanung festgehalten.
+Die Schulung fand am Donnerstag, 03.12.2026, von 16:30 bis 17:15 Uhr statt. Sie richtete sich an eine Lehrperson der TBZ, die MAAS bis Ende des letzten Schuljahres im Unterricht eingesetzt hat. Auf eine Präsentation zu Programm, Architektur, Aufbau der YAML-Datei, Aufbau eines Befehls und Statusausgabe folgte der praktische Teil mit der [Schulungsseite](schulung/index.html) und ihrem Befehlsbaukasten. Am Ende standen Kontrollfragen. Lernziele, Ablauf und Lernerfolgskontrolle sind in der Instruktionsplanung festgehalten.
 
-Ich dokumentiere Schwierigkeiten, Rückfragen und Verbesserungsvorschläge. Anschliessend halte ich fest, welche Anpassungen daraus entstehen und welche Vorschläge mit Begründung zurückgestellt werden.
+Beide Experten waren vor Ort und haben Rückmeldung gegeben, Thanam Pangri schriftlich und Kuno Vogt mündlich. Die schriftlichen Rückmeldungen vermerken positiv das klare Programm, den Aufbau der YAML-Datei und besonders die Kontrollfragen am Ende. Ebenfalls positiv vermerkt ist, dass ich vor der Schulung nach den heutigen Schwierigkeiten der Anwender gefragt hatte. Genannt wurde das aktuell fehlerhafte Erstellen von VMs. Kuno Vogt beurteilte die Theorie als sehr gut und die Präsentation als gut.
 
-US35 wird damit von einer optionalen Einführung zu einer verbindlich eingeplanten Schulung mit Feedbackauswertung. Die ursprüngliche Schätzung von 38 SP wird als Planstand beibehalten; eine Neubewertung des ergänzten Aufwands ist damit noch nicht vorgenommen. Der Scope-Freeze bleibt am 04.12.2026, die Abgabe am 18.12.2026.
+Die Kritik betrifft den Einstieg, das Tempo und das didaktische Vorgehen. Laut den schriftlichen Rückmeldungen war die Ausgangslage nicht erklärt: ob vorher etwas installiert werden muss, wo der Agent läuft und an welchem Ort die Arbeit beginnt. Für das Vormachen und Nachmachen sollte der Trainer eine eigene Maschine haben, und Fragen zum Vorgehen bei Problemen sollen als Fallbeispiel gestellt werden. Auf der Schulungsseite war der Zweck von `--parallel` ungenau erklärt. Kuno Vogt merkte an, dass ich die Präsentation zu schnell gehalten und zu wenig gewartet habe, wenn die Lehrperson etwas nicht wusste. Sie soll die Schritte in Ruhe selbst ausführen können. Die übrigen Fragen und Vorschläge stehen in der Tabelle.
+
+Keine Rückmeldung meldet einen Fehler des Agenten. Am Code ändert sich deshalb nichts, der Scope-Freeze gilt seit dem 04.12.2026. Die Tabelle nennt zu den Rückmeldungen den Entscheid und die Begründung.
+
+| Rückmeldung | Entscheid | Begründung |
+| --- | --- | --- |
+| Ausgangslage: Muss vorher etwas installiert werden, wo läuft der Agent, wo befinde ich mich und wo starte ich | Umgesetzt | Die Schulungsseite beginnt mit dem Abschnitt «Ausgangslage». Er nennt den eingerichteten Agentenhost, die Voraussetzungen auf dem eigenen Gerät und die drei Orte, an denen gearbeitet wird. |
+| Wurde die Beispieldefinition im Vorfeld angesehen | Umgesetzt | Der Schritt «Erstellen» der Schulungsseite zeigt zuerst die Definition und nennt, was sie festlegt. |
+| Warum hat die Definition keinen Schalter | Umgesetzt | Der Schritt «Erstellen» erklärt, warum die Definition ohne Schalter steht und warum `status`, `reset` und `delete` sie nicht mehr brauchen. |
+| Zweck und Vorteil von `--parallel` sind auf der Schulungsseite ungenau erklärt | Umgesetzt | Der Abschnitt zu den Gruppen beschreibt das Erstellen nacheinander und gleichzeitig und nennt den Nutzen. |
+| Wo steht die Kennung eines unterbrochenen Auftrags | Umgesetzt | Der Abschnitt «Wenn etwas nicht klappt» nennt die Zeile «Auftrag» von `status --name` und das Vorgehen bei einer Gruppe. |
+| Vormachen und Nachmachen: Der Trainer sollte eine eigene Maschine haben | Übernommen | Gilt für künftige Schulungen: Trainer und Lehrperson arbeiten an je einem Gerät. Der Trainer macht einen Schritt vor, die Lehrperson macht ihn nach. |
+| Bei Problemen nicht direkt fragen, sondern ein Fallbeispiel schildern und einen Hinweis geben | Übernommen | Gilt für künftige Schulungen: Fragen zum Vorgehen bei Problemen werden als Fallbeispiel gestellt. |
+| Tempo: Präsentation zu schnell, zu wenig gewartet, wenn die Lehrperson etwas nicht wusste | Übernommen | Gilt für künftige Schulungen: langsameres Tempo, und die Lehrperson führt die Schritte in Ruhe selbst aus. |
+| Benannte Option für die Definition, abgeleitet aus der Frage zum Schalter | Zurückgestellt | Die Option wäre eine Änderung der Kommandozeile nach dem Scope-Freeze. |
+| Logdatei für unterbrochene Aufträge | Zurückgestellt | Auftrag und Zustand stehen in SQLite und sind mit `status --name` lesbar. Vorgänge auf der Plattform zeigen deren eigene Werkzeuge, auf KubeVirt `kubectl`. Eine Logdatei des Agenten wäre eine Codeänderung nach dem Scope-Freeze. |
+| Definitionen zentral für die Module bereitstellen | Zurückgestellt | Der Punkt gehört zur Überführung in den Betrieb und nicht zum PoC. |
+| Wo wird die Schulungsseite mit dem Befehlsbaukasten final betrieben | Zurückgestellt | Der Betriebsort gehört zur Überführung in den Betrieb und nicht zum PoC. |
+
+Die umgesetzten Punkte betreffen Texte der Schulungsseite. Die übernommenen Punkte gelten für künftige Schulungen. Die zurückgestellten Punkte bleiben als Themen für eine spätere Weiterentwicklung festgehalten.
+
+US35 ist damit von einer optionalen Einführung zu einer verbindlichen Schulung mit Feedbackauswertung geworden. Die ursprüngliche Schätzung von 38 SP bleibt als Planstand bestehen; den ergänzten Aufwand habe ich nicht neu bewertet. Der Scope-Freeze gilt seit dem 04.12.2026, die Abgabe bleibt am 18.12.2026.
 
 #### Sprint 3 Review mit den Experten
 
