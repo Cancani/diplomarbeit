@@ -152,10 +152,16 @@ SSH: 192.0.2.10, Port 32718</pre>
 </section>
 
 <nav class="nav" aria-label="Abschnitte"><div class="wrap">
-  <a href="#ablauf">Ablauf</a><a href="#baukasten">Baukasten</a><a href="#status">Status</a><a href="#gruppe">Gruppen</a><a href="#probleme">Probleme</a><a href="#grenzen">Grenzen</a>
+  <a href="#ausgangslage">Ausgangslage</a><a href="#ablauf">Ablauf</a><a href="#baukasten">Baukasten</a><a href="#status">Status</a><a href="#gruppe">Gruppen</a><a href="#probleme">Probleme</a><a href="#grenzen">Grenzen</a>
 </div></nav>
 
 <main>
+<section class="sec" id="ausgangslage"><div class="wrap">
+  <h2>Ausgangslage</h2>
+  <p>Der Agent ist auf dem Agentenhost im HF-Labor bereits eingerichtet. Auf dem eigenen Gerät installieren Sie für den Agenten nichts. Sie brauchen dort das VPN ins HF-Labor, einen SSH-Schlüssel mit Zugang zum Agentenhost und ein Terminal.</p>
+  <p>Sie arbeiten an drei Orten: auf dem eigenen Gerät, nach der Anmeldung auf dem Agentenhost und nach <code>ssh -p &lt;Port&gt; ubuntu@&lt;Host&gt;</code> in der Maschine. Die Befehle des Agenten geben Sie auf dem Agentenhost im Verzeichnis <code>~/diplomarbeit</code> ein. <code>exit</code> führt jeweils einen Ort zurück.</p>
+</div></section>
+
 <section class="sec" id="ablauf"><div class="wrap">
   <h2>Ablauf für eine Lektion</h2>
   <p>Für eine Lektion mit einer Testmaschine gehen Sie so vor. Tragen Sie zuerst den Namen Ihrer Maschine ein, die Befehle in den Schritten übernehmen ihn.</p>
@@ -213,7 +219,7 @@ SSH: 192.0.2.10, Port 32718</pre>
 <section class="sec" id="gruppe"><div class="wrap two">
   <div>
     <h2>Mehrere Maschinen als Gruppe</h2>
-    <p>Mit <code>--count</code> entstehen mehrere gleiche Maschinen. Aus <code>--name klasse --count 3</code> werden <code>klasse-1</code>, <code>klasse-2</code> und <code>klasse-3</code>, mit <code>--parallel</code> auch gleichzeitig.</p>
+    <p>Mit <code>--count</code> entstehen mehrere gleiche Maschinen. Aus <code>--name klasse --count 3</code> werden <code>klasse-1</code>, <code>klasse-2</code> und <code>klasse-3</code>. Ohne weitere Angabe erstellt der Agent sie nacheinander und wartet jedes Mal, bis die Maschine bereit ist. Mit <code>--parallel 3</code> entstehen bis zu drei gleichzeitig, die Gruppe ist dadurch früher bereit. Die Zahl legt fest, wie viele Erstellungen gleichzeitig laufen. Gemäss Testläufen funktionieren auf KubeVirt vier gleichzeitige Starts.</p>
     <p>Mit derselben Anzahl gelten <code>status</code>, <code>reset</code> und <code>delete</code> für die ganze Gruppe. Reset und Abbau bearbeiten die Maschinen dabei nacheinander. Eine einzelne Maschine sprechen Sie mit ihrem vollen Namen an.</p>
     <p>Bricht eine Gruppe ab, nennt die Meldung eine gemeinsame Kennung. Mit ihr setzt derselbe Befehl die ganze Gruppe fort.</p>
   </div>
@@ -223,6 +229,7 @@ SSH: 192.0.2.10, Port 32718</pre>
 <section class="sec" id="probleme"><div class="wrap">
   <h2>Wenn etwas nicht klappt</h2>
   <p>Bricht ein Befehl ab, lesen Sie zuerst mit <code>status --name</code> den Zustand. Danach lässt sich der Auftrag fortsetzen, ohne dass eine zweite Maschine entsteht.</p>
+  <p>Die Kennung des Auftrags steht auch später noch in der Zeile «Auftrag» von <code>status --name</code>. Bei einer Gruppe trägt sie dort eine angehängte Nummer. Um die ganze Gruppe fortzusetzen, lassen Sie die Nummer weg.</p>
   <table class="cases"><thead><tr><th scope="col">Situation</th><th scope="col">Vorgehen</th></tr></thead><tbody id="cases"></tbody></table>
   <p class="callout"><b>Wichtig:</b> Löschen Sie Maschinen nie direkt in KubeVirt oder AWS, sondern immer mit <code>delete</code>. Sonst stimmt der gespeicherte Zustand nicht mehr mit dem tatsächlichen Bestand überein.</p>
 </div></section>
@@ -234,7 +241,7 @@ SSH: 192.0.2.10, Port 32718</pre>
 </main>
 
 <footer class="foot"><div class="wrap">
-  <p>Schulungsunterlage zur Diplomarbeit ITCNE24 «Agentenbasierte Hybrid-Cloud-Bereitstellung von Lernumgebungen mit Kubernetes, KubeVirt und MCP» von Efekan Demirci, Technische Berufsschule Zürich. Stand 29.11.2026.</p>
+  <p>Schulungsunterlage zur Diplomarbeit ITCNE24 «Agentenbasierte Hybrid-Cloud-Bereitstellung von Lernumgebungen mit Kubernetes, KubeVirt und MCP» von Efekan Demirci, Technische Berufsschule Zürich. Stand 05.12.2026.</p>
   <p><a href="https://cancani.com/diplomarbeit/">Projektdokumentation</a><a href="https://github.com/Cancani/diplomarbeit">Repository</a></p>
 </div></footer>
 <div class="sr" id="live" aria-live="polite"></div>
@@ -363,8 +370,8 @@ const STEPS = [
     ['ssh -i <privater Schlüssel> ubuntu@10.1.24.5']],
   ['Vorbereiten', 'Python-Umgebung aktivieren, die Plattform prüfen und nachsehen, ob der gewünschte Name noch frei ist.',
     ['cd ~/diplomarbeit && source .venv/bin/activate', A + 'platform-status --platform kubevirt', A + 'status']],
-  ['Erstellen', 'Der Agent wartet, bis der Testdienst antwortet. Das dauert einige Minuten.',
-    [A + 'create modell/beispiele/referenz.yaml --platform kubevirt --name {name}']],
+  ['Erstellen', 'Sehen Sie sich zuerst die Definition an. Sie legt Grösse, Betriebssystem, Zugang und Testdienst der Maschine fest. Die Definition steht ohne Schalter direkt nach `create`: Sie beschreibt, was erstellt wird, Plattform und Name sind Angaben dazu. `status`, `reset` und `delete` brauchen sie nicht mehr, der Agent hat sie beim Erstellen gespeichert. Bei `create` wartet der Agent, bis der Testdienst antwortet. Das dauert einige Minuten.',
+    ['cat modell/beispiele/referenz.yaml', A + 'create modell/beispiele/referenz.yaml --platform kubevirt --name {name}']],
   ['Prüfen', 'Die Ausgabe muss «HTTP-Dienst: Bereit» zeigen und nennt die Adressen für HTTP und SSH. Mit Host und Port aus der Zeile SSH wechseln Sie in die Maschine, mit `exit` kehren Sie auf den Agentenhost zurück.',
     [A + 'status --name {name}', 'ssh -p <Port> ubuntu@<Host>', 'exit']],
   ['Zurücksetzen, falls nötig', 'Die Maschine wird neu erstellt, Daten darin gehen verloren.',
