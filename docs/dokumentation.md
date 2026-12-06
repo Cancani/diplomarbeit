@@ -19,7 +19,7 @@ Ich habe eine Referenzumgebung mit derselben YAML-Datei auf KubeVirt und AWS EC2
 
 Auf KubeVirt habe ich unter anderem geprüft, wie sich ein hart beendeter Agentenprozess und eine verzögerte Adapterantwort auf einen Reset auswirken. Im AWS Learner Lab habe ich einen Reset nach Ctrl+C mit derselben Operationskennung fortgesetzt. Mehrere Lernumgebungen lassen sich auf beiden Plattformen als Gruppe erstellen, zurücksetzen und abbauen; ein unterbrochener Gruppenauftrag wird mit der gemeinsamen Operationskennung fortgesetzt. Mit `--parallel` starten die Erstellungen einer Gruppe auf beiden Plattformen gleichzeitig. Die Nachweise stehen bei den jeweiligen [KubeVirt-](#55-funktionsprufung-des-lokalen-agenten) und [AWS-Funktionsprüfungen](#56-funktionsprufung-des-aws-agenten).
 
-Für LernMAAS habe ich drei Basisläufe erfasst. Der Median vom Start des Aufbaus bis zur ersten erfolgreichen HTTP-Antwort betrug 692,909 s. Die [Diskussion](#6-diskussion-des-bisherigen-ergebnisses) ordnet die Funktionsnachweise und die Grenzen des Vergleichs ein.
+Für LernMAAS habe ich drei Basisläufe erfasst. Der Median vom Start des Aufbaus bis zur ersten erfolgreichen HTTP-Antwort betrug 692,909 s. In den [formalen Serien](#57-formale-poc-serien) bestanden auf KubeVirt und AWS je drei aufeinanderfolgende Läufe mit create, reset und delete. Der Median bis zur ersten erfolgreichen HTTP-Antwort betrug dort 106,058 s auf KubeVirt und 60,736 s auf AWS. Die [Diskussion](#6-diskussion-des-bisherigen-ergebnisses) ordnet die Funktionsnachweise und die Grenzen des Vergleichs ein.
 
 ---
 
@@ -50,9 +50,9 @@ Die Tabelle nennt die fünf Teilziele aus der bewilligten Projektbeschreibung un
 | --- | --- | --- | --- | --- | --- |
 | Z1 | Plattformneutrales Modell für Lernumgebungen | Versioniertes YAML-Modell mit JSON-Schema, gültige Definition wird akzeptiert, ungültige abgewiesen | 1 Modell, 1 Schema, je 1 positiver und 1 negativer Testfall bestehen | Repository, Testprotokoll | Versioniert; lokale Tests und CI erfolgreich, siehe Kapitel 4.2 |
 | Z2 | Zentraler Agent mit Zustandsführung | create, status, reset und delete laufen über festgelegte Zustandsübergänge, Zustand ist persistent | 4 Operationen funktionsfähig, reset erzeugt aus derselben Definition neu | Quellcode, Zustandsdiagramm, Testprotokoll | Auf KubeVirt und AWS funktionsfähig; geprüfte Fehlerfälle und Grenzen in Kapitel 5.5 und 5.6 |
-| Z3 | On-Prem-Backend mit Kubernetes und KubeVirt | Test-Lernumgebung wird automatisiert bereitgestellt und vollständig entfernt | 3 vollständige Durchläufe ohne manuelle Korrektur | Laufprotokolle, Screenshots | Lokaler Funktionsdurchstich erfolgreich; drei formale Durchläufe noch offen |
-| Z4 | Bewertung der MCP-basierten Adapterarchitektur | Dieselbe Definition läuft lokal und auf genau einer Public Cloud, Bewertung gegen direkte API-Anbindung | 3 vollständige Durchläufe in der Cloud, Bewertung nach 5 Kriterien dokumentiert | Laufprotokolle, Bewertungstabelle | Funktionsläufe mit derselben Definition auf AWS erfolgreich, siehe Kapitel 5.6; drei formale Durchläufe und Bewertung offen |
-| Z5 | Messbarer Vergleich mit dem heutigen Vorgehen | Bereitstellungszeit, manuelle Eingriffe, Reproduzierbarkeit, vollständiger Abbau | Vorher- und Nachher-Werte für denselben Testfall protokolliert | Messprotokoll, Vergleichstabelle | Offen |
+| Z3 | On-Prem-Backend mit Kubernetes und KubeVirt | Test-Lernumgebung wird automatisiert bereitgestellt und vollständig entfernt | 3 vollständige Durchläufe ohne manuelle Korrektur | Laufprotokolle, Screenshots | Drei formale Durchläufe in Folge gültig und ohne Korrektur, siehe Kapitel 5.7 |
+| Z4 | Bewertung der MCP-basierten Adapterarchitektur | Dieselbe Definition läuft lokal und auf genau einer Public Cloud, Bewertung gegen direkte API-Anbindung | 3 vollständige Durchläufe in der Cloud, Bewertung nach 5 Kriterien dokumentiert | Laufprotokolle, Bewertungstabelle | Drei formale Durchläufe auf AWS in Folge gültig, siehe Kapitel 5.7; Bewertung nach fünf Kriterien offen |
+| Z5 | Messbarer Vergleich mit dem heutigen Vorgehen | Bereitstellungszeit, manuelle Eingriffe, Reproduzierbarkeit, vollständiger Abbau | Vorher- und Nachher-Werte für denselben Testfall protokolliert | Messprotokoll, Vergleichstabelle | Werte von LernMAAS, KubeVirt und AWS protokolliert und in Kapitel 5.7 gegenübergestellt |
 
 ### 1.5 Erfolgskriterien des Proof of Concept
 
@@ -1810,7 +1810,7 @@ Der Statusserver liest die gespeicherten Läufe mit der Funktion `read_runs` aus
 | AWS-Smoke-Test | Manuelle Erstellung, HTTP, SSH und Abbau erfolgreich; manueller Referenzversuch vor der Adapterumsetzung |
 | AWS-Agentenlauf | create, status, HTTP-Bereitschaft und delete erfolgreich, direkte AWS-Nachkontrolle ohne Treffer in us-east-1, siehe Kapitel 5.6 |
 | AWS-Reset und Wiederaufnahme | Neuerstellung aus demselben Modell, Fortsetzung nach Ctrl+C, Wiederholung derselben Operationskennung und direkter Abbaunachweis anhand der IDs |
-| Formale PoC-Serien | Kein vollständiger versionierter Datensatz mit je drei Messläufen pro Plattform vorhanden |
+| Formale PoC-Serien | Je drei aufeinanderfolgende gültige Läufe auf KubeVirt und AWS mit create, reset und delete; Ergebnisse und Grenzen in Kapitel 5.7 |
 
 ### 5.1 Messplan
 
@@ -1834,6 +1834,12 @@ Bei einem Fehler bleiben das Protokoll und das Ressourceninventar erhalten. Die 
 Zwei SSH-Terminals auf `cloud-au-30` trennten Bedienung und Beobachtung. Das Hilfswerkzeug `maas-beobachten.py` prüfte Eingaben und Ausgangszustand und beobachtete MAAS sowie den HTTP-Dienst. Die VM-Erstellung erfolgte mit dem gesicherten `createvms`; Zone, Betriebssystem und Cloud-init wurden in der MAAS-Oberfläche gesetzt.
 
 Sobald der Deployment-Endpunkt vorlag, begann das HTTP-Polling. Nach HTTP und SSH wurden Maschine und Testpool gelöscht. Maschinenbestand, Poolliste und Hostzuteilung wurden mit dem Zustand vor dem Lauf verglichen. Die Aufbaugrenze lag bei 1800 Sekunden, das HTTP-Polling bei höchstens 900 Sekunden innerhalb dieser Gesamtzeit. Die Laufkennungen aus der Vorbereitung blieben bestehen.
+
+#### Durchführung der formalen PoC-Serien
+
+Die formalen Läufe auf KubeVirt und AWS habe ich auf `dl380-01` mit dem Hilfswerkzeug `scripts/agent-messlauf.py` ausgeführt. Ein Aufruf entspricht einem vollständigen Lauf in der Reihenfolge des Messplans. Das Werkzeug zeigt die Befehle für create, reset und delete an, misst die Zeiten und führt pro Lauf 49 einzelne Prüfungen aus, von den Exitcodes des Agenten über die Anmeldung in der Maschine bis zum Bestand nach dem Abbau. Schlägt eine Prüfung fehl, hält es den Lauf an und wertet ihn als ungültig.
+
+Es galten die Zeitgrenzen des Agenten von 900 s für create, 1200 s für reset und 300 s für delete. Auf AWS habe ich die Grenze für delete vorab auf 600 s gesetzt, weil der Abbau dort in der [Funktionsprüfung](#56-funktionsprufung-des-aws-agenten) rund 200 s pro Maschine dauerte. Die Befehle habe ich aus der Zwischenablage eingefügt; der Regeltext in den Belegen spricht von Eintippen. Vor jeder Serie lief ein Probelauf, der nicht zur Serie zählt.
 
 ### 5.2 Messprotokollvorlage
 
@@ -2023,7 +2029,7 @@ Die Funktionsprüfung verbindet automatisierte Tests mit Aufrufen auf der lokale
 | MCP und Prozessschutz | Tatsächlicher stdio-Transport mit Test-Provider, strukturierte Antworten, Fehler, Handshake-Timeout, harter Agentenabbruch, verbliebener Adapter, veraltete Sitzung und erforderliche Sitzungsbestätigung |
 | Erstellung und Bereitschaft | Einzelne Erstellungsschritte, Inventarsicherung, Wiederholung ohne Dubletten und HTTP-Prüfung auf Status, Inhalt, Weiterleitung, Grösse und Zeit |
 | Reset und Abbau | Bestätigter Abbau vor Neuerstellung, gleiche und neue Operationskennungen, verlorene Antworten, historische UIDs und Prüfung des Speicherabschlusses |
-| Bestehende Hilfswerkzeuge | Messproben, Issue-Verarbeitung und Repository-Konsistenz |
+| Hilfswerkzeuge | Messproben, Messwerkzeug der formalen Serien, Issue-Verarbeitung und Repository-Konsistenz |
 
 Die vollständige automatisierte Prüfung läuft unter Python 3.12 ohne Clusterzugriff. Sie ist auch auf dem lokalen Zielsystem erfolgreich ausgeführt worden. Die [Tests im Repository](https://github.com/Cancani/diplomarbeit/tree/main/tests) und der [Dokumentationsworkflow](https://github.com/Cancani/diplomarbeit/actions/workflows/docs.yaml) machen die Codeprüfung wiederholbar. Einen Infrastrukturaufbau belegt ein erfolgreicher Testlauf nicht.
 
@@ -2063,7 +2069,7 @@ Die Statusausgabe nach dem Abfrage-Timeout zeigte zugleich einen fehlgeschlagene
 
 Die [Nachweisauszüge zur Fehlerbehandlung](nachweise/agent-fehlerbehandlung.txt) enthalten die entscheidenden Ereignisse der Prozessabbruch-, Parallel- und Timeout-Prüfung. Zugangsangaben, konkrete Ressourcenkennungen und lokale Speicherpfade sind ausgelassen. Das Verfahren für die gezielte Antwortverzögerung ist dort ebenfalls festgehalten.
 
-Diese Ergebnisse sind Funktionsprüfungen während der Entwicklung. Sie beruhen auf Konsolenausgaben vom Zielsystem; ein vollständiger versionierter Agenten-Laufdatensatz für eine formale Messserie liegt noch nicht vor. Die Entwicklungsläufe werden deshalb weder als die drei vorgesehenen PoC-Messläufe gezählt noch zur Berechnung einer Verbesserung gegenüber LernMAAS verwendet.
+Diese Ergebnisse sind Funktionsprüfungen während der Entwicklung. Sie beruhen auf Konsolenausgaben vom Zielsystem. Die Entwicklungsläufe werden deshalb weder als die drei vorgesehenen PoC-Messläufe gezählt noch zur Berechnung einer Verbesserung gegenüber LernMAAS verwendet. Die formalen Serien stehen in Kapitel 5.7.
 
 Der Timeout-Nachweis betrifft eine gezielte Antwortverzögerung nach einem bestätigten VM-Löschaufruf. Ein beliebiger Netzwerkausfall oder das harte Ende eines noch laufenden kubectl-Unterprozesses ist damit nicht geprüft. Der harte Agentenabbruch wurde auf dem Cluster in der Abbauphase geprüft; der Schutz bei verloren gegangener Erstellungsantwort und in beiden Reset-Phasen ist zusätzlich automatisiert mit Testbeständen abgedeckt. Die AWS-Läufe sind separat in Kapitel 5.6 dokumentiert. Für 30 gleichzeitig nutzbare VMs und eine automatisierte SSH-Anmeldung im Gast liegt kein Last- beziehungsweise Funktionsnachweis vor.
 
@@ -2132,13 +2138,97 @@ Die Live-Tests der Wiederaufnahme decken damit Ctrl+C während der Erstellung un
 
 Seit Commit `9f27881` lässt die Kommandozeile `--parallel` auch auf AWS zu. Am 29.11.2026 habe ich zwei Gruppen mit je zwei Lernumgebungen und `--parallel 2` erstellt. In beiden Läufen starteten die zwei Erstellungen gleichzeitig, beide Maschinen erreichten VM- und HTTP-Bereitschaft, und der Befehl endete nach 81 s beziehungsweise 50 s. Der Abbau lief nacheinander und dauerte in beiden Läufen 399 s. Danach zeigte der Status für alle vier Maschinen `Nicht vorhanden` und keine zugehörigen Ressourcen. Die direkte AWS-Abfrage lieferte leere Listen für nicht beendete Instanzen, Volumes, Netzwerkschnittstellen und Security Groups ausser `default`. Die Dauer stammt aus den Zeitstempeln vor und nach jedem Befehl. Einen Abbruch während gleichzeitiger Starts habe ich auf AWS nicht geprüft.
 
+### 5.7 Formale PoC-Serien
+
+Die formalen Serien prüfen den Zielwert aus Kapitel 3.4.3: je drei aufeinanderfolgende vollständige Läufe auf KubeVirt und AWS. Jeder Lauf umfasst create, Status- und Gastprüfung, reset mit erneuter Prüfung sowie delete mit Nachkontrolle. Alle sechs Läufe waren gültig.
+
+**Gemeinsame Eingaben**
+
+| Merkmal | KubeVirt | AWS |
+| --- | --- | --- |
+| Serie | `kv-serie-20261205` | `aws-serie-20261206` |
+| Zeitraum | 06.12.2026, 11:43 bis 12:02 UTC | 06.12.2026, 12:51 bis 13:26 UTC |
+| Ausführung | Agent und Plattform auf `dl380-01` | Agent auf `dl380-01`, AWS Learner Lab in `us-east-1` |
+| Abbild | `noble-server-cloudimg-amd64.img` vom 11.09.2026 | `ami-0fa5967347d08d2df` auf `t3.small` |
+
+Beide Serien verwendeten `modell/beispiele/referenz.yaml` mit 2 vCPU, 2048 MiB Arbeitsspeicher und 12 GiB Datenträger sowie den Commit `78d8ecd`. Die Systemuhr des Hosts war vor jedem Lauf synchronisiert. Der Name der KubeVirt-Serie trägt das Datum 05.12., die Läufe fanden am 06.12.2026 statt.
+
+**Zeitmessung und Ergebnisse**
+
+Die Dauern beginnen mit der Bestätigung unmittelbar vor der Eingabe des Befehls. Der Aufbau endet mit der ersten erfolgreichen Antwort des HTTP-Beobachters, der Reset mit der zweiten Bereitschaft und der Abbau mit der abgeschlossenen Nachkontrolle.
+
+| Lauf | Aufbau in s | Reset in s | Abbau mit Nachkontrolle in s |
+| --- | ---: | ---: | ---: |
+| `kv-serie-20261205-01` | 106,058 | 143,068 | 47,197 |
+| `kv-serie-20261205-02` | 109,178 | 142,630 | 47,246 |
+| `kv-serie-20261205-03` | 103,700 | 145,316 | 52,653 |
+| `aws-serie-20261206-01` | 69,015 | 243,615 | 227,849 |
+| `aws-serie-20261206-02` | 60,736 | 277,239 | 231,136 |
+| `aws-serie-20261206-03` | 48,978 | 242,146 | 223,109 |
+
+Die Nachkommastellen geben die Berechnung aus den gespeicherten Zeitstempeln wieder und keine entsprechend hohe Messgenauigkeit.
+
+| Phase | Plattform | Minimum in s | Median in s | Maximum in s |
+| --- | --- | ---: | ---: | ---: |
+| Aufbau bis HTTP-Bereitschaft | KubeVirt | 103,700 | 106,058 | 109,178 |
+| Aufbau bis HTTP-Bereitschaft | AWS | 48,978 | 60,736 | 69,015 |
+| Reset bis zur zweiten Bereitschaft | KubeVirt | 142,630 | 143,068 | 145,316 |
+| Reset bis zur zweiten Bereitschaft | AWS | 242,146 | 243,615 | 277,239 |
+| Endgültiger Abbau mit Nachkontrolle | KubeVirt | 47,197 | 47,246 | 52,653 |
+| Endgültiger Abbau mit Nachkontrolle | AWS | 223,109 | 227,849 | 231,136 |
+
+Auf AWS war die Referenzumgebung im Median früher erreichbar als auf KubeVirt, Reset und Abbau dauerten dort länger. Beim Abbau wartet der Agent auf AWS, bis die Instanz beendet ist und Datenträger, Netzwerkschnittstelle und Security Group entfernt sind.
+
+**Bedienaufwand**
+
+Pro Lauf fielen drei Bedienhandlungen an, je ein Befehl für create, reset und delete. Die Prüfungen führte das Messwerkzeug aus.
+
+| Serie | Handlungen je Lauf | Aktive Zeit je Lauf in s | Korrekturen |
+| --- | ---: | --- | --- |
+| KubeVirt | 3 | 4,614; 3,911; 9,038 | keine |
+| AWS | 3 | 10,835; 16,011; 13,602 | je eine in Lauf 01 und Lauf 02 |
+
+Die aktive Zeit umfasst das Einfügen und Absenden der drei Befehle eines Laufs. In der AWS-Serie hat das Messwerkzeug zwei leere Eingaben abgewiesen und als Korrektur gezählt. Sie haben den Agenten nicht erreicht, und am Lauf oder an der Plattform war kein Eingriff nötig.
+
+**Ressourcenabschluss und Belege**
+
+Die Prüfung in der Maschine bestätigte nach create und nach reset 2 vCPU, 2 GiB Arbeitsspeicher, 12 GiB Datenträger und den aktiven Testdienst. Nach jedem delete waren alle Ressourcen beider Erstellungen entfernt, auf AWS standen die Instanzen im Zustand `terminated`. Gegenüber dem Ausgangsbestand bestand auf beiden Plattformen kein neuer Bestand. Die Laufzeit der drei AWS-Läufe ergibt mit dem Ansatz aus Kapitel 3.6.4 zusammen rund 0,014 USD; das ist eine Schätzung und kein abgerechneter Betrag.
+
+Im Repository liegen pro Lauf das Ergebnis, die Zeiten, die Laufangaben und die Prüfsummen aller Dateien des Laufs. Die vollständigen Laufordner bewahre ich ausserhalb des Repositorys auf.
+
+| Lauf | Ergebnis | Zeiten | Laufangaben | Prüfsummen |
+| --- | --- | --- | --- | --- |
+| `kv-serie-20261205-01` | [Ergebnis](messungen/laeufe/kv-serie-20261205/kv-serie-20261205-01/ergebnis.json) | [Zeiten](messungen/laeufe/kv-serie-20261205/kv-serie-20261205-01/zeiten.json) | [Laufangaben](messungen/laeufe/kv-serie-20261205/kv-serie-20261205-01/lauf.json) | [SHA256SUMS](messungen/laeufe/kv-serie-20261205/kv-serie-20261205-01/SHA256SUMS) |
+| `kv-serie-20261205-02` | [Ergebnis](messungen/laeufe/kv-serie-20261205/kv-serie-20261205-02/ergebnis.json) | [Zeiten](messungen/laeufe/kv-serie-20261205/kv-serie-20261205-02/zeiten.json) | [Laufangaben](messungen/laeufe/kv-serie-20261205/kv-serie-20261205-02/lauf.json) | [SHA256SUMS](messungen/laeufe/kv-serie-20261205/kv-serie-20261205-02/SHA256SUMS) |
+| `kv-serie-20261205-03` | [Ergebnis](messungen/laeufe/kv-serie-20261205/kv-serie-20261205-03/ergebnis.json) | [Zeiten](messungen/laeufe/kv-serie-20261205/kv-serie-20261205-03/zeiten.json) | [Laufangaben](messungen/laeufe/kv-serie-20261205/kv-serie-20261205-03/lauf.json) | [SHA256SUMS](messungen/laeufe/kv-serie-20261205/kv-serie-20261205-03/SHA256SUMS) |
+| `aws-serie-20261206-01` | [Ergebnis](messungen/laeufe/aws-serie-20261206/aws-serie-20261206-01/ergebnis.json) | [Zeiten](messungen/laeufe/aws-serie-20261206/aws-serie-20261206-01/zeiten.json) | [Laufangaben](messungen/laeufe/aws-serie-20261206/aws-serie-20261206-01/lauf.json) | [SHA256SUMS](messungen/laeufe/aws-serie-20261206/aws-serie-20261206-01/SHA256SUMS) |
+| `aws-serie-20261206-02` | [Ergebnis](messungen/laeufe/aws-serie-20261206/aws-serie-20261206-02/ergebnis.json) | [Zeiten](messungen/laeufe/aws-serie-20261206/aws-serie-20261206-02/zeiten.json) | [Laufangaben](messungen/laeufe/aws-serie-20261206/aws-serie-20261206-02/lauf.json) | [SHA256SUMS](messungen/laeufe/aws-serie-20261206/aws-serie-20261206-02/SHA256SUMS) |
+| `aws-serie-20261206-03` | [Ergebnis](messungen/laeufe/aws-serie-20261206/aws-serie-20261206-03/ergebnis.json) | [Zeiten](messungen/laeufe/aws-serie-20261206/aws-serie-20261206-03/zeiten.json) | [Laufangaben](messungen/laeufe/aws-serie-20261206/aws-serie-20261206-03/lauf.json) | [SHA256SUMS](messungen/laeufe/aws-serie-20261206/aws-serie-20261206-03/SHA256SUMS) |
+
+#### Gegenüberstellung mit der Ausgangsmessung
+
+Für den Vorher-Nachher-Vergleich stehen nach Kapitel 3.4.3 der Aufbau bis zur HTTP-Bereitschaft und der endgültige Abbau nebeneinander. Alle Werte gelten für die Referenzumgebung mit einer VM.
+
+| Phase | Verfahren | Minimum in s | Median in s | Maximum in s |
+| --- | --- | ---: | ---: | ---: |
+| Aufbau bis HTTP-Bereitschaft | LernMAAS | 568,332 | 692,909 | 919,463 |
+| Aufbau bis HTTP-Bereitschaft | Agent auf KubeVirt | 103,700 | 106,058 | 109,178 |
+| Aufbau bis HTTP-Bereitschaft | Agent auf AWS | 48,978 | 60,736 | 69,015 |
+| Endgültiger Abbau mit Nachkontrolle | LernMAAS | 16,756 | 17,077 | 26,043 |
+| Endgültiger Abbau mit Nachkontrolle | Agent auf KubeVirt | 47,197 | 47,246 | 52,653 |
+| Endgültiger Abbau mit Nachkontrolle | Agent auf AWS | 223,109 | 227,849 | 231,136 |
+
+Der Aufbau war mit dem Agenten auf beiden Plattformen kürzer als in der LernMAAS-Basisserie, der Abbau dauerte länger. Die Spanne zwischen dem kürzesten und dem längsten Aufbau betrug 5,478 s auf KubeVirt, 20,037 s auf AWS und 351,131 s bei LernMAAS. Die Verfahren liefen auf unterschiedlicher Infrastruktur, der LernMAAS-Aufbau enthält das manuell ausgelöste Deployment, und die Nachkontrolle prüft beim Agenten die Plattform direkt statt über MAAS-Inventare. Die Werte beschreiben deshalb den beobachteten Gesamtablauf und sind kein reiner Leistungsvergleich der Plattformen.
+
+Beim Bedienaufwand zählt der [Lernlauf](#325-ablauf-und-zahlung-der-manuellen-schritte) innerhalb der Messgrenze elf manuelle Schritte für Aufbau, Prüfung und Abbau. Mit dem Agenten sind es für Aufbau und endgültigen Abbau zwei Befehle, Adresse und Testdienst prüft der Agent selbst. Für LernMAAS liegt ein Stoppuhrwert von 55 s aus einem Lauf vor. Mit dem Agenten betrug die aktive Zeit für create und delete zusammen zwischen 2,573 und 14,792 s, bei eingefügten Befehlen. Wegen der unterschiedlichen Erfassung leite ich daraus keine prozentuale Veränderung ab.
+
 ## 6 Diskussion des bisherigen Ergebnisses
 
 Die Funktionsläufe beantworten die erste Forschungsfrage für den gewählten Testfall. Dieselbe YAML-Datei beschreibt eine Ubuntu-VM mit HTTP-Testdienst auf KubeVirt und AWS EC2, und der Agent hat die Umgebung auf beiden Plattformen erstellt und aus der gespeicherten Definition neu aufgebaut. Die Prüfung umfasst eine VM pro Lauf und den festgelegten Testdienst. Vollständige Unterrichtsmodule und Klassensätze lagen ausserhalb des Versuchs.
 
 Für die zweite Forschungsfrage liegen Beobachtungen zur MCP-Anbindung vor. Beide Plattformadapter verwenden denselben Werkzeugvertrag, und der lesende Statusserver stellt die Statusprüfung zusätzlich einem externen MCP-Client bereit. Die Adapteranbindung benötigt pro Werkzeugaufruf einen Unterprozess und einen Verbindungsaufbau. Weil eine Gegenüberstellung mit direkten Aufrufen im bisherigen Stand noch fehlt, bleibt der Zusatznutzen von MCP für die interne Adapteranbindung offen.
 
-Die LernMAAS-Basisserie liefert drei Aufbaudauern und drei Abbauzeiten. Auf KubeVirt und AWS dokumentieren die vorhandenen Funktionsläufe den Ablauf und die geprüften Fehlerfälle. Für einen Zeitvergleich fehlen die formalen Serien unter den festgelegten Messbedingungen. Die Versuche belegen die Machbarkeit für die Referenzumgebung. Für einen Entscheid über die Ablösung von LernMAAS fehlen unter anderem Erfahrungen mit Klassensätzen und dem Unterrichtsbetrieb.
+Die LernMAAS-Basisserie und die formalen Serien auf KubeVirt und AWS liefern je drei Aufbaudauern und drei Abbauzeiten für die Referenzumgebung. Die [Gegenüberstellung](#gegenuberstellung-mit-der-ausgangsmessung) zeigt mit dem Agenten einen kürzeren Aufbau und einen längeren Abbau, mit den dort genannten Grenzen bei Infrastruktur und Erfassung. Die Funktionsläufe dokumentieren zusätzlich den Ablauf und die geprüften Fehlerfälle. Die Versuche belegen die Machbarkeit für die Referenzumgebung. Für einen Entscheid über die Ablösung von LernMAAS fehlen unter anderem Erfahrungen mit Klassensätzen und dem Unterrichtsbetrieb.
 
 ## Verzeichnisse
 
@@ -2201,7 +2291,8 @@ Die Rohprotokolle und verwendeten Eingaben bleiben in den ursprünglichen Laufor
 | Nachweis | Inhalt und Verwendung |
 | --- | --- |
 | [KubeVirt-Referenzlauf](#kubevirt-referenzlauf) | Manifest, HTTP, SSH, Ressourceninventar und Storage-Nachkontrolle für die lokale Machbarkeit |
-| [Lokaler Agentenlebenszyklus](#55-funktionsprufung-des-lokalen-agenten) | Automatisierte Codeprüfungen und beobachtete Funktionsabläufe; noch keine formale Agenten-Messserie |
+| [Lokaler Agentenlebenszyklus](#55-funktionsprufung-des-lokalen-agenten) | Automatisierte Codeprüfungen und beobachtete Funktionsabläufe |
+| [Formale PoC-Serien](#57-formale-poc-serien) | Je drei Läufe auf KubeVirt und AWS mit Ergebnis, Zeiten, Laufangaben und Prüfsummen; vollständige Laufordner ausserhalb des Repositorys |
 | [LernMAAS-Vorversuch](#lernmaas-vorversuch) | Vorbereitung der gemeinsamen Referenz; abweichende Eingabe und Messgrenzen im Versuchskapitel beschrieben |
 | [LernMAAS-Basisserie](#lernmaas-basisserie) | Drei technische Läufe, Zeitstempel, Eingaben und MAAS-Ressourcenvergleich; Herkunft der Bedienzeiten dort ausgewiesen |
 | [AWS-Smoke-Test](#aws-smoke-test) | EC2-Aufbau, HTTP, SSH und API-Abbauprüfung; S3-Transfer-Bucket nach dem Download gelöscht |
