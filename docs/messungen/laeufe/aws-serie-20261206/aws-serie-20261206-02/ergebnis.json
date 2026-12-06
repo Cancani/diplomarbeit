@@ -1,0 +1,560 @@
+{
+  "lauf": "aws-serie-20261206-02",
+  "plattform": "aws",
+  "ergebnis": "gültig",
+  "abgeschlossen_utc": "2026-12-06T13:15:43.932+00:00",
+  "fehler": [],
+  "abweichungen": [],
+  "kontrollen": [
+    {
+      "phase": "create",
+      "kontrolle": "Agent beendet create mit Exitcode 0",
+      "zustand": "bestanden",
+      "wert": {
+        "exitcode": 0,
+        "meldung": null
+      }
+    },
+    {
+      "phase": "create",
+      "kontrolle": "Agent meldet ready",
+      "zustand": "bestanden",
+      "wert": null
+    },
+    {
+      "phase": "create",
+      "kontrolle": "Unabhängiger Beobachter sieht den Dienst innerhalb von 60 s nach ready",
+      "zustand": "bestanden",
+      "wert": null
+    },
+    {
+      "phase": "create",
+      "kontrolle": "Agent bestätigt VM und HTTP-Dienst",
+      "zustand": "bestanden",
+      "wert": null
+    },
+    {
+      "phase": "status und SSH",
+      "kontrolle": "Statusabfrage des Agenten",
+      "zustand": "bestanden",
+      "wert": {
+        "exitcode": 0,
+        "meldung": null
+      }
+    },
+    {
+      "phase": "status und SSH",
+      "kontrolle": "Gespeicherter Zustand ready",
+      "zustand": "bestanden",
+      "wert": "ready"
+    },
+    {
+      "phase": "status und SSH",
+      "kontrolle": "VM läuft und ist bereit",
+      "zustand": "bestanden",
+      "wert": [
+        "Running",
+        "Running",
+        true
+      ]
+    },
+    {
+      "phase": "status und SSH",
+      "kontrolle": "Agent bestätigt den HTTP-Dienst",
+      "zustand": "bestanden",
+      "wert": null
+    },
+    {
+      "phase": "status und SSH",
+      "kontrolle": "Status nennt den SSH-Zugang",
+      "zustand": "bestanden",
+      "wert": null
+    },
+    {
+      "phase": "status und SSH",
+      "kontrolle": "SSH-Anmeldung",
+      "zustand": "bestanden",
+      "wert": {
+        "exitcode": 0,
+        "meldung": "Warning: Permanently added '54.80.204.11' (ED25519) to the list of known hosts."
+      }
+    },
+    {
+      "phase": "status und SSH",
+      "kontrolle": "Ausgabe der Gastprüfung vollständig",
+      "zustand": "bestanden",
+      "wert": true
+    },
+    {
+      "phase": "status und SSH",
+      "kontrolle": "Anmeldung als Benutzer der Definition",
+      "zustand": "bestanden",
+      "wert": "ubuntu"
+    },
+    {
+      "phase": "status und SSH",
+      "kontrolle": "Virtuelle Prozessoren der Maschine",
+      "zustand": "bestanden",
+      "wert": 2
+    },
+    {
+      "phase": "status und SSH",
+      "kontrolle": "Arbeitsspeicher der Maschine",
+      "zustand": "bestanden",
+      "wert": 2147483648
+    },
+    {
+      "phase": "status und SSH",
+      "kontrolle": "Datenträger der Maschine",
+      "zustand": "bestanden",
+      "wert": 12884901888
+    },
+    {
+      "phase": "status und SSH",
+      "kontrolle": "Testdienst aktiv",
+      "zustand": "bestanden",
+      "wert": "active"
+    },
+    {
+      "phase": "status und SSH",
+      "kontrolle": "HTTP-Antwort im Gast",
+      "zustand": "bestanden",
+      "wert": [
+        200,
+        "lernumgebung bereit"
+      ]
+    },
+    {
+      "phase": "reset",
+      "kontrolle": "Statusabfrage des Agenten",
+      "zustand": "bestanden",
+      "wert": {
+        "exitcode": 0,
+        "meldung": null
+      }
+    },
+    {
+      "phase": "reset",
+      "kontrolle": "Gespeichertes Inventar vorhanden",
+      "zustand": "bestanden",
+      "wert": null
+    },
+    {
+      "phase": "reset",
+      "kontrolle": "Agent beendet reset mit Exitcode 0",
+      "zustand": "bestanden",
+      "wert": {
+        "exitcode": 0,
+        "meldung": null
+      }
+    },
+    {
+      "phase": "reset",
+      "kontrolle": "Agent meldet ready",
+      "zustand": "bestanden",
+      "wert": null
+    },
+    {
+      "phase": "reset",
+      "kontrolle": "Unabhängiger Beobachter sieht den Dienst innerhalb von 60 s nach ready",
+      "zustand": "bestanden",
+      "wert": null
+    },
+    {
+      "phase": "reset",
+      "kontrolle": "Agent bestätigt den Abbau vor der Neuerstellung",
+      "zustand": "bestanden",
+      "wert": null
+    },
+    {
+      "phase": "reset",
+      "kontrolle": "Agent meldet den Reset als abgeschlossen",
+      "zustand": "bestanden",
+      "wert": null
+    },
+    {
+      "phase": "reset",
+      "kontrolle": "Statusabfrage des Agenten",
+      "zustand": "bestanden",
+      "wert": {
+        "exitcode": 0,
+        "meldung": null
+      }
+    },
+    {
+      "phase": "reset",
+      "kontrolle": "Gespeicherter Zustand ready",
+      "zustand": "bestanden",
+      "wert": "ready"
+    },
+    {
+      "phase": "reset",
+      "kontrolle": "VM läuft und ist bereit",
+      "zustand": "bestanden",
+      "wert": [
+        "Running",
+        "Running",
+        true
+      ]
+    },
+    {
+      "phase": "reset",
+      "kontrolle": "Agent bestätigt den HTTP-Dienst",
+      "zustand": "bestanden",
+      "wert": null
+    },
+    {
+      "phase": "reset",
+      "kontrolle": "Status nennt den SSH-Zugang",
+      "zustand": "bestanden",
+      "wert": null
+    },
+    {
+      "phase": "reset",
+      "kontrolle": "SSH-Anmeldung",
+      "zustand": "bestanden",
+      "wert": {
+        "exitcode": 0,
+        "meldung": "Warning: Permanently added '13.221.33.95' (ED25519) to the list of known hosts."
+      }
+    },
+    {
+      "phase": "reset",
+      "kontrolle": "Ausgabe der Gastprüfung vollständig",
+      "zustand": "bestanden",
+      "wert": true
+    },
+    {
+      "phase": "reset",
+      "kontrolle": "Anmeldung als Benutzer der Definition",
+      "zustand": "bestanden",
+      "wert": "ubuntu"
+    },
+    {
+      "phase": "reset",
+      "kontrolle": "Virtuelle Prozessoren der Maschine",
+      "zustand": "bestanden",
+      "wert": 2
+    },
+    {
+      "phase": "reset",
+      "kontrolle": "Arbeitsspeicher der Maschine",
+      "zustand": "bestanden",
+      "wert": 2147483648
+    },
+    {
+      "phase": "reset",
+      "kontrolle": "Datenträger der Maschine",
+      "zustand": "bestanden",
+      "wert": 12884901888
+    },
+    {
+      "phase": "reset",
+      "kontrolle": "Testdienst aktiv",
+      "zustand": "bestanden",
+      "wert": "active"
+    },
+    {
+      "phase": "reset",
+      "kontrolle": "HTTP-Antwort im Gast",
+      "zustand": "bestanden",
+      "wert": [
+        200,
+        "lernumgebung bereit"
+      ]
+    },
+    {
+      "phase": "reset",
+      "kontrolle": "Ressourcen der ersten Erstellung sind entfernt",
+      "zustand": "bestanden",
+      "wert": []
+    },
+    {
+      "phase": "reset",
+      "kontrolle": "Nach dem Reset bestehen nur neue Kennungen",
+      "zustand": "bestanden",
+      "wert": []
+    },
+    {
+      "phase": "reset",
+      "kontrolle": "Modell-Hash vor und nach dem Reset gleich",
+      "zustand": "bestanden",
+      "wert": null
+    },
+    {
+      "phase": "delete",
+      "kontrolle": "Statusabfrage des Agenten",
+      "zustand": "bestanden",
+      "wert": {
+        "exitcode": 0,
+        "meldung": null
+      }
+    },
+    {
+      "phase": "delete",
+      "kontrolle": "Gespeichertes Inventar vorhanden",
+      "zustand": "bestanden",
+      "wert": null
+    },
+    {
+      "phase": "delete",
+      "kontrolle": "Agent beendet delete mit Exitcode 0",
+      "zustand": "bestanden",
+      "wert": {
+        "exitcode": 0,
+        "meldung": null
+      }
+    },
+    {
+      "phase": "delete",
+      "kontrolle": "Agent meldet den vollständigen Abbau",
+      "zustand": "bestanden",
+      "wert": null
+    },
+    {
+      "phase": "delete",
+      "kontrolle": "Statusabfrage des Agenten",
+      "zustand": "bestanden",
+      "wert": {
+        "exitcode": 0,
+        "meldung": null
+      }
+    },
+    {
+      "phase": "delete",
+      "kontrolle": "Gespeicherter Zustand absent",
+      "zustand": "bestanden",
+      "wert": "absent"
+    },
+    {
+      "phase": "delete",
+      "kontrolle": "Agent meldet keine Ressourcen mehr",
+      "zustand": "bestanden",
+      "wert": [
+        "Absent",
+        0
+      ]
+    },
+    {
+      "phase": "delete",
+      "kontrolle": "Keine bekannte Ressource des Laufs ist mehr vorhanden",
+      "zustand": "bestanden",
+      "wert": []
+    },
+    {
+      "phase": "delete",
+      "kontrolle": "Kein neuer Bestand gegenüber dem Ausgangsbestand",
+      "zustand": "bestanden",
+      "wert": []
+    }
+  ],
+  "bedienung": {
+    "art": "hand",
+    "phasen": [
+      {
+        "phase": "create",
+        "handlungen": 1,
+        "korrekturen": 1,
+        "warten_s": 17.023,
+        "aktive_zeit_s": 9.087
+      },
+      {
+        "phase": "reset",
+        "handlungen": 1,
+        "korrekturen": 0,
+        "warten_s": 5.245,
+        "aktive_zeit_s": 1.219
+      },
+      {
+        "phase": "delete",
+        "handlungen": 1,
+        "korrekturen": 0,
+        "warten_s": 3.953,
+        "aktive_zeit_s": 5.705
+      }
+    ]
+  },
+  "dauern_s": {
+    "aufbau": 60.736,
+    "aufbau_bis_agent_ready": 60.402,
+    "reset": 277.239,
+    "reset_abbau": 212.924,
+    "reset_neuaufbau": 64.315,
+    "abbau": 205.486,
+    "abbau_mit_nachkontrolle": 231.136,
+    "gesamt": 625.116,
+    "create_befehl": 51.562,
+    "reset_befehl": 275.89,
+    "delete_befehl": 199.974
+  },
+  "kapazitaet": {
+    "nach-create": {
+      "ende_erreicht": true,
+      "hostname": "da-5bb71b07afc3852e92e6eafe",
+      "benutzer": "ubuntu",
+      "vcpu": 2,
+      "speicher_bytes": 2147483648,
+      "mem_total_kib": 1951732,
+      "disk": "nvme0n1",
+      "disk_bytes": 12884901888,
+      "dienst": "active",
+      "http_status": 200,
+      "http_inhalt": "lernumgebung bereit"
+    },
+    "nach-reset": {
+      "ende_erreicht": true,
+      "hostname": "da-5bb71b07afc3852e92e6eafe",
+      "benutzer": "ubuntu",
+      "vcpu": 2,
+      "speicher_bytes": 2147483648,
+      "mem_total_kib": 1951732,
+      "disk": "nvme0n1",
+      "disk_bytes": 12884901888,
+      "dienst": "active",
+      "http_status": 200,
+      "http_inhalt": "lernumgebung bereit"
+    }
+  },
+  "ressourcen": [
+    {
+      "erstellung": 1,
+      "art": "EBSVolume",
+      "kennung": "vol-0aca947b12b9912a1",
+      "name": "vol-0aca947b12b9912a1",
+      "bezug": [
+        {
+          "art": "EC2Instance",
+          "kennung": "i-0d5d75d6ec5acac06"
+        }
+      ],
+      "endzustand": "entfernt"
+    },
+    {
+      "erstellung": 1,
+      "art": "EC2Instance",
+      "kennung": "i-0d5d75d6ec5acac06",
+      "name": "i-0d5d75d6ec5acac06",
+      "bezug": [
+        {
+          "art": "SecurityGroup",
+          "kennung": "sg-09473622ffe40d525"
+        }
+      ],
+      "endzustand": "terminated"
+    },
+    {
+      "erstellung": 1,
+      "art": "NetworkInterface",
+      "kennung": "eni-06f78b99c74e3025f",
+      "name": "eni-06f78b99c74e3025f",
+      "bezug": [
+        {
+          "art": "EC2Instance",
+          "kennung": "i-0d5d75d6ec5acac06"
+        },
+        {
+          "art": "SecurityGroup",
+          "kennung": "sg-09473622ffe40d525"
+        }
+      ],
+      "endzustand": "entfernt"
+    },
+    {
+      "erstellung": 1,
+      "art": "SecurityGroup",
+      "kennung": "sg-09473622ffe40d525",
+      "name": "sg-09473622ffe40d525",
+      "bezug": [],
+      "endzustand": "entfernt"
+    },
+    {
+      "erstellung": 2,
+      "art": "EBSVolume",
+      "kennung": "vol-0aa57589849230052",
+      "name": "vol-0aa57589849230052",
+      "bezug": [
+        {
+          "art": "EC2Instance",
+          "kennung": "i-04ca8e50ba3c2150c"
+        }
+      ],
+      "endzustand": "entfernt"
+    },
+    {
+      "erstellung": 2,
+      "art": "EC2Instance",
+      "kennung": "i-04ca8e50ba3c2150c",
+      "name": "i-04ca8e50ba3c2150c",
+      "bezug": [
+        {
+          "art": "SecurityGroup",
+          "kennung": "sg-061b6bf1670a9d977"
+        }
+      ],
+      "endzustand": "terminated"
+    },
+    {
+      "erstellung": 2,
+      "art": "NetworkInterface",
+      "kennung": "eni-0e760c9a7941c8929",
+      "name": "eni-0e760c9a7941c8929",
+      "bezug": [
+        {
+          "art": "EC2Instance",
+          "kennung": "i-04ca8e50ba3c2150c"
+        },
+        {
+          "art": "SecurityGroup",
+          "kennung": "sg-061b6bf1670a9d977"
+        }
+      ],
+      "endzustand": "entfernt"
+    },
+    {
+      "erstellung": 2,
+      "art": "SecurityGroup",
+      "kennung": "sg-061b6bf1670a9d977",
+      "name": "sg-061b6bf1670a9d977",
+      "bezug": [],
+      "endzustand": "entfernt"
+    }
+  ],
+  "restressourcen": null,
+  "kosten": {
+    "laufzeit_s": 599.466,
+    "usd_je_stunde": 0.02723,
+    "usd": 0.00453,
+    "art": "Schätzung, kein abgerechneter Betrag"
+  },
+  "belege": [
+    "ausgangsbestand/agent-status.json",
+    "ausgangsbestand/plattform.json",
+    "ausgangsbestand/plattformstatus.json",
+    "befehle.jsonl",
+    "cloud-init.yaml",
+    "create.jsonl",
+    "delete.jsonl",
+    "http-create.jsonl",
+    "http-reset.jsonl",
+    "inventar-vor-delete/gespeichert.json",
+    "inventar-vor-delete/plattform.json",
+    "inventar-vor-delete/status.jsonl",
+    "inventar-vor-reset/gespeichert.json",
+    "inventar-vor-reset/plattform.json",
+    "inventar-vor-reset/status.jsonl",
+    "known_hosts-nach-create",
+    "known_hosts-nach-reset",
+    "lauf.json",
+    "nach-reset/plattform.json",
+    "nach-reset/vergleich.json",
+    "nachkontrolle/plattform.json",
+    "nachkontrolle/vergleich.json",
+    "reset.jsonl",
+    "ssh-nach-create.txt",
+    "ssh-nach-reset.txt",
+    "status-nach-create.jsonl",
+    "status-nach-delete.jsonl",
+    "status-nach-reset.jsonl",
+    "zeiten.json"
+  ]
+}

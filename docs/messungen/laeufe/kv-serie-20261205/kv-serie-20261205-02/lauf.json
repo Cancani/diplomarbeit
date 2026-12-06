@@ -1,0 +1,76 @@
+{
+  "lauf": "kv-serie-20261205-02",
+  "serie": "kv-serie-20261205",
+  "nummer": 2,
+  "plattform": "kubevirt",
+  "vorbereitet_utc": "2026-12-06T11:50:36.461+00:00",
+  "host": "dl380-01",
+  "bedienung": "hand",
+  "person": "Efekan Demirci",
+  "code": {
+    "commit": "78d8ecd7ef7a329d0a774032b90dd574f3859f6d",
+    "arbeitsverzeichnis_sauber": true,
+    "abweichende_dateien": [],
+    "messskript_sha256": "33d91c97ebe3d6e905009f88a2c264c8dcf3f25d819db6a7878e53aae18975cc",
+    "beobachter_sha256": "fa1dd65e0dc9aeebed8bb99307a63d1812de0e737779c905187ee305a13e474e"
+  },
+  "definition": {
+    "pfad": "modell/beispiele/referenz.yaml",
+    "sha256": "e3fb1e2555043bcc95a88af0651bd5c357274241f24bc7aef012fccd7ace4e37"
+  },
+  "cloud_init": {
+    "datei": "cloud-init.yaml",
+    "sha256": "cb14c565f05e8297dffd90ef84fc0003340e1c3786a91b326846de4ebf10d13e"
+  },
+  "abbild": {
+    "url": "https://cloud-images.ubuntu.com/noble/20260911/noble-server-cloudimg-amd64.img",
+    "sha256_herausgeber": "612b2c0cc1bc413a6cb8c38fd611794caf0f2b436c50013d8b3794db12ad7354"
+  },
+  "konfiguration": "Standardkonfiguration der Plattform",
+  "python": "3.12.3",
+  "zeitabgleich": "NTPSynchronized=yes",
+  "systemlast": [
+    1.87255859375,
+    1.828125,
+    1.13037109375
+  ],
+  "namen": {
+    "maschine": "kv-serie-20261205-02",
+    "operationen": {
+      "create": "create-kv-serie-20261205-02",
+      "reset": "reset-kv-serie-20261205-02",
+      "delete": "delete-kv-serie-20261205-02"
+    }
+  },
+  "zeitgrenzen_s": {
+    "create": 900,
+    "reset": 1200,
+    "delete": 300,
+    "beobachter_nach_ready": 60,
+    "plattformabfrage": 30,
+    "ssh_verbindung": 10,
+    "ssh_gesamt": 60
+  },
+  "beobachter": {
+    "skript": "scripts/probe-http.py",
+    "intervall_s": 2,
+    "anfrage_s": 2
+  },
+  "werkzeuge": {
+    "direkte_abfragen": [
+      "microk8s",
+      "kubectl"
+    ],
+    "ssh": [
+      "ssh"
+    ],
+    "ssh_schluessel": "/home/ubuntu/.ssh/diplomarbeit-referenz"
+  },
+  "regeln": {
+    "aufbaudauer": "Startmarker bis zur ersten erfolgreichen Antwort des unabhängigen Beobachters. Der Beobachter startet, sobald der Agent ready meldet und den Endpunkt nennt.",
+    "bedienhandlungen": "Gezählt werden create, reset und delete. Statusabfragen, Gastprüfung, Inventar und Nachkontrolle führt das Messskript selbst aus.",
+    "bedienzeit": "Die Person tippt den gezeigten Befehl im Messskript ein. Die aktive Zeit läuft von der Bestätigung mit Enter bis zum Absenden des richtigen Befehls. Die Eingabe hat keine Tab-Vervollständigung und keinen Befehlsverlauf.",
+    "befehle": "Ausgeführt wird der gezeigte Befehl, ergänzt um --operation-id, --timeout-seconds und --json für das Protokoll.",
+    "kosten": null
+  }
+}

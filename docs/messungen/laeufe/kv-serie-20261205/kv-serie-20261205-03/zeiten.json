@@ -1,0 +1,83 @@
+{
+  "zeitquelle": "Systemuhr von dl380-01 in UTC; Dauern aus den Zeitstempeln",
+  "marken": {
+    "startmarker": "2026-12-06T11:56:51.718+00:00",
+    "create_gestartet": "2026-12-06T11:56:52.649+00:00",
+    "agent_ready_create": "2026-12-06T11:58:35.270479+00:00",
+    "erste_readiness": "2026-12-06T11:58:35.418+00:00",
+    "create_beendet": "2026-12-06T11:58:35.582+00:00",
+    "resetbeginn": "2026-12-06T11:58:54.402+00:00",
+    "reset_gestartet": "2026-12-06T11:58:55.645+00:00",
+    "interner_abbau": "2026-12-06T11:59:35.219189+00:00",
+    "agent_ready_reset": "2026-12-06T12:01:19.589544+00:00",
+    "zweite_readiness": "2026-12-06T12:01:19.718+00:00",
+    "reset_beendet": "2026-12-06T12:01:19.779+00:00",
+    "abbaustart": "2026-12-06T12:01:43.729+00:00",
+    "delete_gestartet": "2026-12-06T12:01:50.593+00:00",
+    "abbau_gemeldet": "2026-12-06T12:02:29.605560+00:00",
+    "delete_beendet": "2026-12-06T12:02:29.864+00:00",
+    "nachkontrolle_fertig": "2026-12-06T12:02:36.382+00:00"
+  },
+  "dauern_s": {
+    "aufbau": 103.7,
+    "aufbau_bis_agent_ready": 103.552,
+    "reset": 145.316,
+    "reset_abbau": 40.817,
+    "reset_neuaufbau": 104.499,
+    "abbau": 45.877,
+    "abbau_mit_nachkontrolle": 52.653,
+    "gesamt": 344.664,
+    "create_befehl": 102.933,
+    "reset_befehl": 144.134,
+    "delete_befehl": 39.271
+  },
+  "bedienung": [
+    {
+      "phase": "create",
+      "handlungen": 1,
+      "korrekturen": 0,
+      "warten_s": 7.432,
+      "aktive_zeit_s": 0.931
+    },
+    {
+      "phase": "reset",
+      "handlungen": 1,
+      "korrekturen": 0,
+      "warten_s": 5.865,
+      "aktive_zeit_s": 1.243
+    },
+    {
+      "phase": "delete",
+      "handlungen": 1,
+      "korrekturen": 0,
+      "warten_s": 10.175,
+      "aktive_zeit_s": 6.864
+    }
+  ],
+  "ereignisse": {
+    "create": {
+      "create_started": "2026-12-06T11:56:53.798546+00:00",
+      "resources_recorded": "2026-12-06T11:56:57.214878+00:00",
+      "waiting_for_readiness": "2026-12-06T11:57:01.528903+00:00",
+      "waiting": "2026-12-06T11:57:04.023098+00:00",
+      "ready": "2026-12-06T11:58:35.270479+00:00"
+    },
+    "reset": {
+      "reset_started": "2026-12-06T11:58:56.771300+00:00",
+      "waiting_for_deletion": "2026-12-06T11:59:04.152016+00:00",
+      "removal_confirmed": "2026-12-06T11:59:24.389385+00:00",
+      "reset_recreating": "2026-12-06T11:59:35.219189+00:00",
+      "resources_recorded": "2026-12-06T11:59:38.490623+00:00",
+      "waiting_for_readiness": "2026-12-06T11:59:42.813669+00:00",
+      "waiting": "2026-12-06T11:59:45.443344+00:00",
+      "ready": "2026-12-06T12:01:19.589544+00:00",
+      "reset_completed": "2026-12-06T12:01:19.589760+00:00"
+    },
+    "delete": {
+      "delete_started": "2026-12-06T12:01:51.520263+00:00",
+      "waiting_for_deletion": "2026-12-06T12:01:58.907774+00:00",
+      "removal_confirmed": "2026-12-06T12:02:18.991647+00:00",
+      "deleted": "2026-12-06T12:02:29.605560+00:00"
+    }
+  }
+}

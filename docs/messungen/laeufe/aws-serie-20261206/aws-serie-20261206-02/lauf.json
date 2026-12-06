@@ -1,0 +1,78 @@
+{
+  "lauf": "aws-serie-20261206-02",
+  "serie": "aws-serie-20261206",
+  "nummer": 2,
+  "plattform": "aws",
+  "vorbereitet_utc": "2026-12-06T13:05:01.782+00:00",
+  "host": "dl380-01",
+  "bedienung": "hand",
+  "person": "Efekan Demirci",
+  "code": {
+    "commit": "78d8ecd7ef7a329d0a774032b90dd574f3859f6d",
+    "arbeitsverzeichnis_sauber": true,
+    "abweichende_dateien": [],
+    "messskript_sha256": "33d91c97ebe3d6e905009f88a2c264c8dcf3f25d819db6a7878e53aae18975cc",
+    "beobachter_sha256": "fa1dd65e0dc9aeebed8bb99307a63d1812de0e737779c905187ee305a13e474e"
+  },
+  "definition": {
+    "pfad": "modell/beispiele/referenz.yaml",
+    "sha256": "e3fb1e2555043bcc95a88af0651bd5c357274241f24bc7aef012fccd7ace4e37"
+  },
+  "cloud_init": {
+    "datei": "cloud-init.yaml",
+    "sha256": "250f613dc0aa21093c09a4c68553cb605f55efb72fd2e849f44be4ede022d0a4"
+  },
+  "abbild": {
+    "ami": "ami-0fa5967347d08d2df",
+    "instanztyp": "t3.small",
+    "region": "us-east-1"
+  },
+  "konfiguration": "Standardkonfiguration der Plattform",
+  "python": "3.12.3",
+  "zeitabgleich": "NTPSynchronized=yes",
+  "systemlast": [
+    1.54296875,
+    1.19287109375,
+    0.9404296875
+  ],
+  "namen": {
+    "maschine": "aws-serie-20261206-02",
+    "operationen": {
+      "create": "create-aws-serie-20261206-02",
+      "reset": "reset-aws-serie-20261206-02",
+      "delete": "delete-aws-serie-20261206-02"
+    }
+  },
+  "zeitgrenzen_s": {
+    "create": 900,
+    "reset": 1200,
+    "delete": 600,
+    "beobachter_nach_ready": 60,
+    "plattformabfrage": 30,
+    "ssh_verbindung": 10,
+    "ssh_gesamt": 60
+  },
+  "beobachter": {
+    "skript": "scripts/probe-http.py",
+    "intervall_s": 2,
+    "anfrage_s": 2
+  },
+  "werkzeuge": {
+    "direkte_abfragen": [
+      "aws"
+    ],
+    "aws_profil": "diplomarbeit",
+    "aws_region": "us-east-1",
+    "ssh": [
+      "ssh"
+    ],
+    "ssh_schluessel": "/home/ubuntu/.ssh/diplomarbeit-referenz"
+  },
+  "regeln": {
+    "aufbaudauer": "Startmarker bis zur ersten erfolgreichen Antwort des unabhängigen Beobachters. Der Beobachter startet, sobald der Agent ready meldet und den Endpunkt nennt.",
+    "bedienhandlungen": "Gezählt werden create, reset und delete. Statusabfragen, Gastprüfung, Inventar und Nachkontrolle führt das Messskript selbst aus.",
+    "bedienzeit": "Die Person tippt den gezeigten Befehl im Messskript ein. Die aktive Zeit läuft von der Bestätigung mit Enter bis zum Absenden des richtigen Befehls. Die Eingabe hat keine Tab-Vervollständigung und keinen Befehlsverlauf.",
+    "befehle": "Ausgeführt wird der gezeigte Befehl, ergänzt um --operation-id, --timeout-seconds und --json für das Protokoll.",
+    "kosten": "Schätzung: Zeit vom Startmarker bis zum gemeldeten Abbau mal 0.02723 USD je Stunde nach Kapitel 3.6.4 der Dokumentation. Kein abgerechneter Betrag."
+  }
+}

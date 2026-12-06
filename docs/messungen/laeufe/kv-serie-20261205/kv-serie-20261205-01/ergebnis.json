@@ -1,0 +1,721 @@
+{
+  "lauf": "kv-serie-20261205-01",
+  "plattform": "kubevirt",
+  "ergebnis": "gültig",
+  "abgeschlossen_utc": "2026-12-06T11:50:04.181+00:00",
+  "fehler": [],
+  "abweichungen": [],
+  "kontrollen": [
+    {
+      "phase": "create",
+      "kontrolle": "Agent beendet create mit Exitcode 0",
+      "zustand": "bestanden",
+      "wert": {
+        "exitcode": 0,
+        "meldung": null
+      }
+    },
+    {
+      "phase": "create",
+      "kontrolle": "Agent meldet ready",
+      "zustand": "bestanden",
+      "wert": null
+    },
+    {
+      "phase": "create",
+      "kontrolle": "Unabhängiger Beobachter sieht den Dienst innerhalb von 60 s nach ready",
+      "zustand": "bestanden",
+      "wert": null
+    },
+    {
+      "phase": "create",
+      "kontrolle": "Agent bestätigt VM und HTTP-Dienst",
+      "zustand": "bestanden",
+      "wert": null
+    },
+    {
+      "phase": "status und SSH",
+      "kontrolle": "Statusabfrage des Agenten",
+      "zustand": "bestanden",
+      "wert": {
+        "exitcode": 0,
+        "meldung": null
+      }
+    },
+    {
+      "phase": "status und SSH",
+      "kontrolle": "Gespeicherter Zustand ready",
+      "zustand": "bestanden",
+      "wert": "ready"
+    },
+    {
+      "phase": "status und SSH",
+      "kontrolle": "VM läuft und ist bereit",
+      "zustand": "bestanden",
+      "wert": [
+        "Running",
+        "Running",
+        true
+      ]
+    },
+    {
+      "phase": "status und SSH",
+      "kontrolle": "Agent bestätigt den HTTP-Dienst",
+      "zustand": "bestanden",
+      "wert": null
+    },
+    {
+      "phase": "status und SSH",
+      "kontrolle": "Status nennt den SSH-Zugang",
+      "zustand": "bestanden",
+      "wert": null
+    },
+    {
+      "phase": "status und SSH",
+      "kontrolle": "SSH-Anmeldung",
+      "zustand": "bestanden",
+      "wert": {
+        "exitcode": 0,
+        "meldung": "Warning: Permanently added '[10.0.21.197]:31871' (ED25519) to the list of known hosts."
+      }
+    },
+    {
+      "phase": "status und SSH",
+      "kontrolle": "Ausgabe der Gastprüfung vollständig",
+      "zustand": "bestanden",
+      "wert": true
+    },
+    {
+      "phase": "status und SSH",
+      "kontrolle": "Anmeldung als Benutzer der Definition",
+      "zustand": "bestanden",
+      "wert": "ubuntu"
+    },
+    {
+      "phase": "status und SSH",
+      "kontrolle": "Virtuelle Prozessoren der Maschine",
+      "zustand": "bestanden",
+      "wert": 2
+    },
+    {
+      "phase": "status und SSH",
+      "kontrolle": "Arbeitsspeicher der Maschine",
+      "zustand": "bestanden",
+      "wert": 2147483648
+    },
+    {
+      "phase": "status und SSH",
+      "kontrolle": "Datenträger der Maschine",
+      "zustand": "bestanden",
+      "wert": 12884901888
+    },
+    {
+      "phase": "status und SSH",
+      "kontrolle": "Testdienst aktiv",
+      "zustand": "bestanden",
+      "wert": "active"
+    },
+    {
+      "phase": "status und SSH",
+      "kontrolle": "HTTP-Antwort im Gast",
+      "zustand": "bestanden",
+      "wert": [
+        200,
+        "lernumgebung bereit"
+      ]
+    },
+    {
+      "phase": "reset",
+      "kontrolle": "Statusabfrage des Agenten",
+      "zustand": "bestanden",
+      "wert": {
+        "exitcode": 0,
+        "meldung": null
+      }
+    },
+    {
+      "phase": "reset",
+      "kontrolle": "Gespeichertes Inventar vorhanden",
+      "zustand": "bestanden",
+      "wert": null
+    },
+    {
+      "phase": "reset",
+      "kontrolle": "Agent beendet reset mit Exitcode 0",
+      "zustand": "bestanden",
+      "wert": {
+        "exitcode": 0,
+        "meldung": null
+      }
+    },
+    {
+      "phase": "reset",
+      "kontrolle": "Agent meldet ready",
+      "zustand": "bestanden",
+      "wert": null
+    },
+    {
+      "phase": "reset",
+      "kontrolle": "Unabhängiger Beobachter sieht den Dienst innerhalb von 60 s nach ready",
+      "zustand": "bestanden",
+      "wert": null
+    },
+    {
+      "phase": "reset",
+      "kontrolle": "Agent bestätigt den Abbau vor der Neuerstellung",
+      "zustand": "bestanden",
+      "wert": null
+    },
+    {
+      "phase": "reset",
+      "kontrolle": "Agent meldet den Reset als abgeschlossen",
+      "zustand": "bestanden",
+      "wert": null
+    },
+    {
+      "phase": "reset",
+      "kontrolle": "Statusabfrage des Agenten",
+      "zustand": "bestanden",
+      "wert": {
+        "exitcode": 0,
+        "meldung": null
+      }
+    },
+    {
+      "phase": "reset",
+      "kontrolle": "Gespeicherter Zustand ready",
+      "zustand": "bestanden",
+      "wert": "ready"
+    },
+    {
+      "phase": "reset",
+      "kontrolle": "VM läuft und ist bereit",
+      "zustand": "bestanden",
+      "wert": [
+        "Running",
+        "Running",
+        true
+      ]
+    },
+    {
+      "phase": "reset",
+      "kontrolle": "Agent bestätigt den HTTP-Dienst",
+      "zustand": "bestanden",
+      "wert": null
+    },
+    {
+      "phase": "reset",
+      "kontrolle": "Status nennt den SSH-Zugang",
+      "zustand": "bestanden",
+      "wert": null
+    },
+    {
+      "phase": "reset",
+      "kontrolle": "SSH-Anmeldung",
+      "zustand": "bestanden",
+      "wert": {
+        "exitcode": 0,
+        "meldung": "Warning: Permanently added '[10.0.21.197]:30678' (ED25519) to the list of known hosts."
+      }
+    },
+    {
+      "phase": "reset",
+      "kontrolle": "Ausgabe der Gastprüfung vollständig",
+      "zustand": "bestanden",
+      "wert": true
+    },
+    {
+      "phase": "reset",
+      "kontrolle": "Anmeldung als Benutzer der Definition",
+      "zustand": "bestanden",
+      "wert": "ubuntu"
+    },
+    {
+      "phase": "reset",
+      "kontrolle": "Virtuelle Prozessoren der Maschine",
+      "zustand": "bestanden",
+      "wert": 2
+    },
+    {
+      "phase": "reset",
+      "kontrolle": "Arbeitsspeicher der Maschine",
+      "zustand": "bestanden",
+      "wert": 2147483648
+    },
+    {
+      "phase": "reset",
+      "kontrolle": "Datenträger der Maschine",
+      "zustand": "bestanden",
+      "wert": 12884901888
+    },
+    {
+      "phase": "reset",
+      "kontrolle": "Testdienst aktiv",
+      "zustand": "bestanden",
+      "wert": "active"
+    },
+    {
+      "phase": "reset",
+      "kontrolle": "HTTP-Antwort im Gast",
+      "zustand": "bestanden",
+      "wert": [
+        200,
+        "lernumgebung bereit"
+      ]
+    },
+    {
+      "phase": "reset",
+      "kontrolle": "Ressourcen der ersten Erstellung sind entfernt",
+      "zustand": "bestanden",
+      "wert": []
+    },
+    {
+      "phase": "reset",
+      "kontrolle": "Nach dem Reset bestehen nur neue Kennungen",
+      "zustand": "bestanden",
+      "wert": []
+    },
+    {
+      "phase": "reset",
+      "kontrolle": "Modell-Hash vor und nach dem Reset gleich",
+      "zustand": "bestanden",
+      "wert": null
+    },
+    {
+      "phase": "delete",
+      "kontrolle": "Statusabfrage des Agenten",
+      "zustand": "bestanden",
+      "wert": {
+        "exitcode": 0,
+        "meldung": null
+      }
+    },
+    {
+      "phase": "delete",
+      "kontrolle": "Gespeichertes Inventar vorhanden",
+      "zustand": "bestanden",
+      "wert": null
+    },
+    {
+      "phase": "delete",
+      "kontrolle": "Agent beendet delete mit Exitcode 0",
+      "zustand": "bestanden",
+      "wert": {
+        "exitcode": 0,
+        "meldung": null
+      }
+    },
+    {
+      "phase": "delete",
+      "kontrolle": "Agent meldet den vollständigen Abbau",
+      "zustand": "bestanden",
+      "wert": null
+    },
+    {
+      "phase": "delete",
+      "kontrolle": "Statusabfrage des Agenten",
+      "zustand": "bestanden",
+      "wert": {
+        "exitcode": 0,
+        "meldung": null
+      }
+    },
+    {
+      "phase": "delete",
+      "kontrolle": "Gespeicherter Zustand absent",
+      "zustand": "bestanden",
+      "wert": "absent"
+    },
+    {
+      "phase": "delete",
+      "kontrolle": "Agent meldet keine Ressourcen mehr",
+      "zustand": "bestanden",
+      "wert": [
+        "Absent",
+        0
+      ]
+    },
+    {
+      "phase": "delete",
+      "kontrolle": "Keine bekannte Ressource des Laufs ist mehr vorhanden",
+      "zustand": "bestanden",
+      "wert": []
+    },
+    {
+      "phase": "delete",
+      "kontrolle": "Kein neuer Bestand gegenüber dem Ausgangsbestand",
+      "zustand": "bestanden",
+      "wert": []
+    }
+  ],
+  "bedienung": {
+    "art": "hand",
+    "phasen": [
+      {
+        "phase": "create",
+        "handlungen": 1,
+        "korrekturen": 0,
+        "warten_s": 12.517,
+        "aktive_zeit_s": 2.183
+      },
+      {
+        "phase": "reset",
+        "handlungen": 1,
+        "korrekturen": 0,
+        "warten_s": 5.018,
+        "aktive_zeit_s": 1.343
+      },
+      {
+        "phase": "delete",
+        "handlungen": 1,
+        "korrekturen": 0,
+        "warten_s": 26.198,
+        "aktive_zeit_s": 1.088
+      }
+    ]
+  },
+  "dauern_s": {
+    "aufbau": 106.058,
+    "aufbau_bis_agent_ready": 105.935,
+    "reset": 143.068,
+    "reset_abbau": 40.842,
+    "reset_neuaufbau": 102.226,
+    "abbau": 40.415,
+    "abbau_mit_nachkontrolle": 47.197,
+    "gesamt": 354.112,
+    "create_befehl": 103.949,
+    "reset_befehl": 141.838,
+    "delete_befehl": 39.552
+  },
+  "kapazitaet": {
+    "nach-create": {
+      "ende_erreicht": true,
+      "hostname": "da-ef15f9172cc01fa72d57d7c9",
+      "benutzer": "ubuntu",
+      "vcpu": 2,
+      "speicher_bytes": 2147483648,
+      "mem_total_kib": 1946440,
+      "disk": "vda",
+      "disk_bytes": 12884901888,
+      "dienst": "active",
+      "http_status": 200,
+      "http_inhalt": "lernumgebung bereit"
+    },
+    "nach-reset": {
+      "ende_erreicht": true,
+      "hostname": "da-ef15f9172cc01fa72d57d7c9",
+      "benutzer": "ubuntu",
+      "vcpu": 2,
+      "speicher_bytes": 2147483648,
+      "mem_total_kib": 1946444,
+      "disk": "vda",
+      "disk_bytes": 12884901888,
+      "dienst": "active",
+      "http_status": 200,
+      "http_inhalt": "lernumgebung bereit"
+    }
+  },
+  "ressourcen": [
+    {
+      "erstellung": 1,
+      "art": "DataVolume",
+      "kennung": "7eba5296-ff03-41c8-bee5-3f4f80ffe5cf",
+      "name": "da-ef15f9172cc01fa72d57d7c9-disk",
+      "bezug": [
+        {
+          "art": "VirtualMachine",
+          "kennung": "8b7f3975-eb49-45dd-aee9-5817ffce46d4"
+        }
+      ],
+      "endzustand": "entfernt"
+    },
+    {
+      "erstellung": 1,
+      "art": "EndpointSlice",
+      "kennung": "dfae1a08-7e95-45b1-a3e4-299007ffd259",
+      "name": "da-ef15f9172cc01fa72d57d7c9-l4bk6",
+      "bezug": [
+        {
+          "art": "Service",
+          "kennung": "94c94d2f-0f85-4b8f-85cc-e0a23c5f7758"
+        }
+      ],
+      "endzustand": "entfernt"
+    },
+    {
+      "erstellung": 1,
+      "art": "PersistentVolume",
+      "kennung": "1942443f-420f-4f62-bc8b-880ce540d9d7",
+      "name": "pvc-87ec6812-ed87-4249-a516-76998526c7c7",
+      "bezug": [
+        {
+          "art": "PersistentVolumeClaim",
+          "kennung": "87ec6812-ed87-4249-a516-76998526c7c7"
+        }
+      ],
+      "endzustand": "entfernt"
+    },
+    {
+      "erstellung": 1,
+      "art": "PersistentVolume",
+      "kennung": "d8604f2e-c284-42b5-99f5-9a4e17d474b7",
+      "name": "pvc-9e0aaaf0-3a2e-4dcd-ba68-15c340dd8691",
+      "bezug": [],
+      "endzustand": "entfernt"
+    },
+    {
+      "erstellung": 1,
+      "art": "PersistentVolumeClaim",
+      "kennung": "87ec6812-ed87-4249-a516-76998526c7c7",
+      "name": "da-ef15f9172cc01fa72d57d7c9-disk",
+      "bezug": [
+        {
+          "art": "DataVolume",
+          "kennung": "7eba5296-ff03-41c8-bee5-3f4f80ffe5cf"
+        }
+      ],
+      "endzustand": "entfernt"
+    },
+    {
+      "erstellung": 1,
+      "art": "PersistentVolumeClaim",
+      "kennung": "9e0aaaf0-3a2e-4dcd-ba68-15c340dd8691",
+      "name": "da-ef15f9172cc01fa72d57d7c9-disk-scratch",
+      "bezug": [],
+      "endzustand": "entfernt"
+    },
+    {
+      "erstellung": 1,
+      "art": "Pod",
+      "kennung": "5f33d9e3-9b01-4eac-b095-c79b1a1e4b92",
+      "name": "importer-da-ef15f9172cc01fa72d57d7c9-disk",
+      "bezug": [],
+      "endzustand": "entfernt"
+    },
+    {
+      "erstellung": 1,
+      "art": "Pod",
+      "kennung": "94506246-c769-4d65-8a43-2a5ebb526072",
+      "name": "importer-da-ef15f9172cc01fa72d57d7c9-disk",
+      "bezug": [],
+      "endzustand": "entfernt"
+    },
+    {
+      "erstellung": 1,
+      "art": "Pod",
+      "kennung": "d61234b9-680d-44b5-a21c-df5da5e8fd95",
+      "name": "virt-launcher-da-ef15f9172cc01fa72d57d7c9-sh2dx",
+      "bezug": [
+        {
+          "art": "VirtualMachineInstance",
+          "kennung": "f5b948a7-f684-43e0-a52f-d9bd3609e6da"
+        }
+      ],
+      "endzustand": "entfernt"
+    },
+    {
+      "erstellung": 1,
+      "art": "Pod",
+      "kennung": "ed6554f5-26bb-4436-88d5-fda3e759e01d",
+      "name": "virt-launcher-da-ef15f9172cc01fa72d57d7c9-8lncl",
+      "bezug": [],
+      "endzustand": "entfernt"
+    },
+    {
+      "erstellung": 1,
+      "art": "Service",
+      "kennung": "94c94d2f-0f85-4b8f-85cc-e0a23c5f7758",
+      "name": "da-ef15f9172cc01fa72d57d7c9",
+      "bezug": [],
+      "endzustand": "entfernt"
+    },
+    {
+      "erstellung": 1,
+      "art": "VirtualMachine",
+      "kennung": "8b7f3975-eb49-45dd-aee9-5817ffce46d4",
+      "name": "da-ef15f9172cc01fa72d57d7c9",
+      "bezug": [],
+      "endzustand": "entfernt"
+    },
+    {
+      "erstellung": 1,
+      "art": "VirtualMachineInstance",
+      "kennung": "f5b948a7-f684-43e0-a52f-d9bd3609e6da",
+      "name": "da-ef15f9172cc01fa72d57d7c9",
+      "bezug": [
+        {
+          "art": "VirtualMachine",
+          "kennung": "8b7f3975-eb49-45dd-aee9-5817ffce46d4"
+        }
+      ],
+      "endzustand": "entfernt"
+    },
+    {
+      "erstellung": 2,
+      "art": "DataVolume",
+      "kennung": "7c159455-d453-49fd-82c2-ef466a6a1acc",
+      "name": "da-ef15f9172cc01fa72d57d7c9-disk",
+      "bezug": [
+        {
+          "art": "VirtualMachine",
+          "kennung": "c2bcb633-af68-40f9-965a-06d3890ed23d"
+        }
+      ],
+      "endzustand": "entfernt"
+    },
+    {
+      "erstellung": 2,
+      "art": "EndpointSlice",
+      "kennung": "dea9b521-e7c5-46c3-80b5-b893b907ab3a",
+      "name": "da-ef15f9172cc01fa72d57d7c9-trtmp",
+      "bezug": [
+        {
+          "art": "Service",
+          "kennung": "9b17e0a6-8f3c-40fb-88cb-2279eb281171"
+        }
+      ],
+      "endzustand": "entfernt"
+    },
+    {
+      "erstellung": 2,
+      "art": "PersistentVolume",
+      "kennung": "50da4798-573c-4b12-aea1-f26d260ff8dd",
+      "name": "pvc-fc34ce45-8429-47ff-8069-417ffd833f01",
+      "bezug": [],
+      "endzustand": "entfernt"
+    },
+    {
+      "erstellung": 2,
+      "art": "PersistentVolume",
+      "kennung": "e23d0159-cbe9-43de-a8e1-e5169402a1db",
+      "name": "pvc-83f0742e-494a-4e4b-a509-c12c0c568d85",
+      "bezug": [
+        {
+          "art": "PersistentVolumeClaim",
+          "kennung": "83f0742e-494a-4e4b-a509-c12c0c568d85"
+        }
+      ],
+      "endzustand": "entfernt"
+    },
+    {
+      "erstellung": 2,
+      "art": "PersistentVolumeClaim",
+      "kennung": "83f0742e-494a-4e4b-a509-c12c0c568d85",
+      "name": "da-ef15f9172cc01fa72d57d7c9-disk",
+      "bezug": [
+        {
+          "art": "DataVolume",
+          "kennung": "7c159455-d453-49fd-82c2-ef466a6a1acc"
+        }
+      ],
+      "endzustand": "entfernt"
+    },
+    {
+      "erstellung": 2,
+      "art": "PersistentVolumeClaim",
+      "kennung": "fc34ce45-8429-47ff-8069-417ffd833f01",
+      "name": "da-ef15f9172cc01fa72d57d7c9-disk-scratch",
+      "bezug": [],
+      "endzustand": "entfernt"
+    },
+    {
+      "erstellung": 2,
+      "art": "Pod",
+      "kennung": "0b8b056f-6a9d-4bd9-9ae6-526c37cceaa9",
+      "name": "importer-da-ef15f9172cc01fa72d57d7c9-disk",
+      "bezug": [],
+      "endzustand": "entfernt"
+    },
+    {
+      "erstellung": 2,
+      "art": "Pod",
+      "kennung": "633097cd-9d53-4b98-b909-910f93a144da",
+      "name": "virt-launcher-da-ef15f9172cc01fa72d57d7c9-zc9nw",
+      "bezug": [],
+      "endzustand": "entfernt"
+    },
+    {
+      "erstellung": 2,
+      "art": "Pod",
+      "kennung": "bb386028-724f-4db6-8b57-2450a52ea768",
+      "name": "virt-launcher-da-ef15f9172cc01fa72d57d7c9-kcpcv",
+      "bezug": [
+        {
+          "art": "VirtualMachineInstance",
+          "kennung": "34f90e3e-07cc-427a-9231-3597cce05965"
+        }
+      ],
+      "endzustand": "entfernt"
+    },
+    {
+      "erstellung": 2,
+      "art": "Pod",
+      "kennung": "d63e8df3-ff15-446f-9f52-e1c7e9e77b64",
+      "name": "importer-da-ef15f9172cc01fa72d57d7c9-disk",
+      "bezug": [],
+      "endzustand": "entfernt"
+    },
+    {
+      "erstellung": 2,
+      "art": "Service",
+      "kennung": "9b17e0a6-8f3c-40fb-88cb-2279eb281171",
+      "name": "da-ef15f9172cc01fa72d57d7c9",
+      "bezug": [],
+      "endzustand": "entfernt"
+    },
+    {
+      "erstellung": 2,
+      "art": "VirtualMachine",
+      "kennung": "c2bcb633-af68-40f9-965a-06d3890ed23d",
+      "name": "da-ef15f9172cc01fa72d57d7c9",
+      "bezug": [],
+      "endzustand": "entfernt"
+    },
+    {
+      "erstellung": 2,
+      "art": "VirtualMachineInstance",
+      "kennung": "34f90e3e-07cc-427a-9231-3597cce05965",
+      "name": "da-ef15f9172cc01fa72d57d7c9",
+      "bezug": [
+        {
+          "art": "VirtualMachine",
+          "kennung": "c2bcb633-af68-40f9-965a-06d3890ed23d"
+        }
+      ],
+      "endzustand": "entfernt"
+    }
+  ],
+  "restressourcen": null,
+  "kosten": null,
+  "belege": [
+    "ausgangsbestand/agent-status.json",
+    "ausgangsbestand/plattform.json",
+    "ausgangsbestand/plattformstatus.json",
+    "befehle.jsonl",
+    "cloud-init.yaml",
+    "create.jsonl",
+    "delete.jsonl",
+    "http-create.jsonl",
+    "http-reset.jsonl",
+    "inventar-vor-delete/gespeichert.json",
+    "inventar-vor-delete/plattform.json",
+    "inventar-vor-delete/status.jsonl",
+    "inventar-vor-reset/gespeichert.json",
+    "inventar-vor-reset/plattform.json",
+    "inventar-vor-reset/status.jsonl",
+    "known_hosts-nach-create",
+    "known_hosts-nach-reset",
+    "lauf.json",
+    "nach-reset/plattform.json",
+    "nach-reset/vergleich.json",
+    "nachkontrolle/plattform.json",
+    "nachkontrolle/vergleich.json",
+    "reset.jsonl",
+    "ssh-nach-create.txt",
+    "ssh-nach-reset.txt",
+    "status-nach-create.jsonl",
+    "status-nach-delete.jsonl",
+    "status-nach-reset.jsonl",
+    "zeiten.json"
+  ]
+}
