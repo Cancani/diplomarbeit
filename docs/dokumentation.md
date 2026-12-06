@@ -19,7 +19,7 @@ Ich habe eine Referenzumgebung mit derselben YAML-Datei auf KubeVirt und AWS EC2
 
 Auf KubeVirt habe ich unter anderem geprüft, wie sich ein hart beendeter Agentenprozess und eine verzögerte Adapterantwort auf einen Reset auswirken. Im AWS Learner Lab habe ich einen Reset nach Ctrl+C mit derselben Operationskennung fortgesetzt. Mehrere Lernumgebungen lassen sich auf beiden Plattformen als Gruppe erstellen, zurücksetzen und abbauen; ein unterbrochener Gruppenauftrag wird mit der gemeinsamen Operationskennung fortgesetzt. Mit `--parallel` starten die Erstellungen einer Gruppe auf beiden Plattformen gleichzeitig. Die Nachweise stehen bei den jeweiligen [KubeVirt-](#55-funktionsprufung-des-lokalen-agenten) und [AWS-Funktionsprüfungen](#56-funktionsprufung-des-aws-agenten).
 
-Für LernMAAS habe ich drei Basisläufe erfasst. Der Median vom Start des Aufbaus bis zur ersten erfolgreichen HTTP-Antwort betrug 692,909 s. In den [formalen Serien](#57-formale-poc-serien) bestanden auf KubeVirt und AWS je drei aufeinanderfolgende Läufe mit create, reset und delete. Der Median bis zur ersten erfolgreichen HTTP-Antwort betrug dort 106,058 s auf KubeVirt und 60,736 s auf AWS. Die [Diskussion](#6-diskussion-des-bisherigen-ergebnisses) ordnet die Funktionsnachweise und die Grenzen des Vergleichs ein.
+Für LernMAAS habe ich drei Basisläufe erfasst. Der Median vom Start des Aufbaus bis zur ersten erfolgreichen HTTP-Antwort betrug 532,055 s. In den [formalen Serien](#57-formale-poc-serien) bestanden auf KubeVirt und AWS je drei aufeinanderfolgende Läufe mit create, reset und delete. Der Median bis zur ersten erfolgreichen HTTP-Antwort betrug dort 106,058 s auf KubeVirt und 60,736 s auf AWS. Die [Diskussion](#6-diskussion-des-bisherigen-ergebnisses) ordnet die Funktionsnachweise und die Grenzen des Vergleichs ein.
 
 ---
 
@@ -431,7 +431,7 @@ US05 entfällt und erhält keinen Zeitbalken, US17 und US18 sind aus Sprint 2 vo
 | Projektorganisation | Repository, öffentliches Board, Vorlagen und Dokumentationsveröffentlichung eingerichtet |
 | Infrastruktur | System- und Netzwerkaufnahme vorhanden; DL380 und Terra stehen exklusiv zur Verfügung |
 | KubeVirt-Referenzlauf | VM erstellt, HTTP und SSH erfolgreich geprüft und Testressourcen entfernt; US38 abgeschlossen |
-| Vergleichsbasis | Drei LernMAAS-Basisläufe technisch erfolgreich; Grenzen der Bedienzeiterfassung bei den Ergebnissen beschrieben |
+| Vergleichsbasis | Drei LernMAAS-Basisläufe erfolgreich, Serie am 06.12.2026 erneut durchgeführt; Erfassung der Bedienung bei den Ergebnissen beschrieben |
 | AWS | Smoke-Test erfolgreich; Budget, Preisabschätzung und Ressourcenabbau dokumentiert |
 | Architektur | Systemkontext, Komponentensicht und vier ADRs vorhanden |
 | Vorgezogene Arbeiten | Fachmodell und Modellprüfung mit JSON-Schema aus US17 und US18 umgesetzt |
@@ -993,7 +993,7 @@ Als Bedienhandlung zählt eine bewusste Aktion, etwa ein ausgeführter Befehl, d
 
 Für Aufbau, Reset und endgültigen Abbau werden aktive Bedienzeit und Handlungszahl getrennt erfasst. Technisches Warten pausiert die aktive Zeitnahme. Zusätzliche Fehlerkorrekturen werden eigens notiert. Die verstrichene Laufzeit eines Befehls ist deshalb keine Messung der aktiven Arbeit.
 
-Die [LernMAAS-Basisserie](#lernmaas-basisserie) enthält einen separat erfassten Wert für die aktive Bedienzeit.
+In der [LernMAAS-Basisserie](#lernmaas-basisserie) habe ich statt einer Stoppuhr den Abschnitt zwischen den MAAS-Zuständen `Ready` und `Deploying` ausgewertet. Er enthält die Schritte in der Oberfläche.
 
 #### 3.4.3 Umfang der Serien
 
@@ -1806,7 +1806,7 @@ Der Statusserver liest die gespeicherten Läufe mit der Funktion `read_runs` aus
 | Modell, Agent, Adapter und Hilfswerkzeuge | Automatisierte Codeprüfung ohne bereitgestellte VM; Verfahren und Umfang in Kapitel 5.5 |
 | KubeVirt-Referenzlauf | Manuelle Erstellung, HTTP, SSH und Ressourcenabschluss erfolgreich |
 | Lokaler Agentenlebenszyklus | create, status, reset und delete sowie Wiederholung und behandelte Fehlerfälle geprüft; Grenzen in Kapitel 5.5 |
-| LernMAAS-Basisserie | Drei technische Abläufe abgeschlossen; abweichende Erfassung der Bedienzeit bei den Ergebnissen ausgewiesen |
+| LernMAAS-Basisserie | Drei aufeinanderfolgende Läufe vom 06.12.2026 abgeschlossen; Erfassung der Bedienung bei den Ergebnissen ausgewiesen |
 | AWS-Smoke-Test | Manuelle Erstellung, HTTP, SSH und Abbau erfolgreich; manueller Referenzversuch vor der Adapterumsetzung |
 | AWS-Agentenlauf | create, status, HTTP-Bereitschaft und delete erfolgreich, direkte AWS-Nachkontrolle ohne Treffer in us-east-1, siehe Kapitel 5.6 |
 | AWS-Reset und Wiederaufnahme | Neuerstellung aus demselben Modell, Fortsetzung nach Ctrl+C, Wiederholung derselben Operationskennung und direkter Abbaunachweis anhand der IDs |
@@ -1831,9 +1831,11 @@ Bei einem Fehler bleiben das Protokoll und das Ressourceninventar erhalten. Die 
 
 #### Durchführung der LernMAAS-Basisserie
 
-Zwei SSH-Terminals auf `cloud-au-30` trennten Bedienung und Beobachtung. Das Hilfswerkzeug `maas-beobachten.py` prüfte Eingaben und Ausgangszustand und beobachtete MAAS sowie den HTTP-Dienst. Die VM-Erstellung erfolgte mit dem gesicherten `createvms`; Zone, Betriebssystem und Cloud-init wurden in der MAAS-Oberfläche gesetzt.
+Die Basisserie habe ich auf `cloud-au-30` mit dem Hilfswerkzeug [`maas-lauf.sh`](messungen/laeufe/lernmaas-basis-20260930/maas-lauf.sh) ausgeführt. Ein Aufruf entspricht einem vollständigen Lauf. Das Werkzeug startet den Beobachter `maas-beobachten.py`, der Eingaben und Ausgangszustand prüft und MAAS sowie den HTTP-Dienst beobachtet, und führt danach das gesicherte `createvms` aus.
 
-Sobald der Deployment-Endpunkt vorlag, begann das HTTP-Polling. Nach HTTP und SSH wurden Maschine und Testpool gelöscht. Maschinenbestand, Poolliste und Hostzuteilung wurden mit dem Zustand vor dem Lauf verglichen. Die Aufbaugrenze lag bei 1800 Sekunden, das HTTP-Polling bei höchstens 900 Sekunden innerhalb dieser Gesamtzeit. Die Laufkennungen aus der Vorbereitung blieben bestehen.
+Sobald die Maschine den Zustand `Ready` erreicht hatte, habe ich in der MAAS-Oberfläche das Deployment ausgelöst und dabei Betriebssystem und Cloud-init gesetzt. Den Text der Erstkonfiguration hatte ich vor dem Start in der Zwischenablage. Die Zone habe ich in dieser Serie nicht gesetzt, die Maschinen blieben in der Zone `default`.
+
+Sobald der Deployment-Endpunkt vorlag, begann das HTTP-Polling. Nach der ersten erfolgreichen HTTP-Antwort prüfte das Werkzeug die Anmeldung per SSH. Nach meiner Bestätigung löschte es die Maschine und den Testpool des Laufs und prüfte, dass beide in Maschinenbestand und Poolliste fehlen. Die Aufbaugrenze lag bei 1800 Sekunden, das HTTP-Polling bei höchstens 900 Sekunden innerhalb dieser Gesamtzeit. Vor der Serie lief ein Probelauf, der nicht zur Serie zählt.
 
 #### Durchführung der formalen PoC-Serien
 
@@ -1904,65 +1906,60 @@ Belege: [Referenzprofil](messungen/laeufe/lernmaas-basis-20260930/config-referen
 
 #### LernMAAS-Basisserie
 
-Die drei Basisläufe auf `cloud-au-30` verwendeten dieselbe reduzierte Referenzdefinition und umfassten jeweils Erstellung, manuelles Deployment, HTTP, SSH und anschliessenden Abbau. Alle drei technischen Abläufe waren erfolgreich.
+Die drei Basisläufe auf `cloud-au-30` verwendeten dieselbe reduzierte Referenzdefinition und umfassten jeweils Erstellung, manuelles Deployment, HTTP, SSH und anschliessenden Abbau. Alle drei Läufe waren erfolgreich.
+
+Am 06.12.2026 habe ich die Basisserie zur Sicherheit erneut durchgeführt, damit der Ablauf einheitlich aufgebaut und in jedem Lauf vollständig nachgewiesen ist. Ausgewertet wird diese Serie. Die Belege der ersten Serie vom 07.10.2026 bleiben im Repository, ihre Dateien sind in der [Prüfsummenliste](messungen/laeufe/lernmaas-basis-20260930/SHA256SUMS-b01-b03) aufgeführt.
 
 **Gemeinsame Eingaben**
 
 | Merkmal | Stand |
 | --- | --- |
-| Ausführung | KVM-Host `cloud-au-32`, MAAS-Pod 7, Zone `10-1-45-0` |
+| Zeitraum | 06.12.2026, 17:12 bis 18:50 UTC |
+| Ausführung | KVM-Host `cloud-au-32`, MAAS-Pod 7, Zone `default` |
 | Referenz | Profil `daref`, eine VM, 2 vCPU, 2048 MiB RAM, 13 GB Datenträger |
 | Abbild | Ubuntu 24.04 LTS, `noble`, amd64, Kernel `ga-24.04`; identischer gesicherter MAAS-Abbildstand |
 | Erstkonfiguration | Vollständige `cloud-init-referenz.yaml` mit öffentlichem SSH-Schlüssel und HTTP-Dienst als `nobody:nogroup` |
 | Prüfung | HTTP 200 mit `lernumgebung bereit`, erfolgreiche SSH-Anmeldung als `ubuntu`, aktiver Dienst und Gastdatenträger bestätigt |
 | Zeitführung | UTC; vor jedem Lauf `NTPSynchronized=yes` |
-| Zeitgrenzen | 1800 s Aufbau, HTTP höchstens 900 s darin; Sollintervall und Anfrage-Timeout je 2 s. Löschaufruf höchstens 300 s, MAAS-Inventarabfrage höchstens 30 s. |
+| Zeitgrenzen | 1800 s Aufbau, HTTP höchstens 900 s darin; Sollintervall und Anfrage-Timeout je 2 s. MAAS-Abfragen des Beobachters höchstens 30 s, für den Abbau war keine Zeitgrenze gesetzt. |
 
-Referenzprofil, Cloud-init, Erstellungsskript, öffentlicher Schlüssel und Beobachter sind in den drei Laufordnern identisch, ebenso Name, Architektur und Abbildsätze. Das veränderliche Feld `last_deployed` zählt nicht zur Abbildversion. Cache und Hintergrundlast wurden nicht separat gemessen.
+Referenzprofil, Cloud-init, Erstellungsskript, öffentlicher Schlüssel und Beobachter sind in den drei Laufordnern identisch und gegenüber der ersten Serie unverändert, ebenso Name, Architektur und Abbildsätze. Das veränderliche Feld `last_deployed` zählt nicht zur Abbildversion. Cache und Hintergrundlast wurden nicht separat gemessen.
 
 | Lauf | VM-Name | Maschinen-ID | Pool-ID | Deployment-IP |
 | --- | --- | --- | ---: | --- |
-| b01 | `daref-01-da20260930b01` | `ggnhct` | 17 | `10.0.45.52` |
-| b02 | `daref-01-da20260930b02` | `83md8a` | 18 | `10.0.45.65` |
-| b03 | `daref-01-da20260930b03` | `rbggst` | 19 | `10.0.45.73` |
+| b05 | `daref-01-da20260930b05` | `xecnft` | 21 | `10.0.45.59` |
+| b06 | `daref-01-da20260930b06` | `pbed3a` | 22 | `10.0.45.55` |
+| b07 | `daref-01-da20260930b07` | `pgkw88` | 23 | `10.0.45.60` |
+
+Die Laufkennungen tragen weiterhin das Datum der Vorbereitung.
 
 **Zeitmessung und Ergebnisse**
 
-Die Aufbaudauer reicht vom Startmarker vor `createvms` bis zum ersten Ereignis `ready_observed` im HTTP-Protokoll. Die Abbaudauer reicht vom Abbaustartmarker bis zur bestätigten Prüfung von Maschinenbestand, Pool und Hostzuteilung.
+Die Aufbaudauer reicht vom Startmarker vor `createvms` bis zum ersten Ereignis `ready_observed` im HTTP-Protokoll. Die Abbaudauer reicht vom Abbaustartmarker bis zur bestätigten Prüfung von Maschinenbestand und Pool.
 
-| Lauf | Aufbau bis HTTP in s | Abbau mit Nachkontrolle in s | Ergebnis |
-| --- | ---: | ---: | --- |
-| b01 | 568,332 | 26,043 | HTTP und SSH erfolgreich, Maschine und Pool entfernt |
-| b02 | 692,909 | 17,077 | HTTP und SSH erfolgreich, Maschine und Pool entfernt |
-| b03 | 919,463 | 16,756 | HTTP und SSH erfolgreich, Maschine und Pool entfernt |
+| Lauf | Aufbau bis HTTP in s | davon `Ready` bis `Deploying` in s | Abbau mit Nachkontrolle in s | Ergebnis |
+| --- | ---: | ---: | ---: | --- |
+| b05 | 523,764 | 12,892 | 17,058 | HTTP und SSH erfolgreich, Maschine und Pool entfernt |
+| b06 | 532,055 | 16,594 | 17,660 | HTTP und SSH erfolgreich, Maschine und Pool entfernt |
+| b07 | 540,505 | 22,610 | 17,419 | HTTP und SSH erfolgreich, Maschine und Pool entfernt |
 
-Die längere Gesamtdauer von b03 bleibt in der Auswertung erhalten. Zwischen dem erstmals beobachteten Zustand `Ready` und `Deploying` lagen bei b01 63,603 s, bei b02 133,443 s und bei b03 419,217 s. Dieser Abschnitt enthält den manuellen Deployment-Schritt und mögliche Zeit bis zu seiner Ausführung. Der genaue Grund der unterschiedlichen Abstände wurde nicht aufgezeichnet. Die längere Dauer kann deshalb nicht allein der Plattformleistung zugeschrieben werden. b03 blieb innerhalb der Gesamtgrenze von 1800 s; die 900-s-Grenze betraf das später gestartete HTTP-Polling.
+Der Abschnitt von `Ready` bis `Deploying` enthält das Deployment in der Oberfläche und die Zeit bis zu meiner Reaktion auf den Zustandswechsel. Die Nachkommastellen geben die Berechnung aus den gespeicherten Zeitstempeln wieder und keine entsprechend hohe Messgenauigkeit; der Beobachter fragte MAAS im Abstand von rund drei Sekunden ab.
 
-**Bedienzeit**
+**Bedienung**
 
-Für b01 wurden folgende Stoppuhrwerte erfasst und gemeldet:
-
-| Phase | Aktive Zeit in s |
-| --- | ---: |
-| YAML kopieren und CLI bedienen | 15 |
-| Zonenwechsel und Deployment | 25 |
-| SSH-Prüfung | 5 |
-| Löschen und Nachkontrolle | 10 |
-| Gesamt | 55 |
-
-Ich habe die Stoppuhrwerte aus b01 für b02 und b03 übernommen und dies in den jeweiligen `bedienung.csv` gekennzeichnet. Für die aktive Bedienzeit liegt damit ein erfasster Wert vor. Die Zahl der Bedienhandlungen und den Aufwand für die Messbeobachtung habe ich nicht separat erhoben. Aus diesen Daten lässt sich keine prozentuale Veränderung der aktiven Bedienzeit ableiten.
+Pro Lauf fielen in der Konsole zwei Bestätigungen an, eine für den Start mit `createvms` und eine für den Abbau. Dazu kam das Deployment in der Oberfläche. Eine Stoppuhr habe ich nicht verwendet. Als Mass für die Arbeit in der Oberfläche dient der Abschnitt von `Ready` bis `Deploying`, er lag zwischen 12,892 und 22,610 s. Das Setzen der Zone gehört nach Kapitel 3.2.5 zum Ablauf und war in dieser Serie nicht enthalten. Die einzelnen Handlungen in der Oberfläche habe ich nicht gezählt.
 
 **Ressourcenabschluss und Belege**
 
 Nach jedem Lauf fehlten die gesicherte Maschinen-ID, der VM-Name und der Testpool in MAAS. Alle zuvor erfassten Maschinen blieben vorhanden. Die gesamte gemeldete Hostzuteilung von Pod 7 entsprach jeweils wieder dem Ausgangsstand: acht Kerne, 8192 MiB RAM und 48 000 000 000 Bytes Speicher. Eine direkte Kontrolle der libvirt-Domänen und Datenträgerdateien auf dem KVM-Host erfolgte nicht; der Abschluss ist durch MAAS-Inventare und Hostzuteilung belegt.
 
-Die [zusammengefasste Auswertung](messungen/laeufe/lernmaas-basis-20260930/auswertung-b01-b03-20261007.json) enthält die vollständigen Zeitstempel und Teilzeiten. In den Laufordnern liegen Eingaben und Einzelbelege:
+Die [zusammengefasste Auswertung](messungen/laeufe/lernmaas-basis-20260930/auswertung-b05-b07-20261206.json) enthält die Zeitstempel und Teilzeiten. Im Repository liegen pro Lauf die Zeitmarken, das Statusprotokoll, das HTTP-Protokoll, die SSH-Prüfung und die Inventare zum Abbau. Die vollständigen Laufordner bewahre ich ausserhalb des Repositorys auf, die [Prüfsummen](messungen/laeufe/lernmaas-basis-20260930/SHA256SUMS-b05-b07) aller ihrer Dateien liegen bei.
 
-| Lauf | Eingaben | HTTP und SSH | Abschluss | Bedienzeit |
-| --- | --- | --- | --- | --- |
-| b01 | [Plan](messungen/laeufe/lernmaas-basis-20260930/maas-b01-20260930/plan.json) | [HTTP](messungen/laeufe/lernmaas-basis-20260930/maas-b01-20260930/http-create.jsonl), [SSH](messungen/laeufe/lernmaas-basis-20260930/maas-b01-20260930/ssh-pruefung.txt) | [Maschinen](messungen/laeufe/lernmaas-basis-20260930/maas-b01-20260930/maschinen-nachher.json), [Pools](messungen/laeufe/lernmaas-basis-20260930/maas-b01-20260930/pools-nachher.json), [Host](messungen/laeufe/lernmaas-basis-20260930/maas-b01-20260930/hosts-nachher.json) | [CSV](messungen/laeufe/lernmaas-basis-20260930/maas-b01-20260930/bedienung.csv) |
-| b02 | [Plan](messungen/laeufe/lernmaas-basis-20260930/maas-b02-20260930/plan.json) | [HTTP](messungen/laeufe/lernmaas-basis-20260930/maas-b02-20260930/http-create.jsonl), [SSH](messungen/laeufe/lernmaas-basis-20260930/maas-b02-20260930/ssh-pruefung.txt) | [Maschinen](messungen/laeufe/lernmaas-basis-20260930/maas-b02-20260930/maschinen-nachher.json), [Pools](messungen/laeufe/lernmaas-basis-20260930/maas-b02-20260930/pools-nachher.json), [Host](messungen/laeufe/lernmaas-basis-20260930/maas-b02-20260930/hosts-nachher.json) | [CSV](messungen/laeufe/lernmaas-basis-20260930/maas-b02-20260930/bedienung.csv) |
-| b03 | [Plan](messungen/laeufe/lernmaas-basis-20260930/maas-b03-20260930/plan.json) | [HTTP](messungen/laeufe/lernmaas-basis-20260930/maas-b03-20260930/http-create.jsonl), [SSH](messungen/laeufe/lernmaas-basis-20260930/maas-b03-20260930/ssh-pruefung.txt) | [Maschinen](messungen/laeufe/lernmaas-basis-20260930/maas-b03-20260930/maschinen-nachher.json), [Pools](messungen/laeufe/lernmaas-basis-20260930/maas-b03-20260930/pools-nachher.json), [Host](messungen/laeufe/lernmaas-basis-20260930/maas-b03-20260930/hosts-nachher.json) | [CSV](messungen/laeufe/lernmaas-basis-20260930/maas-b03-20260930/bedienung.csv) |
+| Lauf | Aufbau | HTTP und SSH | Abbau |
+| --- | --- | --- | --- |
+| b05 | [Start](messungen/laeufe/lernmaas-basis-20260930/maas-b05-20260930/start-utc.txt), [Status](messungen/laeufe/lernmaas-basis-20260930/maas-b05-20260930/statusbeobachtung.jsonl) | [HTTP](messungen/laeufe/lernmaas-basis-20260930/maas-b05-20260930/http-create.jsonl), [SSH](messungen/laeufe/lernmaas-basis-20260930/maas-b05-20260930/ssh-pruefung.txt) | [Beginn](messungen/laeufe/lernmaas-basis-20260930/maas-b05-20260930/abbau-start-utc.txt), [Kontrolle](messungen/laeufe/lernmaas-basis-20260930/maas-b05-20260930/abbau-kontrolle-utc.txt), [Inventar](messungen/laeufe/lernmaas-basis-20260930/maas-b05-20260930/inventar-vor-abbau.json), [Maschinen](messungen/laeufe/lernmaas-basis-20260930/maas-b05-20260930/maschinen-nachher.json), [Pools](messungen/laeufe/lernmaas-basis-20260930/maas-b05-20260930/pools-nachher.json) |
+| b06 | [Start](messungen/laeufe/lernmaas-basis-20260930/maas-b06-20260930/start-utc.txt), [Status](messungen/laeufe/lernmaas-basis-20260930/maas-b06-20260930/statusbeobachtung.jsonl) | [HTTP](messungen/laeufe/lernmaas-basis-20260930/maas-b06-20260930/http-create.jsonl), [SSH](messungen/laeufe/lernmaas-basis-20260930/maas-b06-20260930/ssh-pruefung.txt) | [Beginn](messungen/laeufe/lernmaas-basis-20260930/maas-b06-20260930/abbau-start-utc.txt), [Kontrolle](messungen/laeufe/lernmaas-basis-20260930/maas-b06-20260930/abbau-kontrolle-utc.txt), [Inventar](messungen/laeufe/lernmaas-basis-20260930/maas-b06-20260930/inventar-vor-abbau.json), [Maschinen](messungen/laeufe/lernmaas-basis-20260930/maas-b06-20260930/maschinen-nachher.json), [Pools](messungen/laeufe/lernmaas-basis-20260930/maas-b06-20260930/pools-nachher.json) |
+| b07 | [Start](messungen/laeufe/lernmaas-basis-20260930/maas-b07-20260930/start-utc.txt), [Status](messungen/laeufe/lernmaas-basis-20260930/maas-b07-20260930/statusbeobachtung.jsonl) | [HTTP](messungen/laeufe/lernmaas-basis-20260930/maas-b07-20260930/http-create.jsonl), [SSH](messungen/laeufe/lernmaas-basis-20260930/maas-b07-20260930/ssh-pruefung.txt) | [Beginn](messungen/laeufe/lernmaas-basis-20260930/maas-b07-20260930/abbau-start-utc.txt), [Kontrolle](messungen/laeufe/lernmaas-basis-20260930/maas-b07-20260930/abbau-kontrolle-utc.txt), [Inventar](messungen/laeufe/lernmaas-basis-20260930/maas-b07-20260930/inventar-vor-abbau.json), [Maschinen](messungen/laeufe/lernmaas-basis-20260930/maas-b07-20260930/maschinen-nachher.json), [Pools](messungen/laeufe/lernmaas-basis-20260930/maas-b07-20260930/pools-nachher.json) |
 
 #### AWS-Smoke-Test
 
@@ -2010,10 +2007,10 @@ Die drei LernMAAS-Basisläufe liefern folgende verstrichene Zeiten:
 
 | Phase | Minimum in s | Median in s | Maximum in s |
 | --- | ---: | ---: | ---: |
-| Aufbau bis HTTP-Bereitschaft | 568,332 | 692,909 | 919,463 |
-| Endgültiger Abbau mit MAAS-Nachkontrolle | 16,756 | 17,077 | 26,043 |
+| Aufbau bis HTTP-Bereitschaft | 523,764 | 532,055 | 540,505 |
+| Endgültiger Abbau mit MAAS-Nachkontrolle | 17,058 | 17,419 | 17,660 |
 
-Die Streuung beim Aufbau fällt deutlich grösser aus als beim Abbau. Die Ereignisprotokolle zeigen, dass sich vor allem der Abschnitt zwischen `Ready` und `Deploying` unterscheidet. In diesem Abschnitt wird das Deployment manuell ausgelöst. Die Werte beschreiben daher den beobachteten Gesamtprozess und lassen sich nicht als reiner Leistungsvergleich der Infrastruktur lesen.
+Der Abschnitt zwischen `Ready` und `Deploying`, in dem das Deployment manuell ausgelöst wird, dauerte 12,892 bis 22,610 s. Die Werte beschreiben den beobachteten Gesamtprozess und lassen sich nicht als reiner Leistungsvergleich der Infrastruktur lesen.
 
 Der manuelle KubeVirt-Lauf und der AWS-Smoke-Test bestätigen inzwischen, dass die Referenz auf beiden Zielplattformen funktioniert. Ihre einzelnen Zeiten werden wegen der unterschiedlichen Abläufe nicht mit den Basisläufen zu einer gemeinsamen Leistungsrangfolge verrechnet.
 
@@ -2211,16 +2208,18 @@ Für den Vorher-Nachher-Vergleich stehen nach Kapitel 3.4.3 der Aufbau bis zur H
 
 | Phase | Verfahren | Minimum in s | Median in s | Maximum in s |
 | --- | --- | ---: | ---: | ---: |
-| Aufbau bis HTTP-Bereitschaft | LernMAAS | 568,332 | 692,909 | 919,463 |
+| Aufbau bis HTTP-Bereitschaft | LernMAAS | 523,764 | 532,055 | 540,505 |
 | Aufbau bis HTTP-Bereitschaft | Agent auf KubeVirt | 103,700 | 106,058 | 109,178 |
 | Aufbau bis HTTP-Bereitschaft | Agent auf AWS | 48,978 | 60,736 | 69,015 |
-| Endgültiger Abbau mit Nachkontrolle | LernMAAS | 16,756 | 17,077 | 26,043 |
+| Endgültiger Abbau mit Nachkontrolle | LernMAAS | 17,058 | 17,419 | 17,660 |
 | Endgültiger Abbau mit Nachkontrolle | Agent auf KubeVirt | 47,197 | 47,246 | 52,653 |
 | Endgültiger Abbau mit Nachkontrolle | Agent auf AWS | 223,109 | 227,849 | 231,136 |
 
-Der Aufbau war mit dem Agenten auf beiden Plattformen kürzer als in der LernMAAS-Basisserie, der Abbau dauerte länger. Die Spanne zwischen dem kürzesten und dem längsten Aufbau betrug 5,478 s auf KubeVirt, 20,037 s auf AWS und 351,131 s bei LernMAAS. Die Verfahren liefen auf unterschiedlicher Infrastruktur, der LernMAAS-Aufbau enthält das manuell ausgelöste Deployment, und die Nachkontrolle prüft beim Agenten die Plattform direkt statt über MAAS-Inventare. Die Werte beschreiben deshalb den beobachteten Gesamtablauf und sind kein reiner Leistungsvergleich der Plattformen.
+Der Aufbau war mit dem Agenten auf beiden Plattformen kürzer als mit LernMAAS, der Abbau dauerte länger. Beim LernMAAS-Aufbau entfielen 12,892 bis 22,610 s auf den Abschnitt von `Ready` bis `Deploying`, in dem ich das Deployment in der Oberfläche ausgelöst habe.
 
-Beim Bedienaufwand zählt der [Lernlauf](#325-ablauf-und-zahlung-der-manuellen-schritte) innerhalb der Messgrenze elf manuelle Schritte für Aufbau, Prüfung und Abbau. Mit dem Agenten sind es für Aufbau und endgültigen Abbau zwei Befehle, Adresse und Testdienst prüft der Agent selbst. Für LernMAAS liegt ein Stoppuhrwert von 55 s aus einem Lauf vor. Mit dem Agenten betrug die aktive Zeit für create und delete zusammen zwischen 2,573 und 14,792 s, bei eingefügten Befehlen. Wegen der unterschiedlichen Erfassung leite ich daraus keine prozentuale Veränderung ab.
+Die Verfahren liefen auf unterschiedlicher Infrastruktur, und die Nachkontrolle prüft beim Agenten die Plattform direkt statt über MAAS-Inventare. Die Werte beschreiben deshalb den beobachteten Ablauf und sind kein reiner Leistungsvergleich der Plattformen.
+
+Mit dem Agenten fielen für Aufbau und endgültigen Abbau zwei Befehle an, Adresse und Testdienst prüft der Agent selbst. Die aktive Zeit dafür betrug zwischen 2,573 und 14,792 s, bei eingefügten Befehlen. In der LernMAAS-Basisserie kam zum Aufruf von `createvms` und zum Abbau das Deployment in der Oberfläche dazu; der Abschnitt von `Ready` bis `Deploying` dauerte 12,892 bis 22,610 s, die einzelnen Handlungen habe ich nicht gezählt. Die Basisläufe zeigen zudem einen verkürzten Ablauf mit einer VM, ohne gesetzte Zone und mit von Hand eingefügter Erstkonfiguration. Wegen dieser Unterschiede leite ich daraus keine prozentuale Veränderung ab.
 
 ## 6 Diskussion des bisherigen Ergebnisses
 
@@ -2294,7 +2293,7 @@ Die Rohprotokolle und verwendeten Eingaben bleiben in den ursprünglichen Laufor
 | [Lokaler Agentenlebenszyklus](#55-funktionsprufung-des-lokalen-agenten) | Automatisierte Codeprüfungen und beobachtete Funktionsabläufe |
 | [Formale PoC-Serien](#57-formale-poc-serien) | Je drei Läufe auf KubeVirt und AWS mit Ergebnis, Zeiten, Laufangaben und Prüfsummen; vollständige Laufordner ausserhalb des Repositorys |
 | [LernMAAS-Vorversuch](#lernmaas-vorversuch) | Vorbereitung der gemeinsamen Referenz; abweichende Eingabe und Messgrenzen im Versuchskapitel beschrieben |
-| [LernMAAS-Basisserie](#lernmaas-basisserie) | Drei technische Läufe, Zeitstempel, Eingaben und MAAS-Ressourcenvergleich; Herkunft der Bedienzeiten dort ausgewiesen |
+| [LernMAAS-Basisserie](#lernmaas-basisserie) | Drei Läufe vom 06.12.2026 mit Zeitmarken, Protokollen und MAAS-Inventaren; vollständige Laufordner ausserhalb des Repositorys, Belege der ersten Serie vom 07.10.2026 weiterhin im Repository |
 | [AWS-Smoke-Test](#aws-smoke-test) | EC2-Aufbau, HTTP, SSH und API-Abbauprüfung; S3-Transfer-Bucket nach dem Download gelöscht |
 | [AWS-Agentenlauf](#56-funktionsprufung-des-aws-agenten), [Terminalauszüge](nachweise/aws-agent-durchstich.txt) | create, status, HTTP-Bereitschaft, delete und direkte regionale AWS-Nachkontrolle |
 | [AWS-Reset und Wiederaufnahme](#aws-reset-und-wiederaufnahme), [Terminalauszüge](nachweise/aws-agent-reset.txt) | Reset, Fortsetzung nach Ctrl+C, Wiederholung derselben Operationskennung und Abbauprüfung anhand der IDs |
