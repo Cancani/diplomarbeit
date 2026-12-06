@@ -4,6 +4,10 @@ docs/messungen/laeufe/lernmaas-basis-20260930/maas-b0[123]-20260930/** -text
 docs/messungen/laeufe/lernmaas-basis-20260930/maas-beobachten.py -text
 docs/messungen/laeufe/lernmaas-basis-20260930/auswertung-b01-b03-20261007.json -text
 docs/messungen/laeufe/lernmaas-basis-20260930/SHA256SUMS-b01-b03 -text
+docs/messungen/laeufe/lernmaas-basis-20260930/maas-b0[567]-20260930/** -text -whitespace
+docs/messungen/laeufe/lernmaas-basis-20260930/maas-lauf.sh -text
+docs/messungen/laeufe/lernmaas-basis-20260930/auswertung-b05-b07-20261206.json -text
+docs/messungen/laeufe/lernmaas-basis-20260930/SHA256SUMS-b05-b07 -text
 
 # Originalnachweise behalten ihre vorhandenen Leerzeichen
 docs/messungen/laeufe/lernmaas-basis-20260930/maas-b0[123]-20260930/** -text -whitespace

@@ -1,0 +1,239 @@
+{
+  "date": "2026-12-06",
+  "series": "LernMAAS-Basisserie, Wiederholung vom 06.12.2026 (b05 bis b07); Probelauf b04 nicht enthalten",
+  "tool": "maas-lauf.sh",
+  "tool_sha256": "53f4d7304615266cfb1aee75e51d6c1e82ff87efbc215be7134bf1d6e9893e6c",
+  "observer": "maas-beobachten.py",
+  "observer_sha256": "97491a7f3e825377da929bb79c572d7d5e76c52350835424d564d3c9a5483348",
+  "full_run_folders": "ausserhalb des Repositorys; Prüfsummen aller Dateien der Laufordner in SHA256SUMS-b05-b07",
+  "formulas": {
+    "build": "ready_observed.time_utc - start-utc.txt",
+    "start_to_ready": "erster Status Ready - start-utc.txt",
+    "ready_to_deploy": "erster Status Deploying - erster Status Ready",
+    "deploy_to_http": "ready_observed.time_utc - erster Status Deploying",
+    "teardown": "abbau-kontrolle-utc.txt - abbau-start-utc.txt"
+  },
+  "input_files_equal": [
+    "createvms-original.sh",
+    "config-referenz.yaml",
+    "cloud-init-referenz.yaml",
+    "zugang.pub",
+    "probe-http.py",
+    "maas-beobachten.py"
+  ],
+  "image_fields_equal": [
+    "name",
+    "architecture",
+    "sets"
+  ],
+  "zone_note": "Zone in dieser Serie nicht gesetzt; die Maschinen blieben in der Zone default",
+  "active_time_limit": "keine Stoppuhr; Abschnitt Ready bis Deploying als Mass für die Schritte in der Oberfläche; keine Handlungszahl",
+  "teardown_evidence": "MAAS-Inventare und gemeldete Hostzuteilung; keine direkte libvirt- oder Datenträgerprüfung",
+  "summary": {
+    "build_s": {
+      "min": 523.764,
+      "median": 532.055,
+      "max": 540.505
+    },
+    "ready_to_deploy_s": {
+      "min": 12.892,
+      "median": 16.594,
+      "max": 22.61
+    },
+    "build_without_ready_to_deploy_s": {
+      "min": 510.872,
+      "median": 515.461,
+      "max": 517.895
+    },
+    "teardown_s": {
+      "min": 17.058,
+      "median": 17.419,
+      "max": 17.66
+    }
+  },
+  "runs": [
+    {
+      "short": "b05",
+      "run_id": "maas-b05-20260930",
+      "machine_id": "xecnft",
+      "hostname": "daref-01-da20260930b05",
+      "pool_id": 21,
+      "pool_name": "daref-da20260930b05",
+      "ip": "10.0.45.59",
+      "host_id": 7,
+      "host_name": "cloud-au-32",
+      "zone": [
+        "default"
+      ],
+      "times": {
+        "start-utc.txt": "2026-12-06T17:12:53.996+00:00",
+        "abbau-start-utc.txt": "2026-12-06T17:24:32.302+00:00",
+        "vm-loeschaufruf-start-utc.txt": "2026-12-06T17:24:34.342Z",
+        "vm-loeschaufruf-ende-utc.txt": "2026-12-06T17:24:38.835Z",
+        "abbau-kontrolle-utc.txt": "2026-12-06T17:24:49.360Z"
+      },
+      "statuses": {
+        "Commissioning": "2026-12-06T17:13:14.307+00:00",
+        "Testing": "2026-12-06T17:15:42.128+00:00",
+        "Ready": "2026-12-06T17:15:50.446+00:00",
+        "Deploying": "2026-12-06T17:16:03.338+00:00"
+      },
+      "ready_utc": "2026-12-06T17:21:37.760+00:00",
+      "http_start_utc": "2026-12-06T17:16:03.381+00:00",
+      "http_attempts": 168,
+      "build_s": 523.764,
+      "start_to_ready_s": 176.45,
+      "ready_to_deploy_s": 12.892,
+      "deploy_to_http_s": 334.422,
+      "teardown_s": 17.058,
+      "marker_to_delete_s": 2.04,
+      "delete_call_s": 4.493,
+      "delete_to_check_s": 15.018,
+      "ssh_check": {
+        "time": "Sun Dec  6 17:21:41 UTC 2026",
+        "hostname": true,
+        "service_active": true,
+        "service_user_nobody": true,
+        "disk_vda_bytes": 13000000000
+      },
+      "machine_absent": true,
+      "pool_absent": true,
+      "machines_before": 30,
+      "machines_after": 30,
+      "prior_machines_present": true,
+      "host_used_equal": true,
+      "host_used_before": {
+        "cores": 8,
+        "memory": 8192,
+        "local_storage": 48000000000
+      },
+      "host_used_after": {
+        "cores": 8,
+        "memory": 8192,
+        "local_storage": 48000000000
+      }
+    },
+    {
+      "short": "b06",
+      "run_id": "maas-b06-20260930",
+      "machine_id": "pbed3a",
+      "hostname": "daref-01-da20260930b06",
+      "pool_id": 22,
+      "pool_name": "daref-da20260930b06",
+      "ip": "10.0.45.55",
+      "host_id": 7,
+      "host_name": "cloud-au-32",
+      "zone": [
+        "default"
+      ],
+      "times": {
+        "start-utc.txt": "2026-12-06T17:25:20.738+00:00",
+        "abbau-start-utc.txt": "2026-12-06T17:34:18.167+00:00",
+        "vm-loeschaufruf-start-utc.txt": "2026-12-06T17:34:20.325Z",
+        "vm-loeschaufruf-ende-utc.txt": "2026-12-06T17:34:25.181Z",
+        "abbau-kontrolle-utc.txt": "2026-12-06T17:34:35.827Z"
+      },
+      "statuses": {
+        "Commissioning": "2026-12-06T17:25:41.036+00:00",
+        "Testing": "2026-12-06T17:28:10.064+00:00",
+        "Ready": "2026-12-06T17:28:15.788+00:00",
+        "Deploying": "2026-12-06T17:28:32.382+00:00"
+      },
+      "ready_utc": "2026-12-06T17:34:12.793+00:00",
+      "http_start_utc": "2026-12-06T17:28:32.424+00:00",
+      "http_attempts": 171,
+      "build_s": 532.055,
+      "start_to_ready_s": 175.05,
+      "ready_to_deploy_s": 16.594,
+      "deploy_to_http_s": 340.411,
+      "teardown_s": 17.66,
+      "marker_to_delete_s": 2.158,
+      "delete_call_s": 4.856,
+      "delete_to_check_s": 15.502,
+      "ssh_check": {
+        "time": "Sun Dec  6 17:34:15 UTC 2026",
+        "hostname": true,
+        "service_active": true,
+        "service_user_nobody": true,
+        "disk_vda_bytes": 13000000000
+      },
+      "machine_absent": true,
+      "pool_absent": true,
+      "machines_before": 30,
+      "machines_after": 30,
+      "prior_machines_present": true,
+      "host_used_equal": true,
+      "host_used_before": {
+        "cores": 8,
+        "memory": 8192,
+        "local_storage": 48000000000
+      },
+      "host_used_after": {
+        "cores": 8,
+        "memory": 8192,
+        "local_storage": 48000000000
+      }
+    },
+    {
+      "short": "b07",
+      "run_id": "maas-b07-20260930",
+      "machine_id": "pgkw88",
+      "hostname": "daref-01-da20260930b07",
+      "pool_id": 23,
+      "pool_name": "daref-da20260930b07",
+      "ip": "10.0.45.60",
+      "host_id": 7,
+      "host_name": "cloud-au-32",
+      "zone": [
+        "default"
+      ],
+      "times": {
+        "start-utc.txt": "2026-12-06T18:41:25.093+00:00",
+        "abbau-start-utc.txt": "2026-12-06T18:50:31.549+00:00",
+        "vm-loeschaufruf-start-utc.txt": "2026-12-06T18:50:33.576Z",
+        "vm-loeschaufruf-ende-utc.txt": "2026-12-06T18:50:38.441Z",
+        "abbau-kontrolle-utc.txt": "2026-12-06T18:50:48.968Z"
+      },
+      "statuses": {
+        "Commissioning": "2026-12-06T18:41:45.050+00:00",
+        "Testing": "2026-12-06T18:44:12.819+00:00",
+        "Ready": "2026-12-06T18:44:18.565+00:00",
+        "Deploying": "2026-12-06T18:44:41.175+00:00"
+      },
+      "ready_utc": "2026-12-06T18:50:25.598+00:00",
+      "http_start_utc": "2026-12-06T18:44:41.218+00:00",
+      "http_attempts": 173,
+      "build_s": 540.505,
+      "start_to_ready_s": 173.472,
+      "ready_to_deploy_s": 22.61,
+      "deploy_to_http_s": 344.423,
+      "teardown_s": 17.419,
+      "marker_to_delete_s": 2.027,
+      "delete_call_s": 4.865,
+      "delete_to_check_s": 15.392,
+      "ssh_check": {
+        "time": "Sun Dec  6 18:50:29 UTC 2026",
+        "hostname": true,
+        "service_active": true,
+        "service_user_nobody": true,
+        "disk_vda_bytes": 13000000000
+      },
+      "machine_absent": true,
+      "pool_absent": true,
+      "machines_before": 30,
+      "machines_after": 30,
+      "prior_machines_present": true,
+      "host_used_equal": true,
+      "host_used_before": {
+        "cores": 8,
+        "memory": 8192,
+        "local_storage": 48000000000
+      },
+      "host_used_after": {
+        "cores": 8,
+        "memory": 8192,
+        "local_storage": 48000000000
+      }
+    }
+  ]
+}
