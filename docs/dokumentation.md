@@ -1179,15 +1179,19 @@ Verglichen werden die verstrichene Zeit bis zur HTTP-Bereitschaft und die Zeit f
 
 Der Vergleich setzt denselben Provider-Code und dieselben Eingaben voraus. Ein Weg ruft den Provider direkt aus Python auf, der andere über MCP. Die folgenden Kriterien bestimmen, welche Unterschiede der Vergleich erfasst.
 
-| Kriterium | Leitfrage |
-| --- | --- |
-| Kopplung | Welche Abhängigkeiten entstehen zwischen Agent, Vertrag und Provider? |
-| Aufwand | Welche zusätzlichen Komponenten, Konfigurationen und Aufrufe benötigt MCP? |
-| Testbarkeit | Wie lassen sich Adapter und Fehlerfälle jeweils isoliert prüfen? |
-| Fehlerbehandlung | Wie werden Plattformfehler, Timeouts und Prozessabbrüche an den Agenten übermittelt? |
-| Erweiterbarkeit | Welche Änderungen wären für einen weiteren Adapter erforderlich? |
+| Kriterium | Gewicht | Leitfrage |
+| --- | ---: | --- |
+| Kopplung | 20 % | Welche Abhängigkeiten entstehen zwischen Agent, Vertrag und Provider? |
+| Aufwand | 20 % | Welche zusätzlichen Komponenten, Konfigurationen und Aufrufe benötigt MCP? |
+| Testbarkeit | 20 % | Wie lassen sich Adapter und Fehlerfälle jeweils isoliert prüfen? |
+| Fehlerbehandlung | 20 % | Wie werden Plattformfehler, Timeouts und Prozessabbrüche an den Agenten übermittelt? |
+| Erweiterbarkeit | 20 % | Welche Änderungen wären für einen weiteren Adapter erforderlich? |
 
 Beide Wege verwenden dieselbe Adapterlogik. Der Vergleich untersucht damit, was sich durch die zusätzliche Prozess- und Protokollgrenze ändert.
+
+Die Projektbeschreibung nennt die fünf Kriterien ohne Rangfolge, deshalb gewichte ich sie gleich. Jeder Weg erhält pro Kriterium 1 bis 3 Punkte: 3 Punkte für gut erfüllt, 2 Punkte für erfüllt mit Einschränkungen und 1 Punkt für schlecht erfüllt. Die gewichtete Summe liegt damit zwischen 1 und 3 Punkten. Gewichte und Skala habe ich am 07.12.2026 vor dem Vergleich festgelegt, ein Ergebnis zugunsten des direkten Aufrufs ist zulässig.
+
+Die Aufteilung in einen Adapter pro Plattform und das MCP-Protokoll zwischen Agent und Adapter sind zwei Entscheide, die Bewertung beurteilt sie getrennt. Für das Kriterium Aufwand messe ich zusätzlich, wie lange die lesende Abfrage des Plattformstatus auf KubeVirt auf beiden Wegen dauert, mit je zehn Aufrufen.
 
 ### 3.9 Entscheidungsübersicht der ADRs
 
