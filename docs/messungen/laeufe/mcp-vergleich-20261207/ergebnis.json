@@ -1,0 +1,128 @@
+{
+  "zweck": "Dauer der lesenden Abfrage platform_status auf KubeVirt, direkt und über MCP",
+  "beginn_utc": "2026-12-07T17:00:26.132+00:00",
+  "ende_utc": "2026-12-07T17:01:02.855+00:00",
+  "host": "dl380-01",
+  "python": "3.12.3",
+  "mcp_sdk": "2.3.0",
+  "commit": "78d8ecd7ef7a329d0a774032b90dd574f3859f6d",
+  "werkzeug_sha256": "8083ad7f18f44b49bdf5471e0a1e338f864796fe95622eafa62ebc2603ed8b39",
+  "konfiguration": "/home/ubuntu/diplomarbeit/agent/beispiele/konfiguration.yaml",
+  "wege": {
+    "direkt": "adapter.kubevirt_lifecycle.KubeVirtLifecycle.platform_status im selben Prozess",
+    "mcp": "agent.mcp_client.platform_status: neuer Adapterprozess (adapter.kubevirt) über stdio, darin KubeVirtLifecycle.platform_status"
+  },
+  "provider": {
+    "kubectl_befehl": [
+      "microk8s",
+      "kubectl"
+    ],
+    "zeitgrenze_s": 15
+  },
+  "adapter": {
+    "command": "python",
+    "args": [
+      "-m",
+      "adapter.kubevirt"
+    ],
+    "timeoutSeconds": 30
+  },
+  "aufrufe_pro_weg": 10,
+  "plattform": {
+    "knoten": 1,
+    "kubevirt_phase": "Deployed",
+    "vms": 0,
+    "vm_instanzen": 0
+  },
+  "messungen": [
+    {
+      "runde": 1,
+      "zuerst": "direkt",
+      "direkt_s": 1.23,
+      "mcp_s": 2.619,
+      "ergebnis_gleich": true
+    },
+    {
+      "runde": 2,
+      "zuerst": "mcp",
+      "direkt_s": 1.121,
+      "mcp_s": 2.449,
+      "ergebnis_gleich": true
+    },
+    {
+      "runde": 3,
+      "zuerst": "direkt",
+      "direkt_s": 1.123,
+      "mcp_s": 2.365,
+      "ergebnis_gleich": true
+    },
+    {
+      "runde": 4,
+      "zuerst": "mcp",
+      "direkt_s": 1.202,
+      "mcp_s": 2.532,
+      "ergebnis_gleich": true
+    },
+    {
+      "runde": 5,
+      "zuerst": "direkt",
+      "direkt_s": 1.114,
+      "mcp_s": 2.458,
+      "ergebnis_gleich": true
+    },
+    {
+      "runde": 6,
+      "zuerst": "mcp",
+      "direkt_s": 1.241,
+      "mcp_s": 2.414,
+      "ergebnis_gleich": true
+    },
+    {
+      "runde": 7,
+      "zuerst": "direkt",
+      "direkt_s": 1.136,
+      "mcp_s": 2.516,
+      "ergebnis_gleich": true
+    },
+    {
+      "runde": 8,
+      "zuerst": "mcp",
+      "direkt_s": 1.141,
+      "mcp_s": 2.667,
+      "ergebnis_gleich": true
+    },
+    {
+      "runde": 9,
+      "zuerst": "direkt",
+      "direkt_s": 1.184,
+      "mcp_s": 2.596,
+      "ergebnis_gleich": true
+    },
+    {
+      "runde": 10,
+      "zuerst": "mcp",
+      "direkt_s": 1.15,
+      "mcp_s": 2.459,
+      "ergebnis_gleich": true
+    }
+  ],
+  "statistik": {
+    "direkt": {
+      "minimum_s": 1.114,
+      "median_s": 1.145,
+      "maximum_s": 1.241
+    },
+    "mcp": {
+      "minimum_s": 2.365,
+      "median_s": 2.487,
+      "maximum_s": 2.667
+    },
+    "differenz": {
+      "minimum_s": 1.173,
+      "median_s": 1.337,
+      "maximum_s": 1.526
+    },
+    "alle_ergebnisse_gleich": true
+  },
+  "abbruch": null
+}

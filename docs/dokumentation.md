@@ -19,7 +19,7 @@ Ich habe eine Referenzumgebung mit derselben YAML-Datei auf KubeVirt und AWS EC2
 
 Auf KubeVirt habe ich unter anderem geprüft, wie sich ein hart beendeter Agentenprozess und eine verzögerte Adapterantwort auf einen Reset auswirken. Im AWS Learner Lab habe ich einen Reset nach Ctrl+C mit derselben Operationskennung fortgesetzt. Mehrere Lernumgebungen lassen sich auf beiden Plattformen als Gruppe erstellen, zurücksetzen und abbauen; ein unterbrochener Gruppenauftrag wird mit der gemeinsamen Operationskennung fortgesetzt. Mit `--parallel` starten die Erstellungen einer Gruppe auf beiden Plattformen gleichzeitig. Die Nachweise stehen bei den jeweiligen [KubeVirt-](#55-funktionsprufung-des-lokalen-agenten) und [AWS-Funktionsprüfungen](#56-funktionsprufung-des-aws-agenten).
 
-Für LernMAAS habe ich drei Basisläufe erfasst. Der Median vom Start des Aufbaus bis zur ersten erfolgreichen HTTP-Antwort betrug 532,055 s. In den [formalen Serien](#57-formale-poc-serien) bestanden auf KubeVirt und AWS je drei aufeinanderfolgende Läufe mit create, reset und delete. Der Median bis zur ersten erfolgreichen HTTP-Antwort betrug dort 106,058 s auf KubeVirt und 60,736 s auf AWS. Die [Diskussion](#6-diskussion-des-bisherigen-ergebnisses) ordnet die Funktionsnachweise und die Grenzen des Vergleichs ein.
+Für LernMAAS habe ich drei Basisläufe erfasst. Der Median vom Start des Aufbaus bis zur ersten erfolgreichen HTTP-Antwort betrug 532,055 s. In den [formalen Serien](#57-formale-poc-serien) bestanden auf KubeVirt und AWS je drei aufeinanderfolgende Läufe mit create, reset und delete. Der Median bis zur ersten erfolgreichen HTTP-Antwort betrug dort 106,058 s auf KubeVirt und 60,736 s auf AWS. Die [Bewertung der MCP-Anbindung](#58-bewertung-der-mcp-anbindung) ergab 2,4 Punkte für den direkten Aufruf der Adapter und 2,2 Punkte für MCP. Die [Diskussion](#6-diskussion-des-bisherigen-ergebnisses) ordnet die Funktionsnachweise und die Grenzen des Vergleichs ein.
 
 ---
 
@@ -51,7 +51,7 @@ Die Tabelle nennt die fünf Teilziele aus der bewilligten Projektbeschreibung un
 | Z1 | Plattformneutrales Modell für Lernumgebungen | Versioniertes YAML-Modell mit JSON-Schema, gültige Definition wird akzeptiert, ungültige abgewiesen | 1 Modell, 1 Schema, je 1 positiver und 1 negativer Testfall bestehen | Repository, Testprotokoll | Versioniert; lokale Tests und CI erfolgreich, siehe Kapitel 4.2 |
 | Z2 | Zentraler Agent mit Zustandsführung | create, status, reset und delete laufen über festgelegte Zustandsübergänge, Zustand ist persistent | 4 Operationen funktionsfähig, reset erzeugt aus derselben Definition neu | Quellcode, Zustandsdiagramm, Testprotokoll | Auf KubeVirt und AWS funktionsfähig; geprüfte Fehlerfälle und Grenzen in Kapitel 5.5 und 5.6 |
 | Z3 | On-Prem-Backend mit Kubernetes und KubeVirt | Test-Lernumgebung wird automatisiert bereitgestellt und vollständig entfernt | 3 vollständige Durchläufe ohne manuelle Korrektur | Laufprotokolle, Screenshots | Drei formale Durchläufe in Folge gültig und ohne Korrektur, siehe Kapitel 5.7 |
-| Z4 | Bewertung der MCP-basierten Adapterarchitektur | Dieselbe Definition läuft lokal und auf genau einer Public Cloud, Bewertung gegen direkte API-Anbindung | 3 vollständige Durchläufe in der Cloud, Bewertung nach 5 Kriterien dokumentiert | Laufprotokolle, Bewertungstabelle | Drei formale Durchläufe auf AWS in Folge gültig, siehe Kapitel 5.7; Bewertung nach fünf Kriterien offen |
+| Z4 | Bewertung der MCP-basierten Adapterarchitektur | Dieselbe Definition läuft lokal und auf genau einer Public Cloud, Bewertung gegen direkte API-Anbindung | 3 vollständige Durchläufe in der Cloud, Bewertung nach 5 Kriterien dokumentiert | Laufprotokolle, Bewertungstabelle | Drei formale Durchläufe auf AWS in Folge gültig, siehe Kapitel 5.7; Bewertung nach fünf Kriterien in Kapitel 5.8 |
 | Z5 | Messbarer Vergleich mit dem heutigen Vorgehen | Bereitstellungszeit, manuelle Eingriffe, Reproduzierbarkeit, vollständiger Abbau | Vorher- und Nachher-Werte für denselben Testfall protokolliert | Messprotokoll, Vergleichstabelle | Werte von LernMAAS, KubeVirt und AWS protokolliert und in Kapitel 5.7 gegenübergestellt |
 
 ### 1.5 Erfolgskriterien des Proof of Concept
@@ -1815,6 +1815,7 @@ Der Statusserver liest die gespeicherten Läufe mit der Funktion `read_runs` aus
 | AWS-Agentenlauf | create, status, HTTP-Bereitschaft und delete erfolgreich, direkte AWS-Nachkontrolle ohne Treffer in us-east-1, siehe Kapitel 5.6 |
 | AWS-Reset und Wiederaufnahme | Neuerstellung aus demselben Modell, Fortsetzung nach Ctrl+C, Wiederholung derselben Operationskennung und direkter Abbaunachweis anhand der IDs |
 | Formale PoC-Serien | Je drei aufeinanderfolgende gültige Läufe auf KubeVirt und AWS mit create, reset und delete; Ergebnisse und Grenzen in Kapitel 5.7 |
+| Bewertung der MCP-Anbindung | Lesende Abfrage je zehnmal direkt und über MCP gemessen; nach fünf Kriterien 2,4 Punkte für den direkten Aufruf und 2,2 Punkte für MCP, Einordnung in Kapitel 5.8 |
 
 ### 5.1 Messplan
 
@@ -2242,11 +2243,50 @@ Die Verfahren liefen auf unterschiedlicher Infrastruktur, und die Nachkontrolle 
 
 Mit dem Agenten fielen für Aufbau und endgültigen Abbau zwei Befehle an, Adresse und Testdienst prüft der Agent selbst. Die aktive Zeit dafür betrug zwischen 2,573 und 14,792 s, bei eingefügten Befehlen. In der LernMAAS-Basisserie kam zum Aufruf von `createvms` und zum Abbau das Deployment in der Oberfläche dazu; der Abschnitt von `Ready` bis `Deploying` dauerte 12,892 bis 22,610 s, die einzelnen Handlungen habe ich nicht gezählt. Die Basisläufe zeigen zudem einen verkürzten Ablauf mit einer VM und von Hand eingefügter Erstkonfiguration. Wegen dieser Unterschiede leite ich daraus keine prozentuale Veränderung ab.
 
+### 5.8 Bewertung der MCP-Anbindung
+
+Dieses Kapitel vergleicht den Aufruf der Plattformadapter über MCP mit dem direkten Aufruf aus Python. Kriterien, Gewichte und Skala stehen im [Bewertungskonzept](#vergleich-der-mcp-anbindung) und waren vor der Messung festgelegt. Beide Wege verwenden denselben Provider-Code.
+
+#### Messung der lesenden Abfrage
+
+Am 07.12.2026 habe ich auf `dl380-01` die lesende Abfrage `platform_status` des KubeVirt-Adapters je zehnmal auf beiden Wegen ausgeführt. Der direkte Weg ruft den Provider im selben Python-Prozess auf. Der Weg über MCP verwendet den Client des Agenten, der für jeden Aufruf einen Adapterprozess startet.
+
+| Weg | Minimum in s | Median in s | Maximum in s |
+| --- | ---: | ---: | ---: |
+| Direkter Aufruf | 1,114 | 1,145 | 1,241 |
+| Über MCP | 2,365 | 2,487 | 2,667 |
+| Differenz pro Runde | 1,173 | 1,337 | 1,526 |
+
+Beide Wege lieferten in allen zehn Runden dasselbe Ergebnis. Über MCP dauerte die Abfrage im Median 1,337 s länger und damit gut doppelt so lang wie der direkte Aufruf.
+
+#### Bewertung nach fünf Kriterien
+
+Jeder Weg erhält pro Kriterium 1 bis 3 Punkte, jedes Kriterium zählt 20 %. Die Punkte für den direkten Weg stützen sich auf den vorhandenen Code und die Tests, weil der Agent selbst nie mit direkten Aufrufen lief.
+
+| Kriterium | Direkter Aufruf | Über MCP | Begründung |
+| --- | ---: | ---: | --- |
+| Kopplung | 2 | 3 | Über MCP kennt der Agent nur Werkzeugnamen, Vertrag und Startbefehl des Adapters; drei Hilfsfunktionen importiert er trotzdem direkt aus dem Adapterpaket. Beim direkten Aufruf laufen die Provider und ihre Bibliotheken im Prozess des Agenten. |
+| Aufwand | 3 | 1 | MCP braucht das SDK, einen Client im Agenten, einen Server pro Adapter, die Adapterkonfiguration und die Sitzungsprüfung `process_guard`. Jeder Werkzeugaufruf startet einen Prozess, die gemessene Abfrage dauerte gut doppelt so lang. |
+| Testbarkeit | 3 | 3 | Die automatisierten Tests prüfen die Provider ohne MCP mit nachgestellter Plattform und den MCP-Transport mit Testadaptern über stdio. Beide Wege lassen sich damit isoliert prüfen. |
+| Fehlerbehandlung | 2 | 2 | Über MCP begrenzt der Client jeden Aufruf mit einer äusseren Zeitgrenze, und Fehler des Adapterprozesses erreichen den Agenten als Fehlercode. Dafür kommen Transport- und Protokollfehler dazu, und die Stelle des Fehlers im Adapter bleibt dem Agenten verborgen. Direkt entfallen diese Fehlerquellen, der Agent ist aber allein auf die Fristen im Provider angewiesen. |
+| Erweiterbarkeit | 2 | 2 | Auf beiden Wegen sind die Plattformnamen im Agenten an mehreren Stellen fest eingetragen, und der Vertrag enthält ein Statusformat pro Plattform. Für eine weitere Plattform kommt über MCP ein eigenständiges Adapterprogramm dazu, direkt ein Modul im Agenten. |
+| Gewichtete Summe | 2,4 | 2,2 | Summe der Punkte mal 20 % |
+
+Der direkte Aufruf erreicht 2,4 Punkte, die MCP-Anbindung 2,2 Punkte. Den Ausschlag gibt der Aufwand, bei der Kopplung liegt MCP vorn.
+
+#### Einordnung der Bewertung
+
+Die Aufteilung in einen Adapter pro Plattform mit gemeinsamem Vertrag und das MCP-Protokoll sind zwei Entscheide. Die Aufteilung trägt die Plattformneutralität und hängt nicht an MCP: In der Messung lief derselbe Provider-Code ohne MCP und lieferte dasselbe Ergebnis. Das MCP-Protokoll fügt eine Prozess- und Protokollgrenze hinzu. Für die Verbindung zwischen Agent und Adaptern auf einem Host zeigt der Proof of Concept keinen Vorteil dieser Grenze, der den Mehraufwand ausgleicht.
+
+Einen Nutzen hat MCP beim Zugriff eines fremden Clients. Der [lesende Statusserver](#410-lesender-statuszugriff) stellt die Statusprüfung einem externen MCP-Client bereit, geprüft mit Claude Code.
+
+Die Messung umfasst eine lesende Abfrage auf KubeVirt auf einem Host, für AWS und für schreibende Werkzeuge liegt kein Messwert vor. Im Repository liegen das [Ergebnis](messungen/laeufe/mcp-vergleich-20261207/ergebnis.json) mit allen Einzelwerten und das [Messwerkzeug](messungen/laeufe/mcp-vergleich-20261207/mcp-vergleich.py).
+
 ## 6 Diskussion des bisherigen Ergebnisses
 
 Die Funktionsläufe beantworten die erste Forschungsfrage für den gewählten Testfall. Dieselbe YAML-Datei beschreibt eine Ubuntu-VM mit HTTP-Testdienst auf KubeVirt und AWS EC2, und der Agent hat die Umgebung auf beiden Plattformen erstellt und aus der gespeicherten Definition neu aufgebaut. Die Prüfung umfasst eine VM pro Lauf und den festgelegten Testdienst. Vollständige Unterrichtsmodule und Klassensätze lagen ausserhalb des Versuchs.
 
-Für die zweite Forschungsfrage liegen Beobachtungen zur MCP-Anbindung vor. Beide Plattformadapter verwenden denselben Werkzeugvertrag, und der lesende Statusserver stellt die Statusprüfung zusätzlich einem externen MCP-Client bereit. Die Adapteranbindung benötigt pro Werkzeugaufruf einen Unterprozess und einen Verbindungsaufbau. Weil eine Gegenüberstellung mit direkten Aufrufen im bisherigen Stand noch fehlt, bleibt der Zusatznutzen von MCP für die interne Adapteranbindung offen.
+Zur zweiten Forschungsfrage liegt die [Bewertung der MCP-Anbindung](#58-bewertung-der-mcp-anbindung) vor. Beide Plattformadapter verwenden denselben Werkzeugvertrag, und der lesende Statusserver stellt die Statusprüfung zusätzlich einem externen MCP-Client bereit. Die Adapteranbindung benötigt pro Werkzeugaufruf einen Unterprozess und einen Verbindungsaufbau, die gemessene Abfrage dauerte damit im Median 1,337 s länger als der direkte Aufruf. Nach den fünf Kriterien erreicht der direkte Aufruf 2,4 Punkte und MCP 2,2 Punkte. Für die Verbindung zwischen Agent und Adaptern auf einem Host zeigt der Proof of Concept damit keinen Vorteil von MCP, der den Mehraufwand ausgleicht. Die Aufteilung in Adapter mit gemeinsamem Vertrag ist davon unabhängig.
 
 Die LernMAAS-Basisserie und die formalen Serien auf KubeVirt und AWS liefern je drei Aufbaudauern und drei Abbauzeiten für die Referenzumgebung. Die [Gegenüberstellung](#gegenuberstellung-mit-der-ausgangsmessung) zeigt mit dem Agenten einen kürzeren Aufbau und einen längeren Abbau, mit den dort genannten Grenzen bei Infrastruktur und Erfassung. Die Funktionsläufe dokumentieren zusätzlich den Ablauf und die geprüften Fehlerfälle. Die Versuche belegen die Machbarkeit für die Referenzumgebung. Für einen Entscheid über die Ablösung von LernMAAS fehlen unter anderem Erfahrungen mit Klassensätzen und dem Unterrichtsbetrieb.
 
@@ -2319,6 +2359,7 @@ Die Rohprotokolle und verwendeten Eingaben bleiben in den ursprünglichen Laufor
 | [AWS-Agentenlauf](#56-funktionsprufung-des-aws-agenten), [Terminalauszüge](nachweise/aws-agent-durchstich.txt) | create, status, HTTP-Bereitschaft, delete und direkte regionale AWS-Nachkontrolle |
 | [AWS-Reset und Wiederaufnahme](#aws-reset-und-wiederaufnahme), [Terminalauszüge](nachweise/aws-agent-reset.txt) | Reset, Fortsetzung nach Ctrl+C, Wiederholung derselben Operationskennung und Abbauprüfung anhand der IDs |
 | [Bereitschaftsprüfung auf beiden Plattformen](#bereitschaftsprufung-auf-beiden-plattformen) | Vier Fälle an je einer laufenden Maschine auf KubeVirt und AWS mit je einer Ergebnisdatei; Prüfwerkzeug und vollständige Ordner der Durchgänge ausserhalb des Repositorys |
+| [Bewertung der MCP-Anbindung](#58-bewertung-der-mcp-anbindung), [Ergebnis](messungen/laeufe/mcp-vergleich-20261207/ergebnis.json), [Messwerkzeug](messungen/laeufe/mcp-vergleich-20261207/mcp-vergleich.py) | Zehn lesende Abfragen pro Weg auf `dl380-01` mit allen Einzelwerten; eine Abfrage auf einem Host, kein Betrieb des Agenten mit direkten Aufrufen |
 | [AWS-Budget](#363-budgetwarnungen-und-kostenstand) | CSV-Export, Warnschwellen und bestätigter aktiver Empfänger; historische Erfassungsnotiz bleibt unverändert |
 | [LernMAAS-Lernlauf](nachweise/lernlauf-lernmaas-00-20260916.txt), [mess01](messungen/messprotokoll-mess01.txt), [parallel01](messungen/messprotokoll-parallel01.txt) | Frühe Ablaufanalyse; Einordnung der unvollständigen Mess- und Abbaudaten in Kapitel 3.5 |
 | [Erster KubeVirt-Versuch](nachweise/nachweis-testvm-20260914.txt), [damaliges Manifest](nachweise/testvm.yaml), [frühe Cloud-init-Vorlage](messungen/cloud-init-messlauf.yaml) | Historische Vorbereitung; das bearbeitete Manifest und die frühe Vorlage sind keine unveränderten Definitionen der späteren Serie |
