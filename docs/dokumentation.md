@@ -815,7 +815,7 @@ Einschränkung, die bewusst in Kauf genommen wird: `microk8s-hostpath` bindet Da
 
 #### 3.1.7 Umgebung der Ausgangsmessung
 
-LernMAAS läuft auf einer von `dl380-01` getrennten Anlage. Die Betriebsbeschreibung umfasst fünf Racks mit jeweils einem MAAS-Controller und sechs Virtualisierungshosts. Für die Versuche wurde Rack 5 mit Controller `cloud-au-30` und Netz `10.0.45.0/24` verwendet. Die drei Basisläufe liefen auf `cloud-au-32`, MAAS-Pod 7, in der Zone `10-1-45-0`.
+LernMAAS läuft auf einer von `dl380-01` getrennten Anlage. Die Betriebsbeschreibung umfasst fünf Racks mit jeweils einem MAAS-Controller und sechs Virtualisierungshosts. Für die Versuche wurde Rack 5 mit Controller `cloud-au-30` und Netz `10.0.45.0/24` verwendet. Die drei Basisläufe liefen auf `cloud-au-32`, MAAS-Pod 7.
 
 Die vier VPN-Umgebungen eines Racks werden in MAAS als Availability Zones geführt. Sie sind keine eigenen MAAS-Subnetze; die VPN-Trennung erfolgt am Gateway. Für die Versuche waren deshalb neben dem freien Maschinenbestand auch die richtige Zone und der erreichbare Endpunkt zu prüfen.
 
@@ -1833,7 +1833,7 @@ Bei einem Fehler bleiben das Protokoll und das Ressourceninventar erhalten. Die 
 
 Die Basisserie habe ich auf `cloud-au-30` mit dem Hilfswerkzeug [`maas-lauf.sh`](messungen/laeufe/lernmaas-basis-20260930/maas-lauf.sh) ausgeführt. Ein Aufruf entspricht einem vollständigen Lauf. Das Werkzeug startet den Beobachter `maas-beobachten.py`, der Eingaben und Ausgangszustand prüft und MAAS sowie den HTTP-Dienst beobachtet, und führt danach das gesicherte `createvms` aus.
 
-Sobald die Maschine den Zustand `Ready` erreicht hatte, habe ich in der MAAS-Oberfläche das Deployment ausgelöst und dabei Betriebssystem und Cloud-init gesetzt. Den Text der Erstkonfiguration hatte ich vor dem Start in der Zwischenablage. Die Zone habe ich in dieser Serie nicht gesetzt, die Maschinen blieben in der Zone `default`.
+Sobald die Maschine den Zustand `Ready` erreicht hatte, habe ich in der MAAS-Oberfläche das Deployment ausgelöst und dabei Betriebssystem und Cloud-init gesetzt. Den Text der Erstkonfiguration hatte ich vor dem Start in der Zwischenablage.
 
 Sobald der Deployment-Endpunkt vorlag, begann das HTTP-Polling. Nach der ersten erfolgreichen HTTP-Antwort prüfte das Werkzeug die Anmeldung per SSH. Nach meiner Bestätigung löschte es die Maschine und den Testpool des Laufs und prüfte, dass beide in Maschinenbestand und Poolliste fehlen. Die Aufbaugrenze lag bei 1800 Sekunden, das HTTP-Polling bei höchstens 900 Sekunden innerhalb dieser Gesamtzeit. Vor der Serie lief ein Probelauf, der nicht zur Serie zählt.
 
@@ -1915,7 +1915,7 @@ Am 06.12.2026 habe ich die Basisserie zur Sicherheit erneut durchgeführt, damit
 | Merkmal | Stand |
 | --- | --- |
 | Zeitraum | 06.12.2026, 17:12 bis 18:50 UTC |
-| Ausführung | KVM-Host `cloud-au-32`, MAAS-Pod 7, Zone `default` |
+| Ausführung | KVM-Host `cloud-au-32`, MAAS-Pod 7 |
 | Referenz | Profil `daref`, eine VM, 2 vCPU, 2048 MiB RAM, 13 GB Datenträger |
 | Abbild | Ubuntu 24.04 LTS, `noble`, amd64, Kernel `ga-24.04`; identischer gesicherter MAAS-Abbildstand |
 | Erstkonfiguration | Vollständige `cloud-init-referenz.yaml` mit öffentlichem SSH-Schlüssel und HTTP-Dienst als `nobody:nogroup` |
@@ -1947,7 +1947,7 @@ Der Abschnitt von `Ready` bis `Deploying` enthält das Deployment in der Oberfl�
 
 **Bedienung**
 
-Pro Lauf fielen in der Konsole zwei Bestätigungen an, eine für den Start mit `createvms` und eine für den Abbau. Dazu kam das Deployment in der Oberfläche. Eine Stoppuhr habe ich nicht verwendet. Als Mass für die Arbeit in der Oberfläche dient der Abschnitt von `Ready` bis `Deploying`, er lag zwischen 12,892 und 22,610 s. Das Setzen der Zone gehört nach Kapitel 3.2.5 zum Ablauf und war in dieser Serie nicht enthalten. Die einzelnen Handlungen in der Oberfläche habe ich nicht gezählt.
+Pro Lauf fielen in der Konsole zwei Bestätigungen an, eine für den Start mit `createvms` und eine für den Abbau. Dazu kam das Deployment in der Oberfläche. Eine Stoppuhr habe ich nicht verwendet. Als Mass für die Arbeit in der Oberfläche dient der Abschnitt von `Ready` bis `Deploying`, er lag zwischen 12,892 und 22,610 s. Die einzelnen Handlungen in der Oberfläche habe ich nicht gezählt.
 
 **Ressourcenabschluss und Belege**
 
@@ -2219,7 +2219,7 @@ Der Aufbau war mit dem Agenten auf beiden Plattformen kürzer als mit LernMAAS, 
 
 Die Verfahren liefen auf unterschiedlicher Infrastruktur, und die Nachkontrolle prüft beim Agenten die Plattform direkt statt über MAAS-Inventare. Die Werte beschreiben deshalb den beobachteten Ablauf und sind kein reiner Leistungsvergleich der Plattformen.
 
-Mit dem Agenten fielen für Aufbau und endgültigen Abbau zwei Befehle an, Adresse und Testdienst prüft der Agent selbst. Die aktive Zeit dafür betrug zwischen 2,573 und 14,792 s, bei eingefügten Befehlen. In der LernMAAS-Basisserie kam zum Aufruf von `createvms` und zum Abbau das Deployment in der Oberfläche dazu; der Abschnitt von `Ready` bis `Deploying` dauerte 12,892 bis 22,610 s, die einzelnen Handlungen habe ich nicht gezählt. Die Basisläufe zeigen zudem einen verkürzten Ablauf mit einer VM, ohne gesetzte Zone und mit von Hand eingefügter Erstkonfiguration. Wegen dieser Unterschiede leite ich daraus keine prozentuale Veränderung ab.
+Mit dem Agenten fielen für Aufbau und endgültigen Abbau zwei Befehle an, Adresse und Testdienst prüft der Agent selbst. Die aktive Zeit dafür betrug zwischen 2,573 und 14,792 s, bei eingefügten Befehlen. In der LernMAAS-Basisserie kam zum Aufruf von `createvms` und zum Abbau das Deployment in der Oberfläche dazu; der Abschnitt von `Ready` bis `Deploying` dauerte 12,892 bis 22,610 s, die einzelnen Handlungen habe ich nicht gezählt. Die Basisläufe zeigen zudem einen verkürzten Ablauf mit einer VM und von Hand eingefügter Erstkonfiguration. Wegen dieser Unterschiede leite ich daraus keine prozentuale Veränderung ab.
 
 ## 6 Diskussion des bisherigen Ergebnisses
 
