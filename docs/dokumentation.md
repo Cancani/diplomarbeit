@@ -2135,6 +2135,23 @@ Die Live-Tests der Wiederaufnahme decken damit Ctrl+C während der Erstellung un
 
 Seit Commit `9f27881` lässt die Kommandozeile `--parallel` auch auf AWS zu. Am 29.11.2026 habe ich zwei Gruppen mit je zwei Lernumgebungen und `--parallel 2` erstellt. In beiden Läufen starteten die zwei Erstellungen gleichzeitig, beide Maschinen erreichten VM- und HTTP-Bereitschaft, und der Befehl endete nach 81 s beziehungsweise 50 s. Der Abbau lief nacheinander und dauerte in beiden Läufen 399 s. Danach zeigte der Status für alle vier Maschinen `Nicht vorhanden` und keine zugehörigen Ressourcen. Die direkte AWS-Abfrage lieferte leere Listen für nicht beendete Instanzen, Volumes, Netzwerkschnittstellen und Security Groups ausser `default`. Die Dauer stammt aus den Zeitstempeln vor und nach jedem Befehl. Einen Abbruch während gleichzeitiger Starts habe ich auf AWS nicht geprüft.
 
+#### Bereitschaftsprüfung auf beiden Plattformen
+
+Am 07.12.2026 habe ich die Bereitschaftsprüfung des Agenten auf KubeVirt und AWS an je einer laufenden Maschine aus der Referenz-YAML in vier Fällen geprüft. Ein Prüfwerkzeug störte dafür den Testdienst in der Maschine über SSH, prüfte den Endpunkt mit einer eigenen HTTP-Anfrage, fragte den Status des Agenten ab und stellte den Dienst wieder her. Auf KubeVirt lief die Anfrage über den NodePort 30451 an den Gastport 8080, auf AWS direkt an Port 8080 der öffentlichen Adresse der Instanz.
+
+| Fall | Eingriff in der Maschine | Eigene Anfrage | Statusabfrage des Agenten |
+| --- | --- | --- | --- |
+| Erfolg | Kein Eingriff | Status 200 und `lernumgebung bereit` | `serviceReady: true` |
+| Falscher Inhalt | Ausgelieferte Datei mit `falscher inhalt` überschrieben | Status 200 und `falscher inhalt` | `serviceReady: false` |
+| Verbindungsfehler | Testdienst gestoppt | Verbindung abgelehnt | `serviceReady: false` |
+| Timeout | Testdienst gestoppt, ein Ersatzprozess nimmt Verbindungen auf Port 8080 an und antwortet nicht | Keine Antwort innerhalb von 3 s | `serviceReady: false` |
+
+Die Ergebnisse waren auf beiden Plattformen gleich. In den drei Störfällen meldete der Agent weiterhin eine laufende VM und die gespeicherte Phase `ready`, nach jeder Wiederherstellung meldete er den Dienst wieder als bereit.
+
+Der erste Durchgang auf AWS brach im dritten Fall ab, weil die SSH-Verbindung des Prüfwerkzeugs zur Maschine nicht zustande kam. Seither verwendet das Prüfwerkzeug für alle Schritte eine einzige SSH-Verbindung. Mit dieser Fassung habe ich die Prüfung auf beiden Plattformen wiederholt, ausgewertet sind diese beiden Durchgänge.
+
+Im Repository liegt pro Plattform das Ergebnis des ausgewerteten Durchgangs: [KubeVirt](messungen/laeufe/bereitschaft-20261207/bereitschaft-rd-kv-20261207-2/ergebnis.json) und [AWS](messungen/laeufe/bereitschaft-20261207/bereitschaft-rd-aws-20261207-2/ergebnis.json). Es enthält auch die Befehle der Eingriffe. Das Prüfwerkzeug und die vollständigen Ordner mit den Statusausgaben des Agenten bewahre ich ausserhalb des Repositorys auf.
+
 ### 5.7 Formale PoC-Serien
 
 Die formalen Serien prüfen den Zielwert aus Kapitel 3.4.3: je drei aufeinanderfolgende vollständige Läufe auf KubeVirt und AWS. Jeder Lauf umfasst create, Status- und Gastprüfung, reset mit erneuter Prüfung sowie delete mit Nachkontrolle. Alle sechs Läufe waren gültig.
@@ -2297,6 +2314,7 @@ Die Rohprotokolle und verwendeten Eingaben bleiben in den ursprünglichen Laufor
 | [AWS-Smoke-Test](#aws-smoke-test) | EC2-Aufbau, HTTP, SSH und API-Abbauprüfung; S3-Transfer-Bucket nach dem Download gelöscht |
 | [AWS-Agentenlauf](#56-funktionsprufung-des-aws-agenten), [Terminalauszüge](nachweise/aws-agent-durchstich.txt) | create, status, HTTP-Bereitschaft, delete und direkte regionale AWS-Nachkontrolle |
 | [AWS-Reset und Wiederaufnahme](#aws-reset-und-wiederaufnahme), [Terminalauszüge](nachweise/aws-agent-reset.txt) | Reset, Fortsetzung nach Ctrl+C, Wiederholung derselben Operationskennung und Abbauprüfung anhand der IDs |
+| [Bereitschaftsprüfung auf beiden Plattformen](#bereitschaftsprufung-auf-beiden-plattformen) | Vier Fälle an je einer laufenden Maschine auf KubeVirt und AWS mit je einer Ergebnisdatei; Prüfwerkzeug und vollständige Ordner der Durchgänge ausserhalb des Repositorys |
 | [AWS-Budget](#363-budgetwarnungen-und-kostenstand) | CSV-Export, Warnschwellen und bestätigter aktiver Empfänger; historische Erfassungsnotiz bleibt unverändert |
 | [LernMAAS-Lernlauf](nachweise/lernlauf-lernmaas-00-20260916.txt), [mess01](messungen/messprotokoll-mess01.txt), [parallel01](messungen/messprotokoll-parallel01.txt) | Frühe Ablaufanalyse; Einordnung der unvollständigen Mess- und Abbaudaten in Kapitel 3.5 |
 | [Erster KubeVirt-Versuch](nachweise/nachweis-testvm-20260914.txt), [damaliges Manifest](nachweise/testvm.yaml), [frühe Cloud-init-Vorlage](messungen/cloud-init-messlauf.yaml) | Historische Vorbereitung; das bearbeitete Manifest und die frühe Vorlage sind keine unveränderten Definitionen der späteren Serie |

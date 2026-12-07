@@ -1,0 +1,203 @@
+{
+  "maschine": "rd-aws-20261207",
+  "plattform": null,
+  "endpunkt": "http://52.55.78.136:8080/",
+  "gastport": 8080,
+  "erwarteter_inhalt": "lernumgebung bereit",
+  "werkzeug_sha256": "428421d0922a3db342f70a8fd4f1e3b529eb622f731c6b9c41dec0a23b6814d0",
+  "faelle": [
+    {
+      "fall": "erfolg",
+      "titel": "Dienst antwortet richtig",
+      "beginn_utc": "2026-12-07T10:19:53.464+00:00",
+      "beobachtung": {
+        "art": "http-richtig",
+        "status": 200,
+        "inhalt": "lernumgebung bereit\n"
+      },
+      "agent": {
+        "serviceReady": true,
+        "vmReady": true,
+        "vmiPhase": "Running",
+        "storedPhase": "ready"
+      },
+      "pruefungen": {
+        "stoerung_wie_beabsichtigt_beobachtet": true,
+        "agent_meldet_dienst_richtig": true,
+        "vm_laeuft_weiter": true,
+        "gespeicherter_zustand_unveraendert": true,
+        "nach_wiederherstellung_bereit": true
+      },
+      "bestanden": true,
+      "ende_utc": "2026-12-07T10:19:58.838+00:00"
+    },
+    {
+      "fall": "falscher-inhalt",
+      "titel": "Dienst liefert falschen Inhalt",
+      "beginn_utc": "2026-12-07T10:19:58.839+00:00",
+      "beobachtung": {
+        "art": "http-falsch",
+        "status": 200,
+        "inhalt": "falscher inhalt\n"
+      },
+      "agent": {
+        "serviceReady": false,
+        "vmReady": true,
+        "vmiPhase": "Running",
+        "storedPhase": "ready"
+      },
+      "agent_danach": {
+        "serviceReady": true,
+        "vmReady": true,
+        "vmiPhase": "Running",
+        "storedPhase": "ready"
+      },
+      "pruefungen": {
+        "stoerung_wie_beabsichtigt_beobachtet": true,
+        "agent_meldet_dienst_richtig": true,
+        "vm_laeuft_weiter": true,
+        "gespeicherter_zustand_unveraendert": true,
+        "nach_wiederherstellung_bereit": true
+      },
+      "bestanden": true,
+      "ende_utc": "2026-12-07T10:20:11.579+00:00"
+    },
+    {
+      "fall": "verbindungsfehler",
+      "titel": "Dienst ist nicht erreichbar",
+      "beginn_utc": "2026-12-07T10:20:11.579+00:00",
+      "beobachtung": {
+        "art": "verbindungsfehler",
+        "meldung": "[Errno 111] Connection refused"
+      },
+      "agent": {
+        "serviceReady": false,
+        "vmReady": true,
+        "vmiPhase": "Running",
+        "storedPhase": "ready"
+      },
+      "agent_danach": {
+        "serviceReady": true,
+        "vmReady": true,
+        "vmiPhase": "Running",
+        "storedPhase": "ready"
+      },
+      "pruefungen": {
+        "stoerung_wie_beabsichtigt_beobachtet": true,
+        "agent_meldet_dienst_richtig": true,
+        "vm_laeuft_weiter": true,
+        "gespeicherter_zustand_unveraendert": true,
+        "nach_wiederherstellung_bereit": true
+      },
+      "bestanden": true,
+      "ende_utc": "2026-12-07T10:20:24.364+00:00"
+    },
+    {
+      "fall": "zeitueberschreitung",
+      "titel": "Dienst antwortet nicht rechtzeitig",
+      "beginn_utc": "2026-12-07T10:20:24.364+00:00",
+      "beobachtung": {
+        "art": "zeitueberschreitung",
+        "meldung": "keine Antwort innerhalb von 3 s"
+      },
+      "agent": {
+        "serviceReady": false,
+        "vmReady": true,
+        "vmiPhase": "Running",
+        "storedPhase": "ready"
+      },
+      "agent_danach": {
+        "serviceReady": true,
+        "vmReady": true,
+        "vmiPhase": "Running",
+        "storedPhase": "ready"
+      },
+      "pruefungen": {
+        "stoerung_wie_beabsichtigt_beobachtet": true,
+        "agent_meldet_dienst_richtig": true,
+        "vm_laeuft_weiter": true,
+        "gespeicherter_zustand_unveraendert": true,
+        "nach_wiederherstellung_bereit": true
+      },
+      "bestanden": true,
+      "ende_utc": "2026-12-07T10:20:42.158+00:00"
+    }
+  ],
+  "eingriffe": [
+    {
+      "zeit_utc": "2026-12-07T10:19:53.464+00:00",
+      "zweck": "Verbindung aufbauen und Dienst ansehen",
+      "versuch": 1,
+      "befehle": [
+        "systemctl is-active testdienst.service"
+      ],
+      "exitcode": 0,
+      "ausgabe": "active\nWarning: Permanently added '52.55.78.136' (ED25519) to the list of known hosts."
+    },
+    {
+      "zeit_utc": "2026-12-07T10:19:59.179+00:00",
+      "zweck": "falscher-inhalt: stören",
+      "versuch": 1,
+      "befehle": [
+        "echo 'falscher inhalt' | sudo tee /var/www/index.html > /dev/null"
+      ],
+      "exitcode": 0,
+      "ausgabe": ""
+    },
+    {
+      "zeit_utc": "2026-12-07T10:20:06.638+00:00",
+      "zweck": "falscher-inhalt: wiederherstellen",
+      "versuch": 1,
+      "befehle": [
+        "echo 'lernumgebung bereit' | sudo tee /var/www/index.html > /dev/null"
+      ],
+      "exitcode": 0,
+      "ausgabe": ""
+    },
+    {
+      "zeit_utc": "2026-12-07T10:20:11.928+00:00",
+      "zweck": "verbindungsfehler: stören",
+      "versuch": 1,
+      "befehle": [
+        "sudo systemctl stop testdienst.service"
+      ],
+      "exitcode": 0,
+      "ausgabe": ""
+    },
+    {
+      "zeit_utc": "2026-12-07T10:20:19.248+00:00",
+      "zweck": "verbindungsfehler: wiederherstellen",
+      "versuch": 1,
+      "befehle": [
+        "sudo systemctl start testdienst.service"
+      ],
+      "exitcode": 0,
+      "ausgabe": ""
+    },
+    {
+      "zeit_utc": "2026-12-07T10:20:24.750+00:00",
+      "zweck": "zeitueberschreitung: stören",
+      "versuch": 1,
+      "befehle": [
+        "sudo systemctl stop testdienst.service",
+        "sudo systemctl reset-failed stummer-dienst.service 2> /dev/null || true",
+        "sudo systemd-run --unit=stummer-dienst --quiet /usr/bin/python3 -c \"import socket,time; s=socket.socket(); s.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1); s.bind(('0.0.0.0',8080)); s.listen(16); time.sleep(300)\""
+      ],
+      "exitcode": 0,
+      "ausgabe": ""
+    },
+    {
+      "zeit_utc": "2026-12-07T10:20:37.179+00:00",
+      "zweck": "zeitueberschreitung: wiederherstellen",
+      "versuch": 1,
+      "befehle": [
+        "sudo systemctl stop stummer-dienst.service 2> /dev/null || true",
+        "sudo systemctl start testdienst.service"
+      ],
+      "exitcode": 0,
+      "ausgabe": ""
+    }
+  ],
+  "abbruch": null,
+  "bestanden": true
+}
