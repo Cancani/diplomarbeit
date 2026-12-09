@@ -2290,6 +2290,99 @@ Zur zweiten Forschungsfrage liegt die [Bewertung der MCP-Anbindung](#58-bewertun
 
 Die LernMAAS-Basisserie und die formalen Serien auf KubeVirt und AWS liefern je drei Aufbaudauern und drei Abbauzeiten für die Referenzumgebung. Die [Gegenüberstellung](#gegenuberstellung-mit-der-ausgangsmessung) zeigt mit dem Agenten einen kürzeren Aufbau und einen längeren Abbau, mit den dort genannten Grenzen bei Infrastruktur und Erfassung. Die Funktionsläufe dokumentieren zusätzlich den Ablauf und die geprüften Fehlerfälle. Die Versuche belegen die Machbarkeit für die Referenzumgebung. Für einen Entscheid über die Ablösung von LernMAAS fehlen unter anderem Erfahrungen mit Klassensätzen und dem Unterrichtsbetrieb.
 
+### 6.1 Übertragbarkeit in den Produktivbetrieb
+
+Die Projektbeschreibung verlangt neben dem Vergleich eine Beurteilung, was vom Proof of Concept in einen produktiven Betrieb übernommen werden könnte. Dieser Abschnitt beurteilt das qualitativ anhand der Zielumgebung, der Zuständigkeiten, von Netzwerk, Zugriff und Speicher, der Sicherheit und der Betriebsprozesse sowie der Grenzen des Versuchs. Grundlage sind die sechs formalen Läufe, die Funktionsprüfungen, der Entwurf der Zuständigkeiten vom 23.11.2026 und die Planung der TBZ für den Ersatz der heutigen TBZ-Cloud. Aus sechs Läufen mit je einer VM lässt sich keine Aussage über Skalierung oder Zuverlässigkeit im Unterrichtsbetrieb ableiten.
+
+#### Zielumgebung
+
+Der PoC lief auf `dl380-01` mit MicroK8s, KubeVirt und CDI auf einem einzelnen Knoten. Parallel dazu plant die TBZ den Ersatz der heutigen MAAS-Hardware. Nach dem Stand der Offerten vom 08.12.2026 besteht die beantragte Nachfolgeplattform aus zwei Servern mit je 96 Prozessorkernen, 768 GB Arbeitsspeicher, zwei NVMe-Datenträgern mit 3,84 TB und zwei 10/25-GbE-Anschlüssen, ergänzt um drei Arbeitsstationen für KI-Anwendungen. Die Konfiguration hat die HF-Leitung ausgewählt. Die Ausgabenbewilligung steht aus, und die Konfiguration kann sich bis zur Freigabe ändern. Die Beschaffung selbst ist nicht Teil dieser Arbeit.
+
+Die Tabelle ordnet die Bestandteile des PoC danach, was bei einem Wechsel auf diese Plattform unverändert bleibt und was neu zu prüfen wäre.
+
+| Bestandteil | Übertragbarkeit | Begründung |
+| --- | --- | --- |
+| Modell und JSON-Schema | Unverändert | Beschreibt die Lernumgebung ohne Bezug auf Hardware oder Cluster |
+| Agent mit Zustandsführung | Unverändert | Hängt an SQLite und am Werkzeugvertrag, nicht an der Plattform |
+| Werkzeugvertrag und MCP-Anbindung | Unverändert | Plattformunabhängig; die Bewertung der MCP-Anbindung gilt auch dort |
+| KubeVirt-Adapter | Mit Anpassung | Setzt MicroK8s, `microk8s kubectl`, die Speicherklasse `microk8s-hostpath` und die Ausführung auf dem Clusterknoten voraus. Eine andere Kubernetes-Distribution oder Speicherklasse verlangt eine Anpassung des Speicherabschlusses |
+| AWS-Adapter | Mit Anpassung | Setzt ein Konto mit dauerhaften Zugangsdaten anstelle des Learner Labs voraus; Instanztypen, Quoten und Kosten sind neu zu bewerten |
+| Referenz-Lernumgebung und Modulprofile | Teilweise | Modellversion 1.0 bildet Dienste und Modul-Repositories der LernMAAS-Profile nicht ab |
+| Runbook und Schulungsunterlagen | Mit Anpassung | Befehle bleiben gleich, Hostnamen, Adressen und Konfigurationsdateien ändern |
+
+Der grösste Teil des Codes ist unabhängig von der Hardware. Neu zu prüfen wären in erster Linie die Speicherklasse, die Netzwerkanbindung der Gäste und der Betrieb mit mehr als einem Knoten, der im PoC bewusst ausgeschlossen war.
+
+#### Zuständigkeiten
+
+Für Aufbau, Übergabe und Betrieb habe ich am 23.11.2026 einen Entwurf der Zuständigkeiten nach RASCI erstellt und Kuno Vogt und Thanam Pangri zur Abstimmung vorgelegt. Er unterscheidet Informatikdienst, HF-Leitung, IT-Abteilungsleitung, ausführende Personen der Weiterbildung, Rektorat, Mittelschul- und Berufsbildungsamt sowie den Diplomanden. Die Tabelle zeigt den Stand für Aufbau, Übergabe und Betrieb.
+
+| Nr. | Aufgabe | Durchführung (R) | Gesamtverantwortung (A) |
+| --- | --- | --- | --- |
+| 6 | Netzwerk und Internetanbindung betreuen | Informatikdienst, vorerst | offen |
+| 7 | Hardware installieren und Plattform aufbauen | offen, voraussichtlich HF-Leitung oder Weiterbildung | offen |
+| 8 | Infrastruktur technisch prüfen und abnehmen | offen | offen |
+| 9 | Über die Verwendung der Projektergebnisse entscheiden | offen | offen |
+| 10 | PoC und Betriebsunterlagen übergeben | Diplomand | offen |
+| 13 | Lernumgebungen erstellen, zurücksetzen und löschen | offen | offen |
+| 14 | Support und Störungsbearbeitung sicherstellen | offen | offen |
+| 15 | Plattform warten, aktualisieren und überwachen | offen | offen |
+| 16 | Plattformzugänge und Berechtigungen verwalten | offen | offen |
+| 17 | Sicherung und Wiederherstellung sicherstellen | offen | offen |
+| 18 | Laufende Kosten und Budget verantworten | offen | offen |
+| 19 | Hardwaredefekte, Garantie und Ersatz bearbeiten | offen | offen |
+| 20 | Weiterentwicklung und Dokumentation pflegen | offen | offen |
+
+Zum Zeitpunkt der Abgabe ist für keine Betriebsaufgabe eine Durchführung oder Gesamtverantwortung bestimmt. Die Klärung der Aufgaben, Kompetenzen und Verantwortlichkeiten rund um TBZ-Cloud, Netzwerk und Firewall wird auch im Vorhaben zum Ersatz der TBZ-Cloud als offener Punkt geführt. Das ist kein Befund über den PoC, sondern die wichtigste organisatorische Voraussetzung für eine Übernahme. Ohne benannte Rolle für Bedienung, Support und Pflege des Codes bleibt die Lösung ein Versuch. Der Entwurf bleibt als Grundlage für diesen Entscheid bestehen.
+
+#### Netzwerk und Zugriff
+
+Die Versuche liefen im VLAN 21 des HF-Labors; VLAN 22 ist für die Diplomarbeit reserviert und noch nicht genutzt. Der Fernzugriff erfolgt über WireGuard und SSH mit Schlüssel, der Testdienst ist über NodePort aus dem Verwaltungsnetz erreichbar. Im Vorhaben zum Ersatz der TBZ-Cloud ist vorgesehen, das HF-Labor in getrennte VLANs zu gliedern, die Netzwerkdokumentation nachzuführen, das Netzwerk mit externer Unterstützung neu zu gestalten und je Cloud-Umgebung eine eigene öffentliche IPv4-Adresse zu verwenden, damit Port-Weiterleitungen entfallen.
+
+Für einen produktiven Betrieb sind offen:
+
+- Der Umzug nach VLAN 22 oder in das neu gestaltete Netz mit angepassten Adressen und erneuter Prüfung von MicroK8s und Fernzugriff.
+- Die Erreichbarkeit der Lernumgebungen für Lernende. NodePort genügt für die automatisierte Prüfung, nicht für Klassen. Der produktionsnahe Weg über Multus mit einer Adresse im Labornetz wurde im PoC bewusst nicht umgesetzt.
+- Die Abgrenzung zwischen Netzwerkbetrieb durch den Informatikdienst und Plattformbetrieb, einschliesslich der Eskalation bei Störungen.
+
+#### Speicher
+
+Die Speicherklasse `microk8s-hostpath` bindet Daten an einen Knoten. Der Adapter prüft beim Abbau PV, PVC, Reclaim Policy und das lokale Datenverzeichnis und läuft deshalb auf dem Clusterknoten. Mit zwei Servern wäre entweder ein verteilter Speicher oder eine feste Zuordnung der Lernumgebungen zu einem Knoten nötig. Beides verändert den Speicherabschluss und muss neu geprüft werden. Sicherung und Wiederherstellung der Zustandsdatei, der Konfiguration und allfälliger VM-Daten sind im PoC nicht vorgesehen; eine Lernumgebung wird aus ihrer Definition neu erstellt.
+
+#### Sicherheit und Berechtigungen
+
+Der PoC enthält Vorkehrungen, die in einen Betrieb übernommen werden können. Beide Adapter richten die VM mit gesperrter Passwortanmeldung und öffentlichem SSH-Schlüssel ein. Der AWS-Adapter verlangt IMDSv2, öffnet HTTP und SSH nur für die Quelladresse des Agentenhosts als `/32` und prüft das erwartete Konto über STS. Der KubeVirt-Adapter ruft `kubectl` als Argumentliste ohne Shell-Auswertung auf und hält keine Clusterzugangsdaten in der Konfiguration. Modell und Konfiguration werden mit einem strikten YAML-Lader geprüft. Der MCP-Statusserver öffnet die Zustandsdatei nur lesend. Zugangsdaten, private Schlüssel und lokale Konfigurationen liegen ausserhalb des Repositorys.
+
+Offen für einen Betrieb sind:
+
+- Vergabe, Freigabe und Entzug von Zugängen und Schlüsseln für Bedienpersonen und Lernende. Im PoC gibt es ein Schlüsselpaar und eine berechtigte lokale Benutzerumgebung.
+- Rollen und Rechte auf dem Cluster. Der Agent arbeitet mit den Rechten der lokalen Benutzerumgebung; eine eigene Rolle mit minimalen Rechten für den Namespace `diplomarbeit-agent` gibt es nicht.
+- Ein AWS-Konto mit dauerhaften, rotierbaren Zugangsdaten anstelle der temporären Learner-Lab-Zugangsdaten.
+- Schutz der Zustandsdatei. Sie ist für den lokalen Betrieb vorgesehen und nicht für mehrere gleichzeitig schreibende Hosts.
+- Netzwerktrennung der Lernumgebungen untereinander, sobald Klassen gleichzeitig arbeiten.
+
+#### Betriebsprozesse
+
+Monitoring, Updates von MicroK8s, KubeVirt und Abhängigkeiten, Support, Störungsbearbeitung und Kosten haben im PoC keine Lösung und im Entwurf der Zuständigkeiten keine Rolle. Die Statusabfrage des Agenten und der lesende MCP-Server liefern den Zustand einzelner Läufe, kein Monitoring der Plattform. Wer den Code später pflegt, ist nicht bestimmt. Die Pflege wird durch die Komplexität einzelner Funktionen und den fehlenden Linter in der Pipeline erschwert, die im Expertenreview vom 01.12.2026 angesprochen wurden.
+
+#### Grenzen des Einzel-VM-Versuchs
+
+Die Aussagen dieses Abschnitts stützen sich auf Läufe mit einer VM und auf Funktionsprüfungen mit kleinen Gruppen. Die Tabelle nennt die Grenzen und ihre Folge für eine Übernahme.
+
+| Grenze | Auswirkung auf eine Übernahme |
+| --- | --- |
+| Je drei formale Läufe pro Plattform mit einer VM | Keine Aussage über Zuverlässigkeit über Wochen oder über Klassensätze |
+| Obergrenze von 30 Läufen je Zustandsdatei, keine nachgewiesene Kapazität | Die tragfähige Zahl gleichzeitiger Lernumgebungen pro Host ist nicht gemessen |
+| Reset und Abbau von Gruppen laufen nacheinander | Der Abbau grosser Gruppen dauert entsprechend lange |
+| Learner Lab mit höchstens neun laufenden Instanzen | Klassensätze auf AWS wurden nicht geprüft |
+| Modellversion 1.0 ohne Dienste und Modul-Repositories | Vollständige Unterrichtsmodule sind nicht abgebildet |
+| Ein Knoten, lokaler Speicher, NodePort | Mehrknotenbetrieb, verteilter Speicher und Gastnetz sind nicht erprobt |
+
+Der PoC zeigt, dass eine Lernumgebung aus einer Definition auf zwei Plattformen erstellt, zurückgesetzt und vollständig abgebaut werden kann. Für eine Übernahme in den Betrieb sind die Zuständigkeiten, das Zielnetz und der Speicher zu entscheiden, bevor technische Anpassungen sinnvoll sind.
+
+#### Beurteilung durch die Experten
+
+Diese Beurteilung wird den Experten am dritten Review vorgestellt. Ihre Rückmeldungen und die offenen Entscheide werden hier und im Reviewabschnitt zu Sprint 3 festgehalten.
+
 ## Verzeichnisse
 
 ### Glossar
