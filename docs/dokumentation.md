@@ -291,6 +291,13 @@ Ich bearbeite Aufgaben anhand der Akzeptanzkriterien im Issue. Zu einer technisc
 
 Der [Dokumentationsworkflow](https://github.com/Cancani/diplomarbeit/blob/main/.github/workflows/docs.yaml) prüft Repository-Konsistenz, Tests, Shell-Syntax und den MkDocs-Build. GitHub Pages veröffentlicht die Dokumentation nach erfolgreicher Prüfung.
 
+Der letzte Lauf des Workflows nach dem Commit mit den eingefügten Abbildungen war erfolgreich. Die Übersicht zeigt die beiden Jobs build und deploy mit Status und Dauer.
+
+![GitHub Actions mit dem erfolgreichen Lauf des Workflows docs.yaml, Jobs build und deploy grün](bilder/screenshots/docs-workflow-lauf.png)
+
+<small id="abb-04"><em>Abbildung 4: Erfolgreicher Lauf des Dokumentationsworkflows mit den Jobs build und deploy</em></small>
+
+
 ### 2.7 Projektstand und Berichte
 
 Gemäss Rückmeldung von Thanam Pangri ist ein regelmässiges Wochenjournal nicht erforderlich. Deshalb habe ich [US05 gestrichen](https://github.com/Cancani/diplomarbeit/issues/5). Die Issues enthalten Aufgaben und Abschlussnachweise, Git und CI machen Änderungen und automatische Prüfungen nachvollziehbar. Die Fachkapitel ordnen die Laufprotokolle den jeweiligen Versuchen zu.
@@ -323,7 +330,7 @@ Die Risikomatrix stellt die aktuelle Bewertung aller elf Risiken dar. R03 ist al
 
 ![Risikomatrix mit allen elf Risiken, R03 eingetreten, R04 seit dem Antrag gesunken](bilder/projektmanagement/risikomatrix.png)
 
-<small id="abb-04"><em>Abbildung 4: Risikomatrix mit Stand der elf Risiken</em></small>
+<small id="abb-05"><em>Abbildung 5: Risikomatrix mit Stand der elf Risiken</em></small>
 
 Für die weitere Planung sind folgende Entwicklungen relevant:
 
@@ -353,7 +360,7 @@ Die Planungsansicht zeigt den ursprünglichen Umfang von Sprint 1 mit allen 16 U
 
 ![Sprint 1 mit allen User Stories offen](bilder/projektmanagement/sprint1-planung.png)
 
-<small id="abb-05"><em>Abbildung 5: Sprint 1 mit allen User Stories offen</em></small>
+<small id="abb-06"><em>Abbildung 6: Sprint 1 mit allen User Stories offen</em></small>
 
 Die ursprüngliche Planung umfasst 16 Stories mit 38 Story Points. Die vollständige Aufgabenliste steht in Kapitel 2.4. Der Sprint enthält folgende Arbeitspakete:
 
@@ -407,7 +414,7 @@ gantt
     US16 Rückmeldungen :s1us16c, 2026-10-24, 2026-10-26
 ```
 
-<small id="abb-06"><em>Abbildung 6: Zeitplan der User Stories für Sprint 1 mit anschliessendem Review</em></small>
+<small id="abb-07"><em>Abbildung 7: Zeitplan der User Stories für Sprint 1 mit anschliessendem Review</em></small>
 
 US05 entfällt und erhält keinen Zeitbalken, US17 und US18 sind aus Sprint 2 vorgezogen. US16 ist in Architekturarbeit, Reviewvorbereitung und Nachbereitung aufgeteilt und umfasst im GitHub-Zeitplan deshalb den Zeitraum vom 15.10. bis 25.10.2026.
 
@@ -455,13 +462,13 @@ Die damalige Board-Aufnahme zeigt 16 Karten in Done. Dazu gehören 14 Stories au
 
 ![Project Board mit Bearbeitungsstand und US16 in Bearbeitung](bilder/projektmanagement/board-bearbeitungsstand.png)
 
-<small id="abb-07"><em>Abbildung 7: Project Board mit Bearbeitungsstand und US16 in Bearbeitung</em></small>
+<small id="abb-08"><em>Abbildung 8: Project Board mit Bearbeitungsstand und US16 in Bearbeitung</em></small>
 
 Die Detailansicht zeigt den Stand vor dem Review mit US16 als einzigem offenen Issue.
 
 ![Milestone Sprint 1 mit offener US16](bilder/projektmanagement/sprint1-us16-offen.png)
 
-<small id="abb-08"><em>Abbildung 8: Milestone Sprint 1 mit offener US16</em></small>
+<small id="abb-09"><em>Abbildung 9: Milestone Sprint 1 mit offener US16</em></small>
 
 | Zuordnung | Ursprünglich geplant | Fachlich abgeschlossen | Entfallen | Noch offen |
 | --- | --- | --- | --- | --- |
@@ -475,7 +482,7 @@ Die Tabelle hält die Zwischenbilanz vor dem Review fest. Das Review ist inzwisc
 
 ![Starfish-Retrospektive zu Sprint 1](./bilder/projektmanagement/Sprint1_Retrospektive.png)
 
-<small id="abb-09"><em>Abbildung 9: Starfish-Retrospektive zu Sprint 1</em></small>
+<small id="abb-10"><em>Abbildung 10: Starfish-Retrospektive zu Sprint 1</em></small>
 
 ##### Was gut funktioniert hat
 
@@ -525,7 +532,7 @@ US17 und US18 (8 SP) waren bereits in Sprint 1 umgesetzt. Damit verblieben zu Be
 
 ![Milestone Sprint 2 mit sieben offenen und zwei abgeschlossenen Stories](bilder/projektmanagement/sprint2-milestone.png)
 
-<small id="abb-10"><em>Abbildung 10: Milestone Sprint 2 mit offenen und vorgezogenen Stories</em></small>
+<small id="abb-11"><em>Abbildung 11: Milestone Sprint 2 mit offenen und vorgezogenen Stories</em></small>
 
 ##### Zeitplan der User Stories
 
@@ -554,7 +561,7 @@ gantt
     Review 2 :milestone, crit, s2review, 2026-11-18, 0d
 ```
 
-<small id="abb-11"><em>Abbildung 11: Ursprüngliche Zeitplanung für Sprint 2 und Review</em></small>
+<small id="abb-12"><em>Abbildung 12: Ursprüngliche Zeitplanung für Sprint 2 und Review</em></small>
 
 ##### Arbeitspakete und Zeitplanung
 
@@ -581,7 +588,7 @@ gantt
 
 ![Starfish-Retrospektive zu Sprint 2](bilder/projektmanagement/sprint2-retrospektive.png)
 
-<small id="abb-12"><em>Abbildung 12: Starfish-Retrospektive zu Sprint 2</em></small>
+<small id="abb-13"><em>Abbildung 13: Starfish-Retrospektive zu Sprint 2</em></small>
 
 ##### Was gut funktioniert hat
 
@@ -672,6 +679,13 @@ Die automatisierten Tests decken die Übersicht, die getrennte Zählung, die Gru
 
 Die Schulung fand am Donnerstag, 03.12.2026, von 16:30 bis 17:15 Uhr statt. Sie richtete sich an eine Lehrperson der TBZ, die MAAS bis Ende des letzten Schuljahres im Unterricht eingesetzt hat. Auf eine Präsentation zu Programm, Architektur, Aufbau der YAML-Datei, Aufbau eines Befehls und Statusausgabe folgte der praktische Teil mit der [Schulungsseite](schulung/index.html) und ihrem Befehlsbaukasten. Am Ende standen Kontrollfragen. Lernziele, Ablauf und Lernerfolgskontrolle sind in der Instruktionsplanung festgehalten.
 
+Der Befehlsbaukasten setzt aus Aktion, Plattform, Definition und Name den passenden Befehl zusammen und nennt daneben die Befehle, die nach dem Anmelden zuerst ausgeführt werden.
+
+![Schulungsseite mit dem Befehlsbaukasten: Auswahl von Aktion, Plattform, Definition und Name sowie der zusammengesetzte Befehl](bilder/screenshots/schulung-baukasten.png)
+
+<small id="abb-14"><em>Abbildung 14: Befehlsbaukasten der Schulungsseite</em></small>
+
+
 Beide Experten waren vor Ort und haben Rückmeldung gegeben, Thanam Pangri schriftlich und Kuno Vogt mündlich. Die schriftlichen Rückmeldungen vermerken positiv das klare Programm, den Aufbau der YAML-Datei und besonders die Kontrollfragen am Ende. Ebenfalls positiv vermerkt ist, dass ich vor der Schulung nach den heutigen Schwierigkeiten der Anwender gefragt hatte. Genannt wurde das aktuell fehlerhafte Erstellen von VMs. Kuno Vogt beurteilte die Theorie als sehr gut und die Präsentation als gut.
 
 Die Kritik betrifft den Einstieg, das Tempo und das didaktische Vorgehen. Laut den schriftlichen Rückmeldungen war die Ausgangslage nicht erklärt: ob vorher etwas installiert werden muss, wo der Agent läuft und an welchem Ort die Arbeit beginnt. Für das Vormachen und Nachmachen sollte der Trainer eine eigene Maschine haben, und Fragen zum Vorgehen bei Problemen sollen als Fallbeispiel gestellt werden. Auf der Schulungsseite war der Zweck von `--parallel` ungenau erklärt. Kuno Vogt merkte an, dass ich die Präsentation zu schnell gehalten und zu wenig gewartet habe, wenn die Lehrperson etwas nicht wusste. Sie soll die Schritte in Ruhe selbst ausführen können. Die übrigen Fragen und Vorschläge stehen in der Tabelle.
@@ -695,7 +709,22 @@ Keine Rückmeldung meldet einen Fehler des Agenten. Am Code ändert sich deshalb
 
 Die umgesetzten Punkte betreffen Texte der Schulungsseite. Die übernommenen Punkte gelten für künftige Schulungen. Die zurückgestellten Punkte bleiben als Themen für eine spätere Weiterentwicklung festgehalten.
 
+Der ergänzte Abschnitt «Ausgangslage» steht am Anfang der Schulungsseite. Er nennt den eingerichteten Agentenhost, die Voraussetzungen auf dem eigenen Gerät und die drei Orte, an denen gearbeitet wird.
+
+![Schulungsseite mit dem Abschnitt Ausgangslage und der Navigationsleiste](bilder/screenshots/schulung-ausgangslage.png)
+
+<small id="abb-15"><em>Abbildung 15: Abschnitt Ausgangslage der Schulungsseite nach dem Schulungsfeedback</em></small>
+
+
 US35 ist damit von einer optionalen Einführung zu einer verbindlichen Schulung mit Feedbackauswertung geworden. Die ursprüngliche Schätzung von 38 SP bleibt als Planstand bestehen; den ergänzten Aufwand habe ich nicht neu bewertet. Der Scope-Freeze gilt seit dem 04.12.2026, die Abgabe bleibt am 18.12.2026.
+
+##### Stand vor dem dritten Review
+
+Der Milestone enthält die 13 Stories des Sprints und das Review als eigenen Eintrag. Die Ansicht zeigt alle 14 Einträge offen; der Abschluss der Stories wird nach dem dritten Review nachgeführt.
+
+![Milestone Sprint 3 mit allen 14 Einträgen offen](bilder/projektmanagement/sprint3-milestone.png)
+
+<small id="abb-16"><em>Abbildung 16: Milestone Sprint 3 mit allen 14 Einträgen offen</em></small>
 
 #### Sprint 3 Review mit den Experten
 
@@ -1087,6 +1116,13 @@ Ich habe das Budget `diplomarbeit-gesamt` eingerichtet. Der [CSV-Export](nachwei
 
 Die Einrichtung und der aktive Empfänger sind bestätigt, eine tatsächlich ausgelöste Warnzustellung wurde nicht getestet. Budgetwarnungen sind keine harte Kostensperre. Laut Lab-Anleitung führt dagegen eine Überschreitung des Lab-Guthabens zur Deaktivierung des Kontos.
 
+Die Konsole zeigt die beiden Warnschwellen des Budgets. Keine der beiden Schwellen ist bisher überschritten.
+
+![AWS Budgets mit den zwei Warnungen bei 50 und 80 Prozent der tatsächlichen Kosten, beide nicht überschritten](bilder/screenshots/aws-budget-schwellen.png)
+
+<small id="abb-17"><em>Abbildung 17: Warnschwellen des Budgets in der AWS-Konsole</em></small>
+
+
 Direkt nach dem Smoke-Test zeigte das Lab noch USD 0 an. Laut Anleitung wird die Verbrauchsanzeige typischerweise erst nach acht bis zwölf Stunden aktualisiert. Für die Bewertung verwende ich deshalb die folgende Preisabschätzung und den separat bezeichneten historischen Kontokostenstand.
 
 Die gespeicherten Kostenfilter sind im CSV-Export nicht auswertbar. Die [Auswertungsnotiz](nachweise/aws-budget-20261015/auswertung.txt) hält den damaligen Erfassungsstand fest; die spätere Bestätigung des Empfängers ist in dieser Dokumentation und im Issue nachgeführt.
@@ -1143,7 +1179,7 @@ flowchart TD
     System <-->|"create, status, reset, delete"| Cloud
 ```
 
-<small id="abb-13"><em>Abbildung 13: Systemkontext der Bereitstellungslösung</em></small>
+<small id="abb-18"><em>Abbildung 18: Systemkontext der Bereitstellungslösung</em></small>
 
 Die Systemgrenze umfasst die CLI, den Agenten, SQLite und die Adapter. Der lesende Statusserver greift auf denselben gespeicherten Zustand zu. Kubernetes mit KubeVirt sowie AWS liegen ausserhalb dieser Grenze. Pro Lernumgebung wird eine der beiden Zielplattformen verwendet. Die YAML-Definition beschreibt die fachlichen Anforderungen; die Zuordnung zu konkreten Plattformressourcen übernimmt die Lösung.
 
@@ -1151,7 +1187,7 @@ Die folgende Übersicht zeigt, wo die Bestandteile laufen. Agent, Adapter und Zu
 
 ![Laptop der Bedienperson, Laborserver dl380-01 mit Agent, Adaptern und Zustandsdatei sowie AWS Learner Lab](bilder/diagramme/diagramm-umgebung.png)
 
-<small id="abb-14"><em>Abbildung 14: Verteilung von Agent, Adaptern und Zustandsdatei auf die beteiligten Systeme</em></small>
+<small id="abb-19"><em>Abbildung 19: Verteilung von Agent, Adaptern und Zustandsdatei auf die beteiligten Systeme</em></small>
 
 #### 3.7.2 Komponentensicht
 
@@ -1166,7 +1202,7 @@ flowchart TD
     AWSAdapter -->|Boto3| AWS["AWS EC2 und STS"]
 ```
 
-<small id="abb-15"><em>Abbildung 15: Aufbau von CLI, Agent und Adaptern</em></small>
+<small id="abb-20"><em>Abbildung 20: Aufbau von CLI, Agent und Adaptern</em></small>
 
 Die Kommandozeilenschnittstelle nimmt Definition und Zielplattform entgegen. Der Agent validiert die Eingabe und steuert den Auftrag. Mit Agent ist hier ein Programm mit festen Regeln gemeint: Es entscheidet anhand der Operation und des gespeicherten Zustands über den nächsten Schritt. Eine Sprachmodellentscheidung ist dafür nicht vorgesehen.
 
@@ -1328,7 +1364,7 @@ Auf dem Zielsystem liefern die beiden Aufrufe die folgende Ausgabe.
 
 ![Terminal mit gültiger Prüfung der Referenzdefinition und abgewiesener Definition mit zu wenig Arbeitsspeicher](bilder/terminal/terminal-modell-pruefen.png)
 
-<small id="abb-16"><em>Abbildung 16: Modellprüfung einer gültigen und einer ungültigen Definition</em></small>
+<small id="abb-21"><em>Abbildung 21: Modellprüfung einer gültigen und einer ungültigen Definition</em></small>
 
 Neben den Schemaregeln prüft der YAML-Lader mehrdeutige Eingaben: doppelte Feldnamen, Alias-Verweise, mehrere Dokumente und nicht JSON-kompatible Werte werden abgewiesen. Die Ed25519-Prüfung kontrolliert auch den binären Aufbau des öffentlichen Schlüssels. Fehlermeldungen nennen den betroffenen Feldpfad, ohne eingegebene Werte oder YAML-Zeilen auszugeben. Das Werkzeug validiert Dateien und verändert keine Infrastruktur.
 
@@ -1371,7 +1407,7 @@ Das Sequenzdiagramm zeigt diesen Weg für einen Erstellungsbefehl von der Eingab
 
 ![Sequenzdiagramm mit Bedienperson, Agent, MCP-Adapter, Plattform und Lernumgebung](bilder/diagramme/sequenz-weg-eines-befehls.png)
 
-<small id="abb-17"><em>Abbildung 17: Weg eines Erstellungsbefehls von der Eingabe bis zur Bereitschaftsmeldung</em></small>
+<small id="abb-22"><em>Abbildung 22: Weg eines Erstellungsbefehls von der Eingabe bis zur Bereitschaftsmeldung</em></small>
 
 Die Lösung enthält zwei voneinander unabhängige MCP-Verbindungen. Die erste verbindet den Agenten mit dem KubeVirt- oder AWS-Adapter und wird bei jedem Befehl verwendet. Die zweite ist der lesende Statusserver aus Kapitel 4.10, über den ein externer MCP-Client den Zustand einer Lernumgebung abfragen kann. Für die Bedienung über die CLI wird der Statusserver nicht benötigt.
 
@@ -1489,7 +1525,7 @@ stateDiagram-v2
     deleting --> creating: reset, Abbau bestätigt
 ```
 
-<small id="abb-18"><em>Abbildung 18: Zustandsübergänge im Normalablauf</em></small>
+<small id="abb-23"><em>Abbildung 23: Zustandsübergänge im Normalablauf</em></small>
 
 Ein Übergang von `deleting` nach `creating` oder `absent` setzt ein leeres bestätigtes Ressourceninventar voraus. Vorher führt der Lebenszyklus zusätzlich einen Plattformabgleich aus. Der Zustandsspeicher allein kann keine Ressourcenabwesenheit auf Kubernetes beweisen. Für `ready` müssen Ressourcen gespeichert sein; VM- und HTTP-Bereitschaft prüft der Agent.
 
@@ -1511,7 +1547,7 @@ stateDiagram-v2
     error --> deleting: Abbau fortsetzen oder bereinigen
 ```
 
-<small id="abb-19"><em>Abbildung 19: Zustandsübergänge bei Fehler und Wiederaufnahme</em></small>
+<small id="abb-24"><em>Abbildung 24: Zustandsübergänge bei Fehler und Wiederaufnahme</em></small>
 
 Die Fehlerpfade beschreiben behandelte Adapterfehler, Timeouts und Ctrl+C. Dabei bleiben der Auftrag, seine letzte Ablaufphase und das bekannte Inventar gespeichert. Die Rückwege aus `error` sind an folgende Bedingungen gebunden:
 
@@ -1693,7 +1729,7 @@ Die Hilfe nennt die fünf Befehle, die Optionen, die Begriffe Name, Operationske
 
 ![Terminal mit der vollständigen Hilfe von python -m agent](bilder/terminal/terminal-agent-help.png)
 
-<small id="abb-20"><em>Abbildung 20: Hilfe der Kommandozeile mit Befehlen, Begriffen und Beispielen</em></small>
+<small id="abb-25"><em>Abbildung 25: Hilfe der Kommandozeile mit Befehlen, Begriffen und Beispielen</em></small>
 
 `platform-status` liest Knoten, KubeVirt und VM-/VMI-Bestand. Es erstellt keine Lernumgebung und bestätigt keine HTTP-Bereitschaft. Vor einem eigenen Lauf muss der öffentliche Schlüssel in der fachlichen Definition zu einem verfügbaren privaten Schlüssel passen, wenn auch SSH im Gast verwendet werden soll.
 
@@ -1722,6 +1758,29 @@ python -m agent delete --name demo-01
 
 Nach jedem Befehl wird das Ergebnis geprüft. Im JSON-Modus meldet der Agent den erfolgreichen Abschluss mit `ready` bei create, `reset_completed` bei reset und `deleted` bei delete. Zugangsadresse und vergebene Ports stehen in der Statusausgabe und können sich nach einem Reset ändern.
 
+Die folgenden Terminalfenster zeigen diesen Ablauf am 10.12.2026 auf `dl380-01`. Der Agent meldet bei create die bestätigten Ressourcen, die Bereitschaftsprüfung mit verbleibendem Zeitlimit und zum Schluss Adresse und Ports. Die Übersicht ohne Laufkennung listet die vorhandene Lernumgebung, die Einzelabfrage nennt Auftrag, Zustand, Bereitschaft und die Zahl der Ressourcen. Der Reset baut die bekannten Ressourcen ab und erstellt die Umgebung aus dem gespeicherten Modell neu; die Ports ändern sich dabei. Der Abbau bestätigt die Entfernung in zwei Schritten.
+
+![Terminal mit python -m agent create für demo-01 auf KubeVirt: bestätigte Ressourcen, Bereitschaftsprüfung, HTTP-Adresse und SSH-Port](bilder/terminal/terminal-kv-demo-create.png)
+
+<small id="abb-26"><em>Abbildung 26: Erstellung der Lernumgebung demo-01 auf KubeVirt</em></small>
+
+![Terminal mit python -m agent status: Übersicht mit demo-01 auf KubeVirt im Zustand Bereit](bilder/terminal/terminal-kv-demo-status.png)
+
+<small id="abb-27"><em>Abbildung 27: Statusübersicht ohne Laufkennung mit der vorhandenen Lernumgebung</em></small>
+
+![Terminal mit python -m agent status --name demo-01: Auftrag, Zustand Bereit, VM läuft, HTTP-Dienst bereit, sieben Ressourcen, Adresse und Ports](bilder/terminal/terminal-kv-demo-status-name.png)
+
+<small id="abb-28"><em>Abbildung 28: Einzelabfrage der laufenden Lernumgebung demo-01</em></small>
+
+![Terminal mit python -m agent reset --name demo-01: Abbau in zwei Schritten, Neuerstellung, Bereitschaftsprüfung und neue Ports](bilder/terminal/terminal-kv-demo-reset.png)
+
+<small id="abb-29"><em>Abbildung 29: Reset der Lernumgebung demo-01 mit Abbau und Neuerstellung</em></small>
+
+![Terminal mit python -m agent delete --name demo-01: Entfernung von neun und vier Ressourcen bestätigt, Lernumgebung vollständig entfernt](bilder/terminal/terminal-kv-demo-delete.png)
+
+<small id="abb-30"><em>Abbildung 30: Abbau der Lernumgebung demo-01</em></small>
+
+
 Die Laufkennung bezeichnet die Umgebung, die Operationskennung einen einzelnen Auftrag. Beide bestehen aus Kleinbuchstaben, Ziffern und durch einzelne Bindestriche getrennten Teilen mit höchstens 63 Zeichen. Ohne `--operation-id` erzeugt die CLI eine neue Kennung. Für eine gezielte Wiederaufnahme wird die Kennung aus der Ausgabe erneut angegeben. Eine eigene Kennung wie `reset-demo-01` ist ebenfalls zulässig; ein weiterer beabsichtigter Reset erhält dann beispielsweise `reset-demo-02`.
 
 Nach einem behandelten Fehler wird zuerst der Status gelesen. Ein unterbrochener Reset wird anschliessend mit derselben Kennung und einer passenden Zeitgrenze fortgesetzt. Die Kennung steht in der Fehlermeldung des unterbrochenen Auftrags:
@@ -1735,6 +1794,17 @@ python -m agent reset --name demo-01 \
 Für bestehende Läufe müssen Konfiguration und Zustandsdatenbank beibehalten werden. Beim Verschieben einer Konfiguration ist der Bezug relativer Zustandspfade zu beachten. Die Datenbank enthält auch Ressourcen früherer Fehlversuche und wird nicht durch einen neuen leeren Zustand ersetzt.
 
 Für eine unabhängige Abbaukontrolle werden vor delete die UIDs und Speichermetadaten aus dem Inventar gesichert. Danach werden der laufbezogene Bestand im Namespace, die bekannten PV-Namen clusterweit und die gesicherten lokalen Datenverzeichnisse geprüft. Andere Läufe sowie gemeinsame Basisressourcen können weiterhin bestehen. Ein leerer Namespace allein ersetzt die PV- und Verzeichniskontrolle nicht.
+
+Die direkte Abfrage mit `kubectl` zeigt den Bestand im Namespace während des Laufs und nach dem Abbau. Bei laufender Maschine stehen VM, VM-Instanz, DataVolume, PersistentVolumeClaim und NodePort-Service mit dem Namen des Laufs im Namespace. Nach delete ist der Namespace leer.
+
+![Terminal mit kubectl get vm,vmi,dv,pvc,svc im Namespace diplomarbeit-agent: VM Running, VMI Running, DataVolume Succeeded, PVC Bound und NodePort-Service](bilder/terminal/terminal-kv-demo-kubectl-laufend.png)
+
+<small id="abb-31"><em>Abbildung 31: Bestand im Namespace bei laufender Lernumgebung</em></small>
+
+![Terminal mit kubectl get vm,vmi,dv,pvc,svc im Namespace diplomarbeit-agent: No resources found](bilder/terminal/terminal-kv-demo-kubectl-nachher.png)
+
+<small id="abb-32"><em>Abbildung 32: Leerer Namespace nach dem Abbau</em></small>
+
 
 #### Mehrere Lernumgebungen erstellen
 
@@ -1834,7 +1904,7 @@ Die Ausgabe der Erstellung zeigt die bestätigten Ressourcen in der Reihenfolge 
 
 ![Terminal mit der Erstellung der Lernumgebung aws-s2-01 bis zur Meldung, dass VM und HTTP-Dienst bereit sind](bilder/terminal/terminal-aws-create.png)
 
-<small id="abb-21"><em>Abbildung 21: Erstellung der Lernumgebung aws-s2-01 auf AWS</em></small>
+<small id="abb-33"><em>Abbildung 33: Erstellung der Lernumgebung aws-s2-01 auf AWS</em></small>
 
 ### 4.10 Lesender Statuszugriff
 
@@ -1846,7 +1916,7 @@ Ich habe den lesenden Zugriff mit Claude Code am KubeVirt-Lauf `s2-kv-01` geprü
 
 ![Claude Code ruft den MCP-Status für s2-kv-01 auf. Die Antwort zeigt Running und httpReady: true.](bilder/claude-code-mcp-status.png)
 
-<small id="abb-22"><em>Abbildung 22: Lesende MCP-Statusabfrage mit Claude Code</em></small>
+<small id="abb-34"><em>Abbildung 34: Lesende MCP-Statusabfrage mit Claude Code</em></small>
 
 Der Statusserver liest die gespeicherten Läufe mit der Funktion `read_runs` aus `agent/zustand.py`. Sie öffnet die SQLite-Datei nur lesend und legt keine Datenbank an.
 
@@ -2096,7 +2166,7 @@ Der Testlauf auf dem Zielsystem meldet alle Tests als bestanden.
 
 ![Terminal mit dem Ergebnis von python -m unittest discover, alle Tests bestanden](bilder/terminal/terminal-unittest.png)
 
-<small id="abb-23"><em>Abbildung 23: Automatisierte Tests auf dem Zielsystem</em></small>
+<small id="abb-35"><em>Abbildung 35: Automatisierte Tests auf dem Zielsystem</em></small>
 
 Auf `dl380-01` habe ich eine Lernumgebung aus der Referenz-YAML erstellt, zurückgesetzt und wieder entfernt. Der Testdienst war nach der Erstellung und nach dem Reset erreichbar. Beim Reset entstand eine neue VM aus derselben Definition. Nach dem Abbau fand ich keine Ressourcen des Laufs mehr. Die Nachkontrolle bestätigte auch, dass die vier protokollierten Speichervolumes und ihre Verzeichnisse entfernt waren. Die Details stehen im [Laufauszug](messungen/laeufe/kv-normal-20261113-091803/normalablauf.txt).
 
@@ -2104,7 +2174,7 @@ Der Auszug aus den JSON-Ereignissen dieses Laufs zeigt die drei Befehle mit ihre
 
 ![Terminal mit den Ereignissen create_started, ready, reset_completed und deleted sowie der Nachkontrolle](bilder/terminal/terminal-kv-normalablauf.png)
 
-<small id="abb-24"><em>Abbildung 24: Ereignisse des KubeVirt-Normalablaufs mit Erstellung, Reset und Abbau</em></small>
+<small id="abb-36"><em>Abbildung 36: Ereignisse des KubeVirt-Normalablaufs mit Erstellung, Reset und Abbau</em></small>
 
 Auf KubeVirt lassen sich mehrere Lernumgebungen gleichzeitig erstellen. Ich habe zwei VMs parallel erstellt, die Testdienste geprüft und den Abbau beider VMs per Statusabfrage bestätigt. In einem weiteren Versuch habe ich 20 Lernumgebungen mit vier gleichzeitigen Starts erstellt, den Status aller 20 geprüft und sie über den Agenten wieder vollständig abgebaut. Abbau und Reset mehrerer Lernumgebungen laufen nacheinander.
 
@@ -2134,7 +2204,7 @@ Drei dieser Auszüge sind nachfolgend abgebildet: die Wiederaufnahme nach dem ha
 
 ![Terminal mit drei Auszügen: operation_recovered nach SIGKILL, Sperrmeldung mit Exitcode 1 und Fortsetzung nach timeout](bilder/terminal/terminal-kv-wiederaufnahme.png)
 
-<small id="abb-25"><em>Abbildung 25: Wiederaufnahme nach hartem Abbruch, Sperrmeldung und Fortsetzung nach Timeout</em></small>
+<small id="abb-37"><em>Abbildung 37: Wiederaufnahme nach hartem Abbruch, Sperrmeldung und Fortsetzung nach Timeout</em></small>
 
 Diese Ergebnisse sind Funktionsprüfungen während der Entwicklung. Sie beruhen auf Konsolenausgaben vom Zielsystem. Die Entwicklungsläufe werden deshalb weder als die drei vorgesehenen PoC-Messläufe gezählt noch zur Berechnung einer Verbesserung gegenüber LernMAAS verwendet. Die formalen Serien stehen in Kapitel 5.7.
 
@@ -2159,11 +2229,11 @@ Die Terminalausgaben des separaten Statusaufrufs sowie des Abbaus mit anschliess
 
 ![Terminal mit der Statusabfrage von aws-s2-01: Zustand Bereit, VM läuft, HTTP-Dienst bereit, vier Ressourcen](bilder/terminal/terminal-aws-status.png)
 
-<small id="abb-26"><em>Abbildung 26: Statusabfrage der laufenden Lernumgebung aws-s2-01</em></small>
+<small id="abb-38"><em>Abbildung 38: Statusabfrage der laufenden Lernumgebung aws-s2-01</em></small>
 
 ![Terminal mit dem Abbau von aws-s2-01 und der anschliessenden Statusabfrage mit null Ressourcen](bilder/terminal/terminal-aws-delete.png)
 
-<small id="abb-27"><em>Abbildung 27: Abbau von aws-s2-01 und Statusabfrage nach dem Abbau</em></small>
+<small id="abb-39"><em>Abbildung 39: Abbau von aws-s2-01 und Statusabfrage nach dem Abbau</em></small>
 
 Nach delete habe ich den Bestand zusätzlich direkt mit der AWS CLI abgefragt. Die Abfragen verwendeten das Profil `diplomarbeit` und die Region `us-east-1` und waren unabhängig von den Agent-Tags.
 
@@ -2179,9 +2249,36 @@ Die fünf Abfragen lieferten jeweils eine leere Liste.
 
 ![Terminal mit fünf leeren Listen der AWS CLI für Instanzen, Datenträger, Netzwerkschnittstellen, Security Groups und Elastic IPs](bilder/terminal/terminal-aws-nachkontrolle.png)
 
-<small id="abb-28"><em>Abbildung 28: Direkte Nachkontrolle mit der AWS CLI nach dem Abbau</em></small>
+<small id="abb-40"><em>Abbildung 40: Direkte Nachkontrolle mit der AWS CLI nach dem Abbau</em></small>
 
 Damit sind der automatische Aufbau, die Dienstbereitschaft und der Abbau im geprüften Konto und in der geprüften Region an einem echten Lauf belegt. Die direkte Nachkontrolle bestätigte auch ausserhalb der Agent-Tags den leeren Bestand der abgefragten Ressourcenarten.
+
+Am 10.12.2026 habe ich denselben Ablauf mit der Laufkennung `aws-demo-01` wiederholt und dabei die AWS-Konsole aufgenommen. Der Agent bestätigte Security Group, EC2-Instanz, Netzwerkschnittstelle und EBS-Datenträger und meldete die HTTP-Bereitschaft nach weniger als einer Minute. Die Konsole zeigt die laufende Instanz, die vom Agenten gesetzten Tags und die Security Group mit je einer Regel für TCP 8080 und TCP 22 auf die Agentenadresse. Nach delete steht die Instanz auf `terminated`; Security Group und Datenträger sind entfernt. Öffentliche Adressen und die Konto-ID sind in den Bildern abgedeckt.
+
+![Terminal mit python -m agent create für aws-demo-01 auf AWS: bestätigte Ressourcen und HTTP-Bereitschaft, Adresse abgedeckt](bilder/terminal/terminal-aws-demo-create.png)
+
+<small id="abb-41"><em>Abbildung 41: Erstellung der Lernumgebung aws-demo-01 auf AWS</em></small>
+
+![EC2-Konsole mit der laufenden Instanz aws-demo-01 vom Typ t3.small in us-east-1a, Adressen abgedeckt](bilder/screenshots/aws-konsole-instanz-laufend.png)
+
+<small id="abb-42"><em>Abbildung 42: Laufende Instanz aws-demo-01 in der EC2-Konsole</em></small>
+
+![EC2-Konsole mit den Tags der Instanz: Name, RunId, LaunchConfig, ManagedBy, OperationId und ModelHash](bilder/screenshots/aws-konsole-instanz-tags.png)
+
+<small id="abb-43"><em>Abbildung 43: Vom Agenten gesetzte Tags der Instanz</em></small>
+
+![EC2-Konsole mit der Security Group des Laufs und zwei Eingangsregeln für TCP 8080 und TCP 22, Quelladresse und Konto abgedeckt](bilder/screenshots/aws-konsole-security-group.png)
+
+<small id="abb-44"><em>Abbildung 44: Security Group des Laufs mit den zwei Eingangsregeln</em></small>
+
+![Terminal mit python -m agent delete --name aws-demo-01: schrittweise Bestätigung der Entfernung bis Lernumgebung vollständig entfernt](bilder/terminal/terminal-aws-demo-delete.png)
+
+<small id="abb-45"><em>Abbildung 45: Abbau der Lernumgebung aws-demo-01</em></small>
+
+![EC2-Konsole mit der Instanz aws-demo-01 im Zustand Terminated ohne Adressen](bilder/screenshots/aws-konsole-instanz-terminated.png)
+
+<small id="abb-46"><em>Abbildung 46: Instanz aws-demo-01 nach dem Abbau im Zustand terminated</em></small>
+
 
 Die AWS-Tests prüfen die erwarteten Boto3-Aufrufe mit `botocore.stub.Stubber`. Dazu gehören Profil und Region, Ressourceninventar, der Start mit ClientToken und den auf die Agentenadresse eingeschränkten Regeln für HTTP und SSH sowie die Löschreihenfolge und Besitzprüfung. Die Aufrufe gegen das echte Learner Lab sind in den Laufnachweisen dokumentiert.
 
@@ -2283,7 +2380,7 @@ Der Zeitverlauf des jeweils ersten Laufs beider Serien zeigt die drei Phasen auf
 
 ![Balken für Aufbau, Reset und Abbau des ersten KubeVirt-Laufs und des ersten AWS-Laufs auf einer Zeitachse](bilder/diagramme/diagramm-zeitverlauf-serie-01.png)
 
-<small id="abb-29"><em>Abbildung 29: Zeitverlauf der Phasen im ersten Lauf der KubeVirt- und der AWS-Serie</em></small>
+<small id="abb-47"><em>Abbildung 47: Zeitverlauf der Phasen im ersten Lauf der KubeVirt- und der AWS-Serie</em></small>
 
 **Bedienaufwand**
 
@@ -2330,7 +2427,7 @@ Die Gegenüberstellung der Mediane zeigt den LernMAAS-Aufbau ohne diesen Bediena
 
 ![Balkendiagramm der Mediane für Aufbau und Abbau mit LernMAAS, Agent auf KubeVirt und Agent auf AWS](bilder/diagramme/diagramm-mediane.png)
 
-<small id="abb-30"><em>Abbildung 30: Mediane von Aufbau und Abbau im Vergleich von LernMAAS und Agent</em></small>
+<small id="abb-48"><em>Abbildung 48: Mediane von Aufbau und Abbau im Vergleich von LernMAAS und Agent</em></small>
 
 Die Verfahren liefen auf unterschiedlicher Infrastruktur, und die Nachkontrolle prüft beim Agenten die Plattform direkt statt über MAAS-Inventare. Die Werte beschreiben deshalb den beobachteten Ablauf und sind kein reiner Leistungsvergleich der Plattformen.
 
@@ -2561,33 +2658,51 @@ Die Bestätigung des aktiven Budgetempfängers ist kein Test einer tatsächlich 
 | 1 | [Projektorganisation und Berichtswege](#abb-01) | Vorhanden |
 | 2 | [Milestone-Übersicht der drei Sprints](#abb-02) | Sprintgliederung |
 | 3 | [Project Board mit Aufgaben im Backlog](#abb-03) | Aufgabenübersicht |
-| 4 | [Risikomatrix mit Stand der elf Risiken](#abb-04) | Bewertung nach der Risikotabelle, R03 eingetreten, R04 seit dem Antrag gesunken |
-| 5 | [Sprint 1 mit allen User Stories offen](#abb-05) | Planungsansicht |
-| 6 | [Zeitplan der User Stories für Sprint 1 mit anschliessendem Review](#abb-06) | Planung |
-| 7 | [Project Board mit Bearbeitungsstand und US16 in Bearbeitung](#abb-07) | Bearbeitungsstand vor dem Review |
-| 8 | [Milestone Sprint 1 mit offener US16](#abb-08) | Bearbeitungsstand vor dem Review |
-| 9 | [Starfish-Retrospektive zu Sprint 1](#abb-09) | Eigene Rückschau und Verbesserungen |
-| 10 | [Milestone Sprint 2 mit offenen und vorgezogenen Stories](#abb-10) | Grundlage für die Sprintplanung |
-| 11 | [Ursprüngliche Zeitplanung für Sprint 2 und Review](#abb-11) | Plantermine der verbleibenden Aufgaben |
-| 12 | [Starfish-Retrospektive zu Sprint 2](#abb-12) | Rückschau und Anpassungen für Sprint 3 |
-| 13 | [Systemkontext der Bereitstellungslösung](#abb-13) | KubeVirt und AWS umgesetzt |
-| 14 | [Verteilung von Agent, Adaptern und Zustandsdatei auf die beteiligten Systeme](#abb-14) | Laborserver, Bedienperson und AWS |
-| 15 | [Aufbau von CLI, Agent und Adaptern](#abb-15) | CLI, SQLite und beide MCP-Adapter implementiert |
-| 16 | [Modellprüfung einer gültigen und einer ungültigen Definition](#abb-16) | Terminalausgabe mit Exitcodes |
-| 17 | [Weg eines Erstellungsbefehls von der Eingabe bis zur Bereitschaftsmeldung](#abb-17) | Sequenz über Agent, MCP-Adapter und Plattform |
-| 18 | [Zustandsübergänge im Normalablauf](#abb-18) | Phasen des Lebenszyklus |
-| 19 | [Zustandsübergänge bei Fehler und Wiederaufnahme](#abb-19) | Rückwege aus der Phase error |
-| 20 | [Hilfe der Kommandozeile mit Befehlen, Begriffen und Beispielen](#abb-20) | Ausgabe von python -m agent --help |
-| 21 | [Erstellung der Lernumgebung aws-s2-01 auf AWS](#abb-21) | Terminalausgabe des Durchstichs |
-| 22 | [Lesende MCP-Statusabfrage mit Claude Code](#abb-22) | Werkzeugaufruf und Statusantwort für einen KubeVirt-Lauf |
-| 23 | [Automatisierte Tests auf dem Zielsystem](#abb-23) | Alle Tests bestanden |
-| 24 | [Ereignisse des KubeVirt-Normalablaufs mit Erstellung, Reset und Abbau](#abb-24) | Auszug aus den JSON-Ereignissen |
-| 25 | [Wiederaufnahme nach hartem Abbruch, Sperrmeldung und Fortsetzung nach Timeout](#abb-25) | Drei Auszüge aus den Nachweisen zur Fehlerbehandlung |
-| 26 | [Statusabfrage der laufenden Lernumgebung aws-s2-01](#abb-26) | Terminalausgabe des Durchstichs |
-| 27 | [Abbau von aws-s2-01 und Statusabfrage nach dem Abbau](#abb-27) | Terminalausgabe des Durchstichs |
-| 28 | [Direkte Nachkontrolle mit der AWS CLI nach dem Abbau](#abb-28) | Fünf leere Listen in us-east-1 |
-| 29 | [Zeitverlauf der Phasen im ersten Lauf der KubeVirt- und der AWS-Serie](#abb-29) | Formale Serien vom 06.12.2026 |
-| 30 | [Mediane von Aufbau und Abbau im Vergleich von LernMAAS und Agent](#abb-30) | LernMAAS b05 bis b07 und formale Serien |
+| 4 | [Erfolgreicher Lauf des Dokumentationsworkflows mit den Jobs build und deploy](#abb-04) | Lauf vom 10.12.2026 nach dem Commit der Abbildungen |
+| 5 | [Risikomatrix mit Stand der elf Risiken](#abb-05) | Bewertung nach der Risikotabelle, R03 eingetreten, R04 seit dem Antrag gesunken |
+| 6 | [Sprint 1 mit allen User Stories offen](#abb-06) | Planungsansicht |
+| 7 | [Zeitplan der User Stories für Sprint 1 mit anschliessendem Review](#abb-07) | Planung |
+| 8 | [Project Board mit Bearbeitungsstand und US16 in Bearbeitung](#abb-08) | Bearbeitungsstand vor dem Review |
+| 9 | [Milestone Sprint 1 mit offener US16](#abb-09) | Bearbeitungsstand vor dem Review |
+| 10 | [Starfish-Retrospektive zu Sprint 1](#abb-10) | Eigene Rückschau und Verbesserungen |
+| 11 | [Milestone Sprint 2 mit offenen und vorgezogenen Stories](#abb-11) | Grundlage für die Sprintplanung |
+| 12 | [Ursprüngliche Zeitplanung für Sprint 2 und Review](#abb-12) | Plantermine der verbleibenden Aufgaben |
+| 13 | [Starfish-Retrospektive zu Sprint 2](#abb-13) | Rückschau und Anpassungen für Sprint 3 |
+| 14 | [Befehlsbaukasten der Schulungsseite](#abb-14) | Öffentliche Seite, Stand 10.12.2026 |
+| 15 | [Abschnitt Ausgangslage der Schulungsseite nach dem Schulungsfeedback](#abb-15) | Öffentliche Seite, Stand 10.12.2026 |
+| 16 | [Milestone Sprint 3 mit allen 14 Einträgen offen](#abb-16) | Alle Einträge offen, Stand 10.12.2026 |
+| 17 | [Warnschwellen des Budgets in der AWS-Konsole](#abb-17) | Konsolenansicht vom 10.12.2026, beide Schwellen nicht überschritten |
+| 18 | [Systemkontext der Bereitstellungslösung](#abb-18) | KubeVirt und AWS umgesetzt |
+| 19 | [Verteilung von Agent, Adaptern und Zustandsdatei auf die beteiligten Systeme](#abb-19) | Laborserver, Bedienperson und AWS |
+| 20 | [Aufbau von CLI, Agent und Adaptern](#abb-20) | CLI, SQLite und beide MCP-Adapter implementiert |
+| 21 | [Modellprüfung einer gültigen und einer ungültigen Definition](#abb-21) | Terminalausgabe mit Exitcodes |
+| 22 | [Weg eines Erstellungsbefehls von der Eingabe bis zur Bereitschaftsmeldung](#abb-22) | Sequenz über Agent, MCP-Adapter und Plattform |
+| 23 | [Zustandsübergänge im Normalablauf](#abb-23) | Phasen des Lebenszyklus |
+| 24 | [Zustandsübergänge bei Fehler und Wiederaufnahme](#abb-24) | Rückwege aus der Phase error |
+| 25 | [Hilfe der Kommandozeile mit Befehlen, Begriffen und Beispielen](#abb-25) | Ausgabe von python -m agent --help |
+| 26 | [Erstellung der Lernumgebung demo-01 auf KubeVirt](#abb-26) | Terminalfenster vom 10.12.2026 |
+| 27 | [Statusübersicht ohne Laufkennung mit der vorhandenen Lernumgebung](#abb-27) | Terminalfenster vom 10.12.2026 |
+| 28 | [Einzelabfrage der laufenden Lernumgebung demo-01](#abb-28) | Terminalfenster vom 10.12.2026 |
+| 29 | [Reset der Lernumgebung demo-01 mit Abbau und Neuerstellung](#abb-29) | Terminalfenster vom 10.12.2026 |
+| 30 | [Abbau der Lernumgebung demo-01](#abb-30) | Terminalfenster vom 10.12.2026 |
+| 31 | [Bestand im Namespace bei laufender Lernumgebung](#abb-31) | kubectl auf dl380-01, 10.12.2026 |
+| 32 | [Leerer Namespace nach dem Abbau](#abb-32) | kubectl auf dl380-01, 10.12.2026 |
+| 33 | [Erstellung der Lernumgebung aws-s2-01 auf AWS](#abb-33) | Terminalausgabe des Durchstichs |
+| 34 | [Lesende MCP-Statusabfrage mit Claude Code](#abb-34) | Werkzeugaufruf und Statusantwort für einen KubeVirt-Lauf |
+| 35 | [Automatisierte Tests auf dem Zielsystem](#abb-35) | Alle Tests bestanden |
+| 36 | [Ereignisse des KubeVirt-Normalablaufs mit Erstellung, Reset und Abbau](#abb-36) | Auszug aus den JSON-Ereignissen |
+| 37 | [Wiederaufnahme nach hartem Abbruch, Sperrmeldung und Fortsetzung nach Timeout](#abb-37) | Drei Auszüge aus den Nachweisen zur Fehlerbehandlung |
+| 38 | [Statusabfrage der laufenden Lernumgebung aws-s2-01](#abb-38) | Terminalausgabe des Durchstichs |
+| 39 | [Abbau von aws-s2-01 und Statusabfrage nach dem Abbau](#abb-39) | Terminalausgabe des Durchstichs |
+| 40 | [Direkte Nachkontrolle mit der AWS CLI nach dem Abbau](#abb-40) | Fünf leere Listen in us-east-1 |
+| 41 | [Erstellung der Lernumgebung aws-demo-01 auf AWS](#abb-41) | Terminalfenster vom 10.12.2026 |
+| 42 | [Laufende Instanz aws-demo-01 in der EC2-Konsole](#abb-42) | Konsolenansicht vom 10.12.2026 |
+| 43 | [Vom Agenten gesetzte Tags der Instanz](#abb-43) | Konsolenansicht vom 10.12.2026 |
+| 44 | [Security Group des Laufs mit den zwei Eingangsregeln](#abb-44) | Konsolenansicht vom 10.12.2026 |
+| 45 | [Abbau der Lernumgebung aws-demo-01](#abb-45) | Terminalfenster vom 10.12.2026 |
+| 46 | [Instanz aws-demo-01 nach dem Abbau im Zustand terminated](#abb-46) | Konsolenansicht vom 10.12.2026 |
+| 47 | [Zeitverlauf der Phasen im ersten Lauf der KubeVirt- und der AWS-Serie](#abb-47) | Formale Serien vom 06.12.2026 |
+| 48 | [Mediane von Aufbau und Abbau im Vergleich von LernMAAS und Agent](#abb-48) | LernMAAS b05 bis b07 und formale Serien |
 
 ## Hilfsmittel
 
