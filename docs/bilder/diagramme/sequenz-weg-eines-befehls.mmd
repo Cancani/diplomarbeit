@@ -1,0 +1,17 @@
+sequenceDiagram
+    actor Person as Bedienperson
+    participant Agent as Agent
+    participant Adapter as MCP-Adapter
+    participant Plattform as KubeVirt oder AWS
+    participant VM as Lernumgebung
+
+    Person->>Agent: Befehl create
+    Agent->>Agent: Modell prüfen, Auftrag speichern
+    Agent->>Adapter: Werkzeugaufruf über MCP
+    Adapter->>Plattform: Ressourcen anlegen
+    Plattform-->>Adapter: Kennungen der Ressourcen
+    Adapter-->>Agent: Bestätigung
+    Agent->>Agent: Ressourcen in der Zustandsdatei speichern
+    Agent->>VM: HTTP-Dienst prüfen, bis er antwortet
+    VM-->>Agent: Dienst bereit
+    Agent-->>Person: Lernumgebung bereit, Adresse
