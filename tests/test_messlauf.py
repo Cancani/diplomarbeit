@@ -15,11 +15,14 @@ import tempfile
 import threading
 import time
 import unittest
-
 import yaml
 
-
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+
+
+
 SCRIPT = ROOT/'scripts/agent-messlauf.py'
 PLATFORM = ROOT/'tests/fixtures/messlauf_plattform.py'
 
@@ -33,6 +36,7 @@ def load(name, path):
 
 messlauf = load('agent_messlauf', SCRIPT)
 plattform = load('messlauf_plattform', PLATFORM)
+probe = load('probe_http', ROOT/'scripts/probe-http.py')
 
 
 class NameTests(unittest.TestCase):
@@ -761,3 +765,39 @@ class AwsRunTests(RunCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class ProbeHandler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        if self.path == '/redirect':
+            self.send_response(302); self.send_header('Location','/ok'); self.end_headers(); return
+        self.send_response(200); self.end_headers()
+        self.wfile.write(b'lernumgebung bereit\n' if self.path == '/ok' else b'falscher Inhalt')
+    def log_message(self, *args): pass
+
+
+class ProbeTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.server = ThreadingHTTPServer(('127.0.0.1', 0), ProbeHandler)
+        cls.thread = threading.Thread(target=cls.server.serve_forever, daemon=True); cls.thread.start()
+        cls.base = f'http://127.0.0.1:{cls.server.server_port}'
+    @classmethod
+    def tearDownClass(cls):
+        cls.server.shutdown(); cls.server.server_close(); cls.thread.join()
+
+    def test_content_and_timeout_and_no_redirect(self):
+        for path, expected in [('/ok',0),('/wrong',1),('/redirect',1)]:
+            with self.subTest(path=path), tempfile.TemporaryDirectory() as temp:
+                output = Path(temp)/'log.jsonl'
+                result = probe.observe(self.base+path, 'local-test', output, timeout=.12, interval=.02, request_timeout=.04)
+                self.assertEqual(result, expected)
+                rows = [json.loads(x) for x in output.read_text().splitlines()]
+                self.assertEqual(rows[-1]['event'], 'ready_observed' if expected == 0 else 'timeout')
+                self.assertTrue(all(x['time_utc'].endswith('+00:00') for x in rows))
+                with self.assertRaises(FileExistsError):
+                    probe.observe(self.base+path, 'repeat', output)
+
+    def test_invalid_timing(self):
+        with self.assertRaises(ValueError):
+            probe.observe(self.base, 'x', 'unused.jsonl', interval=0)

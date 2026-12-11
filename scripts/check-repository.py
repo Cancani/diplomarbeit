@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""Lokale Konsistenz von Backlog, Dokumentation und Links prüfen."""
-import json
+"""Lokale Konsistenz von Dokumentation und Links prüfen."""
 from pathlib import Path
 import re
 import sys
@@ -11,20 +10,7 @@ errors = []
 def require(ok, message):
     if not ok: errors.append(message)
 
-stories = json.loads((ROOT/'scripts/backlog.json').read_text(encoding='utf-8-sig'))
-require(len(stories) == 38, 'Expected 38 backlog stories')
-require(len({s['id'] for s in stories}) == len(stories), 'Duplicate story IDs')
-require(sum(s['points'] for s in stories) == 111, 'Backlog total must be 111 SP')
-expected = {1:(16,38), 2:(9,35), 3:(13,38)}
 main = (ROOT/'docs/dokumentation.md').read_text(encoding='utf-8-sig')
-for sprint, (count, points) in expected.items():
-    group = [s for s in stories if s['sprint'] == sprint]
-    require((len(group),sum(s['points'] for s in group)) == (count,points), f'Sprint {sprint} mismatch')
-for story in stories:
-    row = f'| {story["id"]} | {story["title"].split(": ",1)[1]} | {story["epic"]} | {story["points"]} | {story["priority"].capitalize()} |'
-    require(row in main, f'Main document backlog differs: {story["id"]}')
-    require(f'| Story Points | {story["points"]} |' in story['body'], f'Issue points differ: {story["id"]}')
-    require(f'| Sprint | {story["sprint"]} |' in story['body'], f'Issue sprint differs: {story["id"]}')
 for path in [ROOT/'README.md', *ROOT.joinpath('docs').rglob('*.md')]:
     content = path.read_text(encoding='utf-8-sig')
     # Inline local links, excluding fenced code and external URLs; anchors checked by MkDocs.
@@ -34,7 +20,7 @@ for path in [ROOT/'README.md', *ROOT.joinpath('docs').rglob('*.md')]:
         parsed = urlsplit(target)
         if parsed.scheme or target.startswith(('#','/')): continue
         if parsed.path:
-            require((path.parent/unquote(parsed.path)).is_file(), f'Broken link in {path.relative_to(ROOT)}: {target}')
+            require((path.parent/unquote(parsed.path)).exists(), f'Broken link in {path.relative_to(ROOT)}: {target}')
 require('Platzhalter Abbildung' not in main, 'Obsolete figure placeholder')
 require(not re.search(r'(?m)^- \[[ xX]\]',main), 'Main document contains checkboxes')
 require(not re.search('[ß–—]',main), 'Main document contains excluded typography')
@@ -45,4 +31,4 @@ require(not list(ROOT.joinpath('docs').rglob('*.svg')), 'Separate SVG diagram fo
 require((ROOT/'.github/pull_request_template.md').is_file(), 'PR template missing')
 if errors:
     print('\n'.join(errors),file=sys.stderr);sys.exit(1)
-print(f'OK: {len(stories)} stories, 111 SP, lokale Links und Mermaid-Blöcke geprüft.')
+print('OK: lokale Links, Typografie und Mermaid-Blöcke geprüft.')

@@ -278,7 +278,7 @@ Die fachliche Dokumentation steht in dieser Datei. Code, Testdaten und Originalp
 | `agent/` | CLI, Konfiguration, Lebenszyklus, SQLite, MCP-Client und Statusserver |
 | `adapter/` | MCP-Werkzeugvertrag, Server sowie KubeVirt- und AWS-Aufrufe |
 | `gemeinsam/` | Prozesssperre für Agent und Adapter |
-| `scripts/` | Hilfswerkzeuge für Messungen, Modellprüfung, Issues und Repository-Prüfungen |
+| `scripts/` | Hilfswerkzeuge für Messungen, Modellprüfung und Repository-Prüfung |
 | `tests/` | Automatisierte Tests des vorhandenen Codes |
 | `.github/`, `mkdocs.yml`, `requirements-docs.txt` | Vorlagen und Veröffentlichung der Dokumentation |
 | `requirements.txt` | Festgeschriebene Abhängigkeiten von Modellprüfung, Agent und MCP |
@@ -2148,7 +2148,7 @@ Die Funktionsprüfung verbindet automatisierte Tests mit Aufrufen auf der lokale
 | MCP und Prozessschutz | Tatsächlicher stdio-Transport mit Test-Provider, strukturierte Antworten, Fehler, Handshake-Timeout, harter Agentenabbruch, verbliebener Adapter, veraltete Sitzung und erforderliche Sitzungsbestätigung |
 | Erstellung und Bereitschaft | Einzelne Erstellungsschritte, Inventarsicherung, Wiederholung ohne Dubletten und HTTP-Prüfung auf Status, Inhalt, Weiterleitung, Grösse und Zeit |
 | Reset und Abbau | Bestätigter Abbau vor Neuerstellung, gleiche und neue Operationskennungen, verlorene Antworten, historische UIDs und Prüfung des Speicherabschlusses |
-| Hilfswerkzeuge | Messproben, Messwerkzeug der formalen Serien, Issue-Verarbeitung und Repository-Konsistenz |
+| Hilfswerkzeuge | HTTP-Beobachter, Messwerkzeug der formalen Serien und Repository-Konsistenz |
 
 Die vollständige automatisierte Prüfung läuft unter Python 3.12 ohne Clusterzugriff. Sie ist auch auf dem lokalen Zielsystem erfolgreich ausgeführt worden. Die [Tests im Repository](https://github.com/Cancani/diplomarbeit/tree/main/tests) und der [Dokumentationsworkflow](https://github.com/Cancani/diplomarbeit/actions/workflows/docs.yaml) machen die Codeprüfung wiederholbar. Einen Infrastrukturaufbau belegt ein erfolgreicher Testlauf nicht.
 
@@ -2158,7 +2158,6 @@ Für die lokale Prüfung aus dem Repository-Verzeichnis:
 python -m pip install -r requirements.txt -r requirements-docs.txt
 python -m unittest discover -s tests -q
 python scripts/check-repository.py
-bash -n scripts/create-issues.sh scripts/update-issues.sh
 python -m mkdocs build --strict
 ```
 

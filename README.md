@@ -175,8 +175,8 @@ Die Bewertung der MCP-Anbindung nach fünf Kriterien ergab 2,4 Punkte für den d
 │   ├── lernumgebung-v1.schema.json
 │   ├── validierung.py
 │   └── beispiele/              referenz.yaml, m239, m254, m426 und eine ungültige Definition
-├── scripts/                    Modellprüfung, Messlauf, Repository-Prüfung, Issue-Pflege
-├── tests/                      unittest-Suite mit Fixtures für Adapter und Messlauf
+├── scripts/                    Modellprüfung, Messlauf, HTTP-Beobachter, Repository-Prüfung
+├── tests/                      Acht Testdateien je Baustein mit Fixtures für Adapter und Messlauf
 ├── docs/
 │   ├── dokumentation.md        Hauptdokument
 │   ├── index.md
