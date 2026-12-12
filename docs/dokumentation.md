@@ -344,9 +344,74 @@ Für die weitere Planung sind folgende Entwicklungen relevant:
 
 ### 2.9 Wirtschaftliche Betrachtung
 
-Die [Preisabschätzung für die AWS-Referenz](#364-preisabschatzung-der-referenz-vm) berechnet die Kosten einer einzelnen VM anhand von Laufzeit, Speicher und öffentlicher IPv4-Adresse. Für den Entwicklungsaufwand liegt ein Planwert vor (Kapitel 2.5). Die vorhandenen Daten reichen für eine Schätzung des Einzelbetriebs. Für eine Amortisationsrechnung fehlen gemessene Entwicklungsstunden und eine belastbare Zahl von Bereitstellungen im Unterricht.
+Die wirtschaftliche Betrachtung stellt den Entwicklungsaufwand des Agenten der Zeitersparnis je Bereitstellung gegenüber und leitet daraus ab, nach wie vielen Semestern sich die Entwicklung amortisiert. Gemessene Entwicklungsstunden liegen nicht vor. Der Aufwand beruht deshalb auf meiner rückblickenden Schätzung einer typischen Projektwoche, die Zeitersparnis stammt aus den Messserien, und die Zahl der Bereitstellungen stammt aus den Ereignistabellen der LernMAAS-Anlage. Alle Eingangsgrössen stehen in der folgenden Tabelle und lassen sich einzeln ersetzen.
 
-Im Versuch habe ich die vorhandene Laborhardware genutzt und die Testressourcen nach den Läufen abgebaut. Stromverbrauch und CO₂-Wirkung habe ich nicht gemessen. Der Einzel-VM-Versuch liefert keine Daten zur Auslastung bei mehreren gleichzeitigen Lernumgebungen.
+| Grösse | Wert | Herkunft |
+| --- | --- | --- |
+| Arbeitszeit je Projektwoche | rund 20 h in den fünf Entwicklungswochen, rund 11 h in den übrigen neun Wochen | Rückblickende Schätzung: der Mittwoch als ganzer Labortag mit 8 h, dazu Abende und Wochenende, in den Entwicklungswochen deutlich mehr als sonst. Die Zeit wurde nicht erfasst. |
+| Stundensatz | CHF 100 | Annahme als runder interner Ansatz für Entwicklung und Bedienung. Ein anderer Satz verändert die Frankenbeträge proportional, die Amortisationsdauer in Semestern bleibt gleich. |
+| Zeitersparnis je Maschine | 409 s | Median des LernMAAS-Aufbaus von 515,461 s in der Wiederholungsserie b05 bis b07 ohne den Abschnitt von `Ready` bis `Deploying`, abzüglich Median des Agenten auf KubeVirt von 106,058 s. |
+| Maschinen je Semester | 200 | Mittel der drei vollen Semester FS 2025 bis FS 2026 aus den [MAAS-Ereignistabellen](nachweise/maas-deployments-20261211.md): 612 Maschinen in 26 Klassenumgebungen, wenn der Juli zum folgenden Herbstsemester zählt; 684 Maschinen in 29 Klassenumgebungen, wenn er wie in der Auswertung zum Frühlingssemester zählt. Ich rechne mit dem tieferen Wert. |
+| Klassenumgebungen je Semester | rund 9 | Dieselbe Auswertung, 26 Klassenumgebungen in drei Semestern mit im Mittel 24 Maschinen. |
+| Nutzungsdauer | 6 Semester | Annahme von drei Jahren für eine Bereitstellungslösung im Labor. Die geplante Nachfolgeplattform ist mit fünf Jahren Herstellersupport offeriert, also für zehn Semester; die Rechnung bleibt beim kürzeren Horizont. |
+
+**Entwicklungsaufwand**
+
+Die Entwicklung von Agent, KubeVirt-Adapter, AWS-Adapter und MCP-Anbindung fand in den fünf Wochen von Ende Oktober bis Ende November 2026 statt; der Zeitraum ergibt sich aus der Git-Historie mit dem ersten Commit des Agenten am 26.10. und der letzten Funktionsänderung am 29.11.2026. Mit rund 20 h je Woche ergibt das rund 100 h für die vier Bausteine zusammen. Eine Aufteilung nach Baustein ist nicht möglich, weil ich in denselben Wochen an mehreren Bausteinen gearbeitet habe. Das Fachmodell, die Messwerkzeuge und die Schulungsseite entstanden ausserhalb dieser fünf Wochen und zählen nicht zu den 100 h.
+
+Über das ganze Projekt vom 14.09. bis zur Abgabe am 18.12.2026 kommen zu den fünf Entwicklungswochen neun Wochen mit Analyse, Messungen, Dokumentation, Reviews und Schulung. Mit rund 11 h je Woche, also dem Labortag und wenigen Abendstunden, ergeben sie rund 100 h. Der Gesamtaufwand liegt damit bei rund 200 h und entspricht in etwa der geplanten Kapazität von 196 h aus 14 Wochen zu 14 h. Die Verteilung weicht von der Planung ab: In den Entwicklungswochen lag die Zeit über dem Planwert, in den übrigen Wochen darunter. Die Schätzung ist mit einer Unsicherheit von etwa einem Viertel zu lesen; bei 75 h oder 125 h Entwicklungsaufwand verschieben sich die folgenden Amortisationsdauern entsprechend.
+
+**Amortisation**
+
+| Rechenschritt | Wert |
+| --- | --- |
+| Entwicklungsaufwand der vier Bausteine | rund 100 h, entsprechend CHF 10 000 |
+| Ersparnis je Maschine | 409 s, entsprechend 0,114 h oder rund CHF 11 |
+| Ersparnis je Semester bei 200 Maschinen | 22,7 h, entsprechend rund CHF 2 270 |
+| Amortisation | rund 4,4 Semester |
+
+Mit dem AWS-Median von 60,736 s beträgt die Ersparnis 455 s je Maschine, 25,3 h je Semester und die Amortisation rund 4,0 Semester. Bei 100 Maschinen je Semester verdoppelt sich die Dauer auf rund 9 Semester. Rechnet man den Abbau ein, der mit dem Agenten auf KubeVirt im Median 47,246 s dauert und auf LernMAAS 17,419 s, sinkt die Ersparnis je Maschine auf rund 380 s und die Amortisation steigt auf rund 4,7 Semester. Alle Varianten liegen innerhalb der angenommenen Nutzungsdauer von sechs Semestern.
+
+**Einordnung**
+
+Die 409 s sind die Differenz der Durchlaufzeit einer einzelnen VM, nicht gemessene Arbeitszeit. Während des Commissionings und der Bereitstellung auf LernMAAS kann die Lehrperson anderes tun, und `createvms` erstellt mit einem Aufruf die Maschinen einer ganzen Klasse, die danach gleichzeitig bereitgestellt werden. Auch der Agent erstellt eine Gruppe parallel. Wird die Ersparnis deshalb je Klassenumgebung statt je Maschine gezählt, fällt sie bei rund 9 Klassenumgebungen je Semester nur noch rund 9 Mal an, also rund 1 h je Semester, und die Entwicklung amortisiert sich innerhalb der Nutzungsdauer nicht. Wie stark sich die Durchlaufzeit bei einer ganzen Klasse gegenüber der Einzel-VM verändert, habe ich auf keiner der Plattformen gemessen. Die Rechnung je Maschine ist deshalb eine Obergrenze der Ersparnis an Durchlaufzeit.
+
+Als Untergrenze dient die aktive Bedienzeit: In der LernMAAS-Basisserie dauerte das Auslösen in der Oberfläche im Median 16,594 s, mit dem Agenten lag die aktive Zeit für Aufbau und Abbau zwischen 2,573 und 14,792 s. Die Differenz liegt unter einer Minute je Maschine, und auch auf dieser Grundlage amortisiert sich die Entwicklung innerhalb der Nutzungsdauer nicht. Der Nutzen des Agenten liegt nach den Messungen in der kürzeren Durchlaufzeit, in der automatischen Prüfung der Bereitschaft, in der Nachkontrolle des Abbaus und in der Wiederaufnahme nach Fehlern. Die vor der Schulung befragte Lehrperson nannte als heutige Schwierigkeit das fehlerhafte Erstellen von VMs; eine ausgefallene Lektion wegen einer unvollständigen Klassenumgebung kostet mehr Zeit als alle hier gerechneten Ersparnisse eines Semesters, lässt sich aus den vorliegenden Daten aber nicht in einer Häufigkeit ausdrücken. Diese Wirkungen sind in der Rechnung nicht bewertet.
+
+Aus Sicht der TBZ als Betreiberin steht die Rechnung zudem in einem anderen Zusammenhang. Die Ablösung der bestehenden LernMAAS-Anlage wurde im ersten Review als betrieblicher Hintergrund genannt. Auf einer Nachfolgeplattform muss ein Bereitstellungsweg ohnehin neu aufgebaut werden. Die Entwicklungskosten des Agenten wären dann nicht dem heutigen Verfahren gegenüberzustellen, sondern dem Aufwand für einen anderen neuen Bereitstellungsweg.
+
+**Hardware**
+
+Der Proof of Concept lief auf dem vorhandenen Server `dl380-01`, einem HP ProLiant DL380 Gen9 aus dem Jahr 2015, der mir exklusiv zur Verfügung stand. Eine Beschaffung war laut Projektbeschreibung nicht vorgesehen, und der Schule sind durch die Arbeit keine Kosten entstanden. Anschaffungswert und Abschreibung des Servers habe ich nicht erhoben; sie fallen unabhängig von dieser Arbeit an, und der Agent verursacht keine zusätzliche Hardwareinvestition. Dasselbe gilt für die geplante Nachfolgeplattform der TBZ-Cloud: Deren Beschaffung ist ein eigener Entscheid der TBZ mit eigenem Budget, der ohne diese Arbeit ansteht; nach den Offerten vom November 2026 umfasst sie zwei Server mit je 96 Kernen und 768 GB Arbeitsspeicher sowie fünf Jahre Herstellersupport. Der Entwicklungsaufwand des Agenten ist gegenüber dieser Investition klein, und der Agent würde die beschaffte Plattform nutzen, ohne sie zu vergrössern.
+
+Beim Ressourcenbedarf unterscheiden sich die Verfahren nicht in der Menge, sondern im Ort. Die heutige LernMAAS-Anlage verteilt die Maschinen einer Klasse auf fünf Racks mit kleinen Virtualisierungshosts, der Proof of Concept bündelt sie auf einem Server. Ob die Bündelung Strom spart, hängt von der Auslastung der Hosts ab und wurde nicht gemessen; Stromverbrauch und CO₂-Wirkung liegen für beide Verfahren nicht vor. Der Einzel-VM-Versuch liefert zudem keine Daten zur Auslastung bei mehreren gleichzeitigen Lernumgebungen. Eine Aussage zur Nachhaltigkeit ist deshalb erst nach einer Messung mit einer ganzen Klasse auf der Nachfolgeplattform möglich.
+
+**Skalierbarkeit im Betrieb**
+
+Massgebend für die Skalierung ist nicht die Umgebung des Proof of Concept, sondern der Betrieb, den die TBZ auf der Nachfolgeplattform führen würde. Eine Klassenumgebung umfasst im Mittel 24 Maschinen; mit den Modulprofilen von 1 bis 4 Kernen und 2 bis 7,5 GiB Arbeitsspeicher belegt sie zwischen 24 und 96 Kernen und zwischen 48 und 180 GiB Arbeitsspeicher. Zwei Server mit je 96 Kernen und 768 GB tragen damit mehrere Klassen gleichzeitig, bei Kernen mit der üblichen Überbuchung. Die Grenze von 30 Läufen je Zustandsdatenbank ist eine Festlegung des Proof of Concept und keine Eigenschaft der Plattform; für den Betrieb mit mehreren Klassen müsste sie nach einem Lastversuch neu gesetzt werden, der bisher fehlt. Auf AWS würde die TBZ ein reguläres Konto verwenden; dort skaliert die Bereitstellung über die Kontingente des Kontos, und die Kosten wachsen linear mit Maschinen und Stunden. Mehr Klassen je Semester verkürzen die Amortisation proportional, weil der Entwicklungsaufwand nicht mit der Zahl der Bereitstellungen wächst.
+
+**Sicht der Beteiligten**
+
+Die Beteiligten bewerten die Rechnung unterschiedlich. Für die Lehrpersonen zählt die Zeit je Lektion, also die kürzere Durchlaufzeit und die Prüfung der Bereitschaft vor dem Unterricht. Für den Informatikdienst als Auftraggeber zählen Pflege, Support und die Frage, wer den Agenten nach der Arbeit betreibt; diese Kosten sind hier nicht bewertet und entscheiden über den Betrieb. Für die HF-Leitung zählt, dass der Agent auf der Nachfolgeplattform ohne zusätzliche Investition läuft und die Bereitstellung über die Lebensdauer der Plattform unabhängig von einzelnen Personen nachvollziehbar bleibt.
+
+**Laufende Kosten im Betrieb**
+
+Im Proof of Concept lief AWS im Academy Learner Lab mit einem Guthaben von USD 50 und höchstens neun gleichzeitigen Instanzen. Das ist eine Randbedingung der Messung und keine Aussage über den Betrieb; dort würde die TBZ ein reguläres Konto zu Listenpreisen verwenden. Auf KubeVirt entstehen je Bereitstellung keine zusätzlichen Kosten, solange Kerne, Arbeitsspeicher und Speicher der Plattform ausreichen; ein grösseres Modulprofil ändert daran nichts.
+
+Auf AWS kostet die Referenz-VM nach der [Preisabschätzung](#364-preisabschatzung-der-referenz-vm) rund USD 0,027 je Stunde, mit der dort verwendeten Umrechnungsbasis rund CHF 0,022. Die Schätzung gilt für die Referenzgrösse des Proof of Concept mit 2 vCPU, 2 GiB Arbeitsspeicher, 12 GiB Datenträger und einem einzelnen HTTP-Dienst. Die 28 Modulprofile der gesicherten LernMAAS-Konfiguration verlangen 1 bis 4 Kerne, 2 bis 7,5 GiB Arbeitsspeicher und 8 bis 32 GB Datenträger; die Hälfte kommt mit 2 GiB aus, zehn Profile brauchen 3,5 GiB und zwei Profile 7,5 GiB. Nach der veröffentlichten Preisliste kostet die nächste Instanzgrösse mit 4 GiB rund das Doppelte und die Grösse mit 8 GiB rund das Vierfache der Referenz, dazu kommt der grössere Datenträger. Die folgende Tabelle rechnet das für eine Klasse mit 24 Maschinen und einen Unterrichtstag von vier Stunden hoch.
+
+| Szenario auf AWS | Rechenansatz | USD je Unterrichtstag | USD je Semester bei rund 9 Klassenumgebungen |
+| --- | --- | ---: | ---: |
+| Referenzprofil, 2 GiB | 24 Maschinen, 4 h, USD 0,027 je Stunde | rund 2,60 | rund 24 |
+| Profil mit 4 GiB | rund doppelter Stundenpreis | rund 5 | rund 45 |
+| Profil mit 8 GiB | rund vierfacher Stundenpreis | rund 9 | rund 80 |
+| Vergessener Abbau, Referenzprofil | 24 Maschinen laufen eine Woche durch | rund 110 je Woche | |
+
+Die Beträge sind Schätzungen nach Listenpreis und keine abgerechneten Werte; Datenverkehr, Steuern und weitere Dienste sind nicht enthalten. Der grösste Kostentreiber auf AWS ist nicht die Instanzgrösse, sondern der Abbau: Eine Klasse, die nach dem Unterricht eine Woche weiterläuft, kostet mehr als ein ganzes Semester mit diszipliniertem Abbau. Der Agent setzt genau dort an, weil `delete` den Abbau mit einer Nachkontrolle abschliesst und der Status offene Läufe zeigt. Die drei formalen AWS-Läufe ergaben mit demselben Ansatz zusammen rund USD 0,014.
+
+**Nicht bewertete Kosten**
+
+Nicht in Franken bewertet sind die Pflege des Agenten mit Updates von Python-Abhängigkeiten, MicroK8s und KubeVirt, der Betrieb der Plattform selbst, der Support bei Störungen und die Einführung weiterer Lehrpersonen. Die Schulung dauerte 45 Minuten je Lehrperson, ihre Vorbereitung ist in den 200 h enthalten. Für Pflege und Betrieb ist zum Zeitpunkt der Abgabe keine Rolle bestimmt; dieser Punkt wird bei der Übertragbarkeit behandelt. Solange diese Rolle fehlt, fallen die Kosten nicht an, aber die Lösung bleibt ein Versuch.
 
 ### 2.10 Sprint 1
 
