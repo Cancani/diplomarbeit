@@ -15,11 +15,11 @@
 
 ## Zusammenfassung des bisherigen Projektstands
 
-Ich habe eine Referenzumgebung mit derselben YAML-Datei auf KubeVirt und AWS EC2 bereitgestellt. Der Python-Agent prüft die Datei mit einem JSON-Schema und speichert die Definition sowie die Ressourcen-IDs in SQLite, die Plattformadapter spricht er über MCP an. Auf beiden Plattformen habe ich die VM erstellt, den HTTP-Testdienst geprüft, die Umgebung aus der gespeicherten Definition neu aufgebaut und die Testressourcen entfernt.
+In dieser Diplomarbeit habe ich einen Agenten gebaut, der eine Lernumgebung aus einer einzigen YAML-Datei auf zwei Plattformen bereitstellt: lokal auf Kubernetes mit KubeVirt und in der Public Cloud auf AWS EC2. Der Agent prüft die Datei gegen ein JSON-Schema, speichert die Definition und die IDs aller erzeugten Ressourcen in SQLite und spricht die beiden Plattformen über je einen Adapter an, der über das Model Context Protocol (MCP) angebunden ist. Vier Befehle decken den ganzen Lebenszyklus ab: create erstellt die Maschine und wartet, bis der HTTP-Testdienst antwortet, status zeigt den tatsächlichen Zustand, reset baut die Umgebung aus der gespeicherten Definition neu, und delete entfernt alle Ressourcen und prüft danach auf der Plattform, dass nichts stehen geblieben ist.
 
-Auf KubeVirt habe ich unter anderem geprüft, wie sich ein hart beendeter Agentenprozess und eine verzögerte Adapterantwort auf einen Reset auswirken. Im AWS Learner Lab habe ich einen Reset nach Ctrl+C mit derselben Operationskennung fortgesetzt. Mehrere Lernumgebungen lassen sich auf beiden Plattformen als Gruppe erstellen, zurücksetzen und abbauen; ein unterbrochener Gruppenauftrag wird mit der gemeinsamen Operationskennung fortgesetzt. Mit `--parallel` starten die Erstellungen einer Gruppe auf beiden Plattformen gleichzeitig. Die Nachweise stehen bei den jeweiligen [KubeVirt-](#55-funktionsprufung-des-lokalen-agenten) und [AWS-Funktionsprüfungen](#56-funktionsprufung-des-aws-agenten).
+Auf beiden Plattformen bestanden je drei aufeinanderfolgende formale Läufe mit create, reset und delete ohne korrigierenden Eingriff. Bis zur ersten erfolgreichen HTTP-Antwort dauerte es im Median rund 106 Sekunden auf KubeVirt und rund 61 Sekunden auf AWS. Mit dem heutigen Verfahren auf LernMAAS waren es in drei Basisläufen rund 532 Sekunden. Zusätzlich habe ich geprüft, wie sich der Agent nach Fehlern verhält: ein hart beendeter Agentenprozess und eine verzögerte Adapterantwort auf KubeVirt, ein mit Ctrl+C abgebrochener Reset auf AWS, der mit derselben Operationskennung fortgesetzt wurde. Mehrere Lernumgebungen lassen sich als Gruppe und mit `--parallel` gleichzeitig erstellen, zurücksetzen und abbauen, und ein unterbrochener Gruppenauftrag wird mit der gemeinsamen Operationskennung fortgesetzt. Die Nachweise stehen bei den [KubeVirt-](#55-funktionsprufung-des-lokalen-agenten) und [AWS-Funktionsprüfungen](#56-funktionsprufung-des-aws-agenten) und bei den [formalen Serien](#57-formale-poc-serien).
 
-Für LernMAAS habe ich drei Basisläufe erfasst. Der Median vom Start des Aufbaus bis zur ersten erfolgreichen HTTP-Antwort betrug 532,055 s. In den [formalen Serien](#57-formale-poc-serien) bestanden auf KubeVirt und AWS je drei aufeinanderfolgende Läufe mit create, reset und delete. Der Median bis zur ersten erfolgreichen HTTP-Antwort betrug dort 106,058 s auf KubeVirt und 60,736 s auf AWS. Die [Bewertung der MCP-Anbindung](#58-bewertung-der-mcp-anbindung) ergab 2,4 Punkte für den direkten Aufruf der Adapter und 2,2 Punkte für MCP. Die [Diskussion](#6-diskussion-des-bisherigen-ergebnisses) ordnet die Funktionsnachweise und die Grenzen des Vergleichs ein.
+Die [Bewertung der MCP-Anbindung](#58-bewertung-der-mcp-anbindung) nach fünf Kriterien ergab 2,4 Punkte für den direkten Aufruf der Adapter und 2,2 Punkte für MCP: Für die Verbindung zwischen Agent und Adaptern auf demselben Host bringt MCP mehr Aufwand als Nutzen, sein Vorteil liegt beim Zugriff fremder Clients. Die [Diskussion](#6-diskussion-des-bisherigen-ergebnisses) ordnet diese Ergebnisse und die Grenzen des Vergleichs ein.
 
 ---
 
@@ -27,44 +27,49 @@ Für LernMAAS habe ich drei Basisläufe erfasst. Der Median vom Start des Aufbau
 
 ### 1.1 Ausgangslage
 
-Die Technische Berufsschule Zürich stellt für den Unterricht virtuelle Übungsumgebungen bereit. Auf der bestehenden Anlage übernimmt MAAS die Maschinenverwaltung und Betriebssysteminstallation. LernMAAS ergänzt Modulprofile und Hilfsskripte. Eine Bedienperson wählt ein Profil, erstellt die benötigten Maschinen und löst deren Deployment aus.
+Die Technische Berufsschule Zürich stellt für den Unterricht virtuelle Übungsumgebungen bereit. Heute übernimmt MAAS die Verwaltung der Maschinen und die Installation des Betriebssystems, LernMAAS ergänzt dazu Modulprofile und Hilfsskripte. Eine Bedienperson wählt ein Profil, legt die benötigten Maschinen mit dem Skript `createvms` an und löst das Deployment anschliessend von Hand in der MAAS-Oberfläche aus. Für den lokalen Unterrichtsbetrieb funktioniert das, bringt aber einige typische Probleme mit sich:
 
-Das Verfahren ist auf die bekannte lokale Infrastruktur abgestimmt. Für eine Bereitstellung auf einer anderen Plattform müssten sowohl die technischen Aufrufe als auch Teile der Konfiguration angepasst werden. Diese Bindung ist der Ausgangspunkt der Diplomarbeit.
+- Zwischen dem Anlegen der Maschinen und einer nutzbaren Lernumgebung liegen mehrere manuelle Schritte, verteilt auf Konsole und Weboberfläche.
+- Ob eine Umgebung wirklich bereit ist, zeigt erst eine Prüfung von Hand. Weder der Dienst noch die Adresse der Maschine werden automatisch kontrolliert.
+- Der Abbau besteht aus drei getrennten Vorgängen (Freigeben, Maschine löschen, Pool löschen), von denen jeder einzeln vergessen werden kann.
+- Das Verfahren ist eng an MAAS und die lokale Hardware gebunden. Auf einer anderen Plattform müssten sowohl die Aufrufe als auch Teile der Konfiguration neu geschrieben werden.
+
+Diese Bindung an eine Plattform ist der Ausgangspunkt der Diplomarbeit.
 
 ### 1.2 Problemstellung
 
-Im untersuchten LernMAAS-Ablauf legt `createvms` die Maschinen anhand eines Modulprofils an, das Deployment löst die Bedienperson danach separat aus. Auch der Abbau umfasst mehrere Bedienhandlungen. Die Diplomarbeit untersucht zwei Fragen.
+Die Arbeit untersucht, ob sich eine Lernumgebung aus einer einzigen, plattformneutralen Beschreibung automatisiert erstellen, prüfen, zurücksetzen und vollständig wieder abbauen lässt, sowohl auf dem lokalen Kubernetes-Cluster mit KubeVirt als auch in der Public Cloud auf AWS. Dafür übernimmt ein Agent die Zustandsführung und spricht die beiden Plattformen über je einen Adapter an, der über das Model Context Protocol (MCP) angebunden ist. Daraus ergeben sich zwei Forschungsfragen:
 
 1. Lässt sich eine reduzierte Lernumgebung mit derselben Definition auf KubeVirt und AWS bereitstellen?
 2. Welchen Nutzen und welchen zusätzlichen Aufwand bringt MCP gegenüber direkten Aufrufen der Plattformadapter?
 
 ### 1.3 Zielbild
 
-Die Bedienperson übergibt dem Agenten eine YAML-Datei und wählt die Zielplattform. Der Agent prüft das Modell, und der Adapter setzt es in die Ressourcen der gewählten Plattform um. Im Referenztest gilt die Umgebung als bereit, wenn die VM läuft und der HTTP-Testdienst mit dem erwarteten Inhalt antwortet. Beim Abbau prüft der Agent, ob die zum Lauf gehörenden Ressourcen ihren Endzustand erreicht haben.
+Im Zielbild übergibt die Bedienperson dem Agenten nur noch eine YAML-Datei und wählt die Zielplattform. Der Agent prüft das Modell, der Adapter setzt es in die Ressourcen der gewählten Plattform um, und die Umgebung gilt erst dann als bereit, wenn die VM läuft und der HTTP-Testdienst mit dem erwarteten Inhalt antwortet. Beim Abbau prüft der Agent, ob alle zum Lauf gehörenden Ressourcen ihren Endzustand erreicht haben, damit nichts unbemerkt stehen bleibt.
 
 ### 1.4 Zielsetzungen und Erfolgskriterien
 
-Die Tabelle nennt die fünf Teilziele aus der bewilligten Projektbeschreibung und den zugehörigen Nachweisstand.
+Die fünf Teilziele stammen aus der bewilligten Projektbeschreibung. Die Tabelle zeigt zu jedem Ziel das Messkriterium, den Zielwert und den Stand des Nachweises. Die Spalte Status verlinkt auf die Kapitel mit den Belegen.
 
 | ID | Ziel | Messkriterium | Zielwert | Nachweis | Status |
 | --- | --- | --- | --- | --- | --- |
-| Z1 | Plattformneutrales Modell für Lernumgebungen | Versioniertes YAML-Modell mit JSON-Schema, gültige Definition wird akzeptiert, ungültige abgewiesen | 1 Modell, 1 Schema, je 1 positiver und 1 negativer Testfall bestehen | Repository, Testprotokoll | Versioniert; lokale Tests und CI erfolgreich, siehe Kapitel 4.2 |
-| Z2 | Zentraler Agent mit Zustandsführung | create, status, reset und delete laufen über festgelegte Zustandsübergänge, Zustand ist persistent | 4 Operationen funktionsfähig, reset erzeugt aus derselben Definition neu | Quellcode, Zustandsdiagramm, Testprotokoll | Auf KubeVirt und AWS funktionsfähig; geprüfte Fehlerfälle und Grenzen in Kapitel 5.5 und 5.6 |
-| Z3 | On-Prem-Backend mit Kubernetes und KubeVirt | Test-Lernumgebung wird automatisiert bereitgestellt und vollständig entfernt | 3 vollständige Durchläufe ohne manuelle Korrektur | Laufprotokolle, Screenshots | Drei formale Durchläufe in Folge gültig und ohne Korrektur, siehe Kapitel 5.7 |
-| Z4 | Bewertung der MCP-basierten Adapterarchitektur | Dieselbe Definition läuft lokal und auf genau einer Public Cloud, Bewertung gegen direkte API-Anbindung | 3 vollständige Durchläufe in der Cloud, Bewertung nach 5 Kriterien dokumentiert | Laufprotokolle, Bewertungstabelle | Drei formale Durchläufe auf AWS in Folge gültig, siehe Kapitel 5.7; Bewertung nach fünf Kriterien in Kapitel 5.8 |
-| Z5 | Messbarer Vergleich mit dem heutigen Vorgehen | Bereitstellungszeit, manuelle Eingriffe, Reproduzierbarkeit, vollständiger Abbau | Vorher- und Nachher-Werte für denselben Testfall protokolliert | Messprotokoll, Vergleichstabelle | Werte von LernMAAS, KubeVirt und AWS protokolliert und in Kapitel 5.7 gegenübergestellt |
+| Z1 | Plattformneutrales Modell für Lernumgebungen | Versioniertes YAML-Modell mit JSON-Schema, gültige Definition wird akzeptiert, ungültige abgewiesen | 1 Modell, 1 Schema, je 1 positiver und 1 negativer Testfall bestehen | Repository, Testprotokoll | Erfüllt: Modell und Schema versioniert, lokale Tests und CI erfolgreich, siehe [Fachmodell](#42-plattformneutrales-fachmodell) |
+| Z2 | Zentraler Agent mit Zustandsführung | create, status, reset und delete laufen über festgelegte Zustandsübergänge, Zustand ist persistent | 4 Operationen funktionsfähig, reset erzeugt aus derselben Definition neu | Quellcode, Zustandsdiagramm, Testprotokoll | Erfüllt auf KubeVirt und AWS, geprüfte Fehlerfälle und Grenzen in den Funktionsprüfungen [lokal](#55-funktionsprufung-des-lokalen-agenten) und [auf AWS](#56-funktionsprufung-des-aws-agenten) |
+| Z3 | On-Prem-Backend mit Kubernetes und KubeVirt | Test-Lernumgebung wird automatisiert bereitgestellt und vollständig entfernt | 3 vollständige Durchläufe ohne manuelle Korrektur | Laufprotokolle, Screenshots | Erfüllt: drei formale Durchläufe in Folge gültig und ohne Korrektur, siehe [Formale PoC-Serien](#57-formale-poc-serien) |
+| Z4 | Bewertung der MCP-basierten Adapterarchitektur | Dieselbe Definition läuft lokal und auf genau einer Public Cloud, Bewertung gegen direkte API-Anbindung | 3 vollständige Durchläufe in der Cloud, Bewertung nach 5 Kriterien dokumentiert | Laufprotokolle, Bewertungstabelle | Erfüllt: drei formale Durchläufe auf AWS in Folge gültig, siehe [Formale PoC-Serien](#57-formale-poc-serien), und Bewertung nach fünf Kriterien in der [Bewertung der MCP-Anbindung](#58-bewertung-der-mcp-anbindung) |
+| Z5 | Messbarer Vergleich mit dem heutigen Vorgehen | Bereitstellungszeit, manuelle Eingriffe, Reproduzierbarkeit, vollständiger Abbau | Vorher- und Nachher-Werte für denselben Testfall protokolliert | Messprotokoll, Vergleichstabelle | Erfüllt: Werte von LernMAAS, KubeVirt und AWS protokolliert und in der [Gegenüberstellung](#gegenuberstellung-mit-der-ausgangsmessung) verglichen |
 
 ### 1.5 Erfolgskriterien des Proof of Concept
 
-Die Zieltabelle wird durch folgende Prüfkriterien konkretisiert:
+Damit die Zieltabelle prüfbar ist, gelten für den Proof of Concept fünf Kriterien:
 
-- Das versionierte Modell beschreibt den festgelegten Testfall. Die Validierung akzeptiert eine gültige Definition und weist eine bewusst ungültige Definition verständlich zurück.
-- create, status, reset und delete verwenden einen persistent gespeicherten Zustand. Ein Reset besteht aus vollständigem Abbau und Neuerstellung aus derselben gespeicherten Definition.
-- Auf KubeVirt und AWS bestehen jeweils drei aufeinanderfolgende vollständige Läufe ohne korrigierenden manuellen Eingriff. Jeder Lauf enthält die erste Bereitstellung, Status- und Dienstprüfung, Reset mit erneuter Prüfung sowie den endgültigen Abbau.
-- Der Ressourcenabschluss wird mit einem vor dem Löschen gesicherten Inventar geprüft. Vorhandene gemeinsame Basisressourcen bleiben bestehen; laufbezogene Ressourcen müssen ihren festgelegten Endzustand erreicht haben.
-- Der Vergleich mit LernMAAS wertet Bereitstellungszeit und Bedienaufwand aus. Infrastrukturunterschiede und Abweichungen in der Erfassung werden berücksichtigt. Hinzu kommen die Bewertung von MCP gegenüber direkter API-Anbindung und die Beurteilung einer möglichen späteren produktiven Nutzung.
+- Das versionierte Modell beschreibt den festgelegten Testfall. Die Validierung nimmt eine gültige Definition an und weist eine bewusst ungültige Definition mit einer verständlichen Meldung zurück.
+- create, status, reset und delete arbeiten mit einem persistent gespeicherten Zustand. Ein Reset bedeutet vollständiger Abbau und Neuerstellung aus derselben gespeicherten Definition, nicht aus der Datei auf der Festplatte.
+- Auf KubeVirt und AWS bestehen je drei aufeinanderfolgende vollständige Läufe ohne korrigierenden Eingriff von Hand. Ein Lauf umfasst die erste Bereitstellung, die Status- und Dienstprüfung, einen Reset mit erneuter Prüfung und den endgültigen Abbau.
+- Der Abbau gilt erst als vollständig, wenn ein vor dem Löschen gesichertes Inventar abgearbeitet ist: Gemeinsame Basisressourcen bleiben bestehen, alle laufbezogenen Ressourcen haben ihren Endzustand erreicht.
+- Der Vergleich mit LernMAAS wertet Bereitstellungszeit und Bedienaufwand aus und benennt die Unterschiede in Infrastruktur und Erfassung. Dazu kommen die Bewertung von MCP gegenüber dem direkten Aufruf der Adapter und die Beurteilung, was davon in einen produktiven Betrieb übernommen werden könnte.
 
-Das [Messkonzept](#34-messkonzept) legt die Zeitgrenzen fest. Die tatsächlichen Ergebnisse werden in Kapitel 5 ausgewertet.
+Das [Messkonzept](#34-messkonzept) legt die Zeitgrenzen fest, die Ergebnisse stehen im Kapitel Tests und Messungen.
 
 ### 1.6 Abgrenzung
 
@@ -84,13 +89,15 @@ Das Modell beschreibt eine Ubuntu-VM mit einem HTTP-Testdienst. Pro Lauf wählt 
 
 ### 1.7 Zielgruppe und Lesehinweise
 
-Die Dokumentation richtet sich an die Experten, den Informatikdienst und die HF-Lehrgangsleitung. Die technischen Entscheide stehen in Kapitel 3, die Umsetzung in Kapitel 4. Kapitel 5 enthält die Prüfungen und verlinkt die Laufprotokolle. Kapitel 6 diskutiert die Ergebnisse anhand der Forschungsfragen.
+Die Dokumentation richtet sich an die beiden Experten, den Informatikdienst und die HF-Lehrgangsleitung. Wer nur das Ergebnis sucht, findet es in der Zusammenfassung und in der Diskussion am Schluss. Die Analyse der heutigen Bereitstellung und die technischen Entscheide stehen im Kapitel Analyse und Konzept, der Aufbau von Modell, Agent und Adaptern im Kapitel Umsetzung. Das Kapitel Tests und Messungen enthält die Prüfungen und verlinkt die Laufprotokolle. Die Diskussion beantwortet die beiden Forschungsfragen und beurteilt, was sich in einen Betrieb übertragen liesse.
 
 ### 1.8 Themenfeldabdeckung
 
 Die Arbeit behandelt Cloud Engineering und Automatisierung anhand von VM-Bereitstellung, Modellvalidierung, Zustandsführung und Plattformadaptern. Die Betriebsbetrachtung bezieht sich auf die verwendete Laborhardware und das AWS Learner Lab.
 
 ## 2 Projektmanagement
+
+Dieses Kapitel beschreibt, wie die Arbeit geplant und gesteuert wurde: das Vorgehen in drei Sprints, die Zusammenarbeit mit den Experten, Termine, Backlog, Kapazität, Risiken und die wirtschaftliche Betrachtung. Die drei Sprintkapitel am Ende halten Planung, Verlauf und Bilanz je Sprint fest.
 
 ### 2.1 Vorgehensmodell
 
@@ -154,7 +161,7 @@ Die GitHub-Milestones bündeln die User Stories nach Sprint. Die Bearbeitungsst�
 | M5 | Abgabe | 18.12.2026 | Dokumentation, Management Summary, Ehrenwort und vereinbarte Abgabeunterlagen fertig |
 | M6 | Kolloquium | Mit Schule bestätigen | Präsentation, kurze Demo und vorbereitete Ersatznachweise verfügbar |
 
-Die Reviewtermine sind fest vereinbart, alle Uhrzeiten gelten für Zürich. Die Aufgaben mit ihren Start- und Enddaten stehen im [GitHub-Zeitplan](https://github.com/users/Cancani/projects/7/views/2), die Sprintplanungen in Kapitel 2.10 bis 2.12.
+Die Reviewtermine sind fest vereinbart, alle Uhrzeiten gelten für Zürich. Die Aufgaben mit ihren Start- und Enddaten stehen im [GitHub-Zeitplan](https://github.com/users/Cancani/projects/7/views/2), die Sprintplanungen in den Kapiteln zu [Sprint 1](#210-sprint-1), [Sprint 2](#211-sprint-2) und [Sprint 3](#212-sprint-3).
 
 | Review | Termin | Durchführung |
 | --- | --- | --- |
@@ -249,7 +256,7 @@ Die Epics bündeln Initialisierung (E1), IST-Aufnahme (E2), lokale Plattform (E3
 | US37 | Kolloquiumspräsentation und Demo-Skript | E11 | 3 | Must |
 
 
-Must bezeichnet die verbindlichen Ergebnisse und ihre notwendigen Arbeitsschritte. Die Tabellen zeigen die ursprüngliche Priorisierung; US35 war darin als ergänzende Einführung ein Should. Nach dem zweiten Review wird die Schulung mit Durchführung und Feedbackauswertung in Sprint 3 verbindlich eingeplant (Kapitel 2.12). Das Runbook bleibt auch bei Zeitdruck vollständig und enthält Aufbau, Bedienung, Fehleranalyse und Abbau. Eine knappe Beurteilung der Produktivübertragbarkeit bleibt ebenfalls bestehen. Zusätzliche Workshops, doppelte Grafiken und ausführliche Wiederholungen werden zuerst gekürzt.
+Must bezeichnet die verbindlichen Ergebnisse und ihre notwendigen Arbeitsschritte. Die Tabellen zeigen die ursprüngliche Priorisierung, in der US35 als ergänzende Einführung noch ein Should war. Nach dem zweiten Review wurde die Schulung mit Durchführung und Feedbackauswertung für [Sprint 3](#212-sprint-3) verbindlich eingeplant. Das Runbook bleibt auch bei Zeitdruck vollständig und enthält Aufbau, Bedienung, Fehleranalyse und Abbau. Eine knappe Beurteilung der Produktivübertragbarkeit bleibt ebenfalls bestehen. Zusätzliche Workshops, doppelte Grafiken und ausführliche Wiederholungen werden zuerst gekürzt.
 
 ### 2.5 Aufwand und Kapazität
 
@@ -370,13 +377,13 @@ Die Entwicklung von Agent, KubeVirt-Adapter, AWS-Adapter und MCP-Anbindung fand 
 | Ersparnis je Semester bei 200 Maschinen | 22,7 h, entsprechend rund CHF 2 270 |
 | Amortisation | rund 4,4 Semester |
 
-Mit dem AWS-Median von 60,736 s beträgt die Ersparnis 455 s je Maschine, 25,3 h je Semester und die Amortisation rund 4,0 Semester. Bei 100 Maschinen je Semester verdoppelt sich die Dauer auf rund 9 Semester. Rechnet man den Abbau ein, der mit dem Agenten auf KubeVirt im Median 47,246 s dauert und auf LernMAAS 17,419 s, sinkt die Ersparnis je Maschine auf rund 380 s und die Amortisation steigt auf rund 4,7 Semester. Alle Varianten liegen innerhalb der angenommenen Nutzungsdauer von sechs Semestern.
+Mit dem AWS-Median von rund 61 s beträgt die Ersparnis 455 s je Maschine, 25,3 h je Semester und die Amortisation rund 4,0 Semester. Bei 100 Maschinen je Semester verdoppelt sich die Dauer auf rund 9 Semester. Rechnet man den Abbau ein, der mit dem Agenten auf KubeVirt im Median rund 47 s dauert und auf LernMAAS rund 17 s, sinkt die Ersparnis je Maschine auf rund 380 s und die Amortisation steigt auf rund 4,7 Semester. Alle Varianten liegen innerhalb der angenommenen Nutzungsdauer von sechs Semestern.
 
 **Einordnung**
 
 Die 409 s sind die Differenz der Durchlaufzeit einer einzelnen VM, nicht gemessene Arbeitszeit. Während des Commissionings und der Bereitstellung auf LernMAAS kann die Lehrperson anderes tun, und `createvms` erstellt mit einem Aufruf die Maschinen einer ganzen Klasse, die danach gleichzeitig bereitgestellt werden. Auch der Agent erstellt eine Gruppe parallel. Wird die Ersparnis deshalb je Klassenumgebung statt je Maschine gezählt, fällt sie bei rund 9 Klassenumgebungen je Semester nur noch rund 9 Mal an, also rund 1 h je Semester, und die Entwicklung amortisiert sich innerhalb der Nutzungsdauer nicht. Wie stark sich die Durchlaufzeit bei einer ganzen Klasse gegenüber der Einzel-VM verändert, habe ich auf keiner der Plattformen gemessen. Die Rechnung je Maschine ist deshalb eine Obergrenze der Ersparnis an Durchlaufzeit.
 
-Als Untergrenze dient die aktive Bedienzeit: In der LernMAAS-Basisserie dauerte das Auslösen in der Oberfläche im Median 16,594 s, mit dem Agenten lag die aktive Zeit für Aufbau und Abbau zwischen 2,573 und 14,792 s. Die Differenz liegt unter einer Minute je Maschine, und auch auf dieser Grundlage amortisiert sich die Entwicklung innerhalb der Nutzungsdauer nicht. Der Nutzen des Agenten liegt nach den Messungen in der kürzeren Durchlaufzeit, in der automatischen Prüfung der Bereitschaft, in der Nachkontrolle des Abbaus und in der Wiederaufnahme nach Fehlern. Die vor der Schulung befragte Lehrperson nannte als heutige Schwierigkeit das fehlerhafte Erstellen von VMs; eine ausgefallene Lektion wegen einer unvollständigen Klassenumgebung kostet mehr Zeit als alle hier gerechneten Ersparnisse eines Semesters, lässt sich aus den vorliegenden Daten aber nicht in einer Häufigkeit ausdrücken. Diese Wirkungen sind in der Rechnung nicht bewertet.
+Als Untergrenze dient die aktive Bedienzeit: In der LernMAAS-Basisserie dauerte das Auslösen in der Oberfläche im Median rund 17 s, mit dem Agenten lag die aktive Zeit für Aufbau und Abbau zwischen 3 und 15 s. Die Differenz liegt unter einer Minute je Maschine, und auch auf dieser Grundlage amortisiert sich die Entwicklung innerhalb der Nutzungsdauer nicht. Der Nutzen des Agenten liegt nach den Messungen in der kürzeren Durchlaufzeit, in der automatischen Prüfung der Bereitschaft, in der Nachkontrolle des Abbaus und in der Wiederaufnahme nach Fehlern. Die vor der Schulung befragte Lehrperson nannte als heutige Schwierigkeit das fehlerhafte Erstellen von VMs; eine ausgefallene Lektion wegen einer unvollständigen Klassenumgebung kostet mehr Zeit als alle hier gerechneten Ersparnisse eines Semesters, lässt sich aus den vorliegenden Daten aber nicht in einer Häufigkeit ausdrücken. Diese Wirkungen sind in der Rechnung nicht bewertet.
 
 Aus Sicht der TBZ als Betreiberin steht die Rechnung zudem in einem anderen Zusammenhang. Die Ablösung der bestehenden LernMAAS-Anlage wurde im ersten Review als betrieblicher Hintergrund genannt. Auf einer Nachfolgeplattform muss ein Bereitstellungsweg ohnehin neu aufgebaut werden. Die Entwicklungskosten des Agenten wären dann nicht dem heutigen Verfahren gegenüberzustellen, sondern dem Aufwand für einen anderen neuen Bereitstellungsweg.
 
@@ -427,7 +434,7 @@ Die Planungsansicht zeigt den ursprünglichen Umfang von Sprint 1 mit allen 16 U
 
 <small id="abb-06"><em>Abbildung 6: Sprint 1 mit allen User Stories offen</em></small>
 
-Die ursprüngliche Planung umfasst 16 Stories mit 38 Story Points. Die vollständige Aufgabenliste steht in Kapitel 2.4. Der Sprint enthält folgende Arbeitspakete:
+Die ursprüngliche Planung umfasst 16 Stories mit 38 Story Points aus dem [Backlog](#24-backlog-und-prioritaten). Der Sprint enthält folgende Arbeitspakete:
 
 | Arbeitspaket | Stories | Erwartetes Ergebnis |
 | --- | --- | --- |
@@ -437,7 +444,7 @@ Die ursprüngliche Planung umfasst 16 Stories mit 38 Story Points. Die vollstän
 | Public Cloud | US14 und US15 | Begründete AWS-Auswahl, geprüfter Zugang, Kostenkontrolle und erfolgreicher Smoke-Test |
 | Architektur und Zwischenpräsentation | US16 | Systemkontext, Komponentensicht, Architekturentscheide und erstes Review mit Rückmeldungen |
 
-US06 ist als entfallenes Kickoff nicht Teil des aktiven Backlogs, US05 wurde im Verlauf gestrichen (Kapitel 2.7). Die bereits umgesetzten Stories US17 und US18 gehören weiterhin zur ursprünglichen Sprint-2-Planung.
+US06 ist als entfallenes Kickoff nicht Teil des aktiven Backlogs, und US05 wurde im Verlauf gestrichen, weil die Experten kein Wochenjournal verlangen. Die bereits umgesetzten Stories US17 und US18 gehören weiterhin zur ursprünglichen Sprint-2-Planung.
 
 ##### Zeitplan der User Stories
 
@@ -797,6 +804,8 @@ Der Milestone enthält die 13 Stories des Sprints und das Review als eigenen Ein
 
 ## 3 Analyse und Konzept
 
+Dieses Kapitel legt die Grundlagen für die Umsetzung. Es hält den Zustand der vorhandenen Systeme fest, analysiert die heutige Bereitstellung mit LernMAAS, leitet daraus die Test-Lernumgebung und das Messkonzept ab, begründet die Wahl von AWS als zweite Plattform und beschreibt die Zielarchitektur mit ihren Entscheiden.
+
 ### 3.1 Ausgangslage der Infrastruktur
 
 Ich habe die beiden vorgesehenen KubeVirt-Systeme lesend untersucht und dabei auf Virtualisierungsunterstützung, erreichbaren Cluster und verfügbaren Speicher geachtet. Die [Systemausgaben](#nachweise-und-aussagegrenzen) halten diesen Ausgangszustand fest. Die getrennte LernMAAS-Anlage ist die Vergleichsbasis. Für die dortigen Messläufe habe ich Konfiguration und installiertes Erstellungsskript gesichert.
@@ -813,7 +822,7 @@ Die Systemaufnahme ergab folgende Werte:
 | Terra | `kvcontrol` | Intel Core i7-9700T, 8 Kerne | 15 GB, davon 12 GB frei | 238 GB NVMe, davon 184 GB frei | Zweitsystem und Ausweichumgebung |
 | Terra, vier weitere | noch nicht in Betrieb genommen | | | | Reserve, im Proof of Concept nicht benötigt |
 
-Beide Systeme liefen bei der Erhebung unter Ubuntu 24.04.4 LTS. Der praktische Einzel-VM-Nachweis erfolgte auf `dl380-01`. Die vier zusätzlichen Terra-Rechner bleiben Reserve; ihre spätere Adressierung ist in Kapitel 3.1.2 ergänzt.
+Beide Systeme liefen bei der Erhebung unter Ubuntu 24.04.4 LTS. Der praktische Einzel-VM-Nachweis erfolgte auf `dl380-01`. Die vier zusätzlichen Terra-Rechner bleiben Reserve, ihre spätere Adressierung steht im folgenden Abschnitt zu Zugang und Netzwerk.
 
 #### 3.1.2 Zugang und Netzwerk
 
@@ -933,6 +942,8 @@ Bei der ersten Bestandsaufnahme wich die Reservationsliste vom erfassten Bestand
 Private VPN-Konfigurationen können in Zonenbeschreibungen enthalten sein. Die veröffentlichten Inventarauszüge beschränken diese Felder auf ID und Namen. Damit bleiben Ressourcen zuordenbar, ohne private Schlüssel offenzulegen.
 
 ### 3.2 IST-Analyse der heutigen Bereitstellung
+
+Die heutige Bereitstellung läuft über LernMAAS. Um den Vergleich fair zu halten, habe ich zuerst festgehalten, welche Komponenten beteiligt sind, wie ein Ablauf heute aussieht und wo die manuellen Schritte liegen.
 
 #### 3.2.1 Beteiligte Komponenten
 
@@ -1139,6 +1150,8 @@ Diese Protokolle enthalten keine vergleichbare Serie mit vollständigen Zeit- un
 
 ### 3.6 Auswahl der Public-Cloud-Plattform
 
+Der Antrag verlangt genau eine Public Cloud neben der lokalen Plattform. Die Wahl fiel auf AWS. Die folgenden Abschnitte halten den Entscheid, den Zugang über das Learner Lab, die Kostenkontrolle und die Preisabschätzung der Referenz-VM fest.
+
 #### 3.6.1 Entscheid für AWS
 
 **ADR-004: AWS als zweite Zielplattform**
@@ -1271,7 +1284,7 @@ flowchart TD
 
 Die Kommandozeilenschnittstelle nimmt Definition und Zielplattform entgegen. Der Agent validiert die Eingabe und steuert den Auftrag. Mit Agent ist hier ein Programm mit festen Regeln gemeint: Es entscheidet anhand der Operation und des gespeicherten Zustands über den nächsten Schritt. Eine Sprachmodellentscheidung ist dafür nicht vorgesehen.
 
-SQLite speichert Modell-Snapshot, Laufkennung, Operationskennung, Phase und Ressourcen-UIDs, siehe Kapitel 4.4. Der Snapshot bleibt für einen Lauf unverändert; sein Hash ordnet die Definition den Plattformressourcen zu. Nach jedem bestätigten Erstellungsschritt werden die UIDs gespeichert. Nach einer verlorenen Antwort versucht ein lesender Abgleich, bereits erzeugte Ressourcen über Kennzeichnungen und Zuordnungen wiederzufinden.
+SQLite speichert Modell-Snapshot, Laufkennung, Operationskennung, Phase und Ressourcen-UIDs, wie im Kapitel zum [persistenten Zustand](#44-persistenter-zustand-und-kapazitatsgrenze) beschrieben. Der Snapshot bleibt für einen Lauf unverändert, und sein Hash ordnet die Definition den Plattformressourcen zu. Nach jedem bestätigten Erstellungsschritt werden die UIDs gespeichert. Nach einer verlorenen Antwort versucht ein lesender Abgleich, bereits erzeugte Ressourcen über Kennzeichnungen und Zuordnungen wiederzufinden.
 
 | Zustand | Bedeutung | Zulässige nächste Aktion |
 | --- | --- | --- |
@@ -1285,11 +1298,13 @@ Nur eine schreibende Operation darf gleichzeitig auf derselben Umgebung laufen. 
 
 Die Adapter kapseln die Übersetzung in Kubernetes- beziehungsweise AWS-Aufrufe. Beispielsweise kann die Mindestanforderung an CPU und RAM auf AWS nur über einen passenden Instanztyp erfüllt werden; auf KubeVirt entstehen daraus VM-Ressourcen im Manifest. Die fachliche Definition enthält diese Unterschiede nicht.
 
-Agent und lokal gestarteter MCP-Adapter kommunizieren über stdio. MCP-Nachrichten laufen über die Standardein- und -ausgabe, Diagnosemeldungen getrennt über stderr. Der Werkzeugvertrag beschreibt Aufrufe, Antworten und Fehler. SDK, Protokollaushandlung und Werkzeuge sind in Kapitel 4.5 festgehalten; Grundlage der Anbindung ist das MCP-Python-SDK.
+Agent und lokal gestarteter MCP-Adapter kommunizieren über stdio. MCP-Nachrichten laufen über die Standardein- und -ausgabe, Diagnosemeldungen getrennt über stderr. Der Werkzeugvertrag beschreibt Aufrufe, Antworten und Fehler. Grundlage der Anbindung ist das MCP-Python-SDK. SDK, Protokollaushandlung und Werkzeuge sind im Kapitel zum [MCP-Vertrag](#45-mcp-vertrag-und-adapterkommunikation) festgehalten.
 
 Der [lesende Statuszugriff](#410-lesender-statuszugriff) ergänzt diesen Ablauf. Der Statusserver verwendet dieselbe Live-Prüfung für VM und HTTP-Dienst wie der Befehl `status`.
 
 ### 3.8 Bewertungskonzept
+
+Die Bewertung beantwortet zwei Fragen getrennt: ob der Agent die Bereitstellung gegenüber dem heutigen Verfahren verbessert, und ob die MCP-Anbindung gegenüber dem direkten Aufruf einen Nutzen bringt.
 
 #### Vorher-Nachher-Vergleich
 
@@ -1326,19 +1341,23 @@ Die Architekturentscheide habe ich innerhalb der bewilligten technischen Entsche
 
 ## 4 Umsetzung
 
+Dieses Kapitel beschreibt, was gebaut wurde, in der Reihenfolge, in der es entstanden ist: zuerst die von Hand erstellte Referenz-VM auf KubeVirt, aus der das Fachmodell abgeleitet wurde, dann der Agent mit Kommandozeile und Zustandsführung, danach die MCP-Anbindung und die beiden Adapter für KubeVirt und AWS, zum Schluss die Bedienung und der lesende Statuszugriff für fremde Clients. Die Begründungen für die Entscheide stehen im Kapitel Analyse und Konzept, die Prüfungen im Kapitel Tests und Messungen.
+
 ### 4.1 Referenz-Lernumgebung auf KubeVirt
 
-Als erste Umsetzung habe ich die Referenz-VM auf der vorhandenen KubeVirt-Plattform manuell bereitgestellt. Das [Referenzmanifest](messungen/laeufe/kv-ref-20260922-01/manifest.yaml) enthält einen eigenen Namespace, die VM mit DataVolume und einen NodePort-Service für SSH und HTTP. cloud-init hinterlegt den öffentlichen Schlüssel und startet den Testdienst.
+Als erste Umsetzung habe ich die Referenz-VM auf der vorhandenen KubeVirt-Plattform von Hand bereitgestellt, bevor eine Zeile Agentencode existierte. Das [Referenzmanifest](messungen/laeufe/kv-ref-20260922-01/manifest.yaml) enthält einen eigenen Namespace, die VM mit DataVolume und einen NodePort-Service für SSH und HTTP, cloud-init hinterlegt den öffentlichen Schlüssel und startet den Testdienst.
 
-Beim Referenzlauf erreichte ich die VM über HTTP und SSH. Nach der Namespace-Löschung blieb der PV zunächst im Zustand `Released`. Erst die Nachkontrolle bestätigte, dass der PV und das zugehörige Datenverzeichnis entfernt waren. Der automatisierte Abbau prüft deshalb beide Endzustände.
+Der Lauf hat zwei Dinge gezeigt. Erstens funktioniert die Referenz: Ich erreichte die VM über HTTP und SSH. Zweitens reicht die Löschung des Namespace als Abbau nicht aus: Der PV blieb danach zunächst im Zustand `Released`, und erst die Nachkontrolle bestätigte, dass PV und Datenverzeichnis entfernt waren. Der automatisierte Abbau prüft deshalb bis heute beide Endzustände.
 
-Aus dem Manifest habe ich die fachlichen Felder für das gemeinsame Modell abgeleitet. Abbild-URL, Namespace, StorageClass, NodePorts und Ressourcen-IDs bleiben Plattformdetails. Konfiguration, Zeiten und Belege des erfolgreichen Versuchs stehen im [Referenzlauf](#kubevirt-referenzlauf).
+Aus dem Manifest habe ich die fachlichen Felder für das gemeinsame Modell abgeleitet: Grösse der VM, Betriebssystem, Zugang und Testdienst. Abbild-URL, Namespace, StorageClass, NodePorts und Ressourcen-IDs bleiben Plattformdetails, die der Adapter kennt und das Modell nicht. Konfiguration, Zeiten und Belege des Versuchs stehen im [Referenzlauf](#kubevirt-referenzlauf).
 
 ### 4.2 Plattformneutrales Fachmodell
 
-Das Fachmodell trennt den gewünschten Testfall von seiner technischen Umsetzung. Modellversion `1.0`, JSON-Schema, Beispiele und lokale Validierung sind umgesetzt. US17 und US18 sind nach dem Abgleich von Code und Tests abgeschlossen.
+Das Fachmodell trennt den gewünschten Testfall von seiner technischen Umsetzung: Es beschreibt, was eine Lernumgebung braucht, und sagt nichts darüber, wie KubeVirt oder AWS das bereitstellen. Umgesetzt sind Modellversion `1.0`, das JSON-Schema, Beispiele und die lokale Validierung. US17 und US18 sind nach dem Abgleich von Code und Tests abgeschlossen.
 
 #### Dateien und Beispiel
+
+Das Modell besteht aus folgenden Dateien:
 
 | Datei | Aufgabe |
 | --- | --- |
@@ -1377,9 +1396,11 @@ vm:
     expectedBody: lernumgebung bereit
 ```
 
-Der öffentliche Schlüssel stammt aus dem Referenzmanifest. Für einen neuen Infrastrukturversuch muss der zugehörige private Schlüssel auf dem Zugangsrechner verfügbar sein. Die Validierung prüft hier nur das öffentliche Schlüsselformat; die Anmeldung wird separat getestet.
+Der öffentliche Schlüssel stammt aus dem Referenzmanifest. Wer einen eigenen Lauf startet, braucht den zugehörigen privaten Schlüssel auf dem Zugangsrechner, denn die Validierung prüft nur das Format des öffentlichen Schlüssels, die Anmeldung wird separat getestet.
 
 #### Fachliche Festlegungen
+
+Die Felder und ihre Grenzen:
 
 | Feld | Bedeutung und Grenze |
 | --- | --- |
@@ -1391,15 +1412,15 @@ Der öffentliche Schlüssel stammt aus dem Referenzmanifest. Für einen neuen In
 | `vm.ssh` | Benutzer `ubuntu` und mindestens ein öffentlicher Ed25519-Schlüssel im OpenSSH-Format |
 | `vm.testService` | HTTP auf Gastport 8080, Pfad `/`, Status 200 und Antwort `lernumgebung bereit` |
 
-Der Adapter ermittelt den tatsächlichen Prüfendpunkt. In der Definition stehen Gastport und erwarteter Inhalt. Dadurch bleibt dieselbe fachliche Eingabe für einen NodePort-Service und den öffentlichen AWS-Endpunkt verwendbar.
+Der Adapter ermittelt den tatsächlichen Prüfendpunkt selbst, in der Definition stehen nur Gastport und erwarteter Inhalt. Dadurch bleibt dieselbe fachliche Eingabe für einen NodePort-Service auf KubeVirt und für die öffentliche Adresse einer EC2-Instanz verwendbar.
 
-Höhere Kapazitäten als die Mindestwerte sind zulässig. Die Modellprüfung bestätigt jedoch keine verfügbare Host- oder Cloud-Kapazität. Auf KubeVirt entscheidet die Plattform über die tatsächliche Bereitstellung; Kontorechte, Quotas und verfügbare Instanztypen lassen sich durch das Schema allein nicht prüfen.
+Höhere Kapazitäten als die Mindestwerte sind zulässig. Ob die Plattform sie auch liefern kann, prüft das Schema nicht: Auf KubeVirt entscheidet der Cluster über die tatsächliche Bereitstellung, auf AWS lassen sich Kontorechte, Quotas und verfügbare Instanztypen durch das Schema allein nicht prüfen.
 
-Das Schema weist unbekannte Felder auf jeder Ebene zurück. Dadurch werden sowohl Schreibfehler als auch Plattformfelder wie `amiId`, `storageClass` und `nodePort` erkannt. Für mehrere VMs kann dieselbe Definition in mehreren Läufen verwendet werden. Weitere Betriebssysteme oder mehrere VMs innerhalb derselben Lernumgebung erfordern eine Erweiterung des Modells.
+Das Schema weist unbekannte Felder auf jeder Ebene zurück. Damit fallen Schreibfehler ebenso auf wie Plattformfelder, die nicht ins Modell gehören, etwa `amiId`, `storageClass` oder `nodePort`. Für mehrere VMs wird dieselbe Definition in mehreren Läufen verwendet. Weitere Betriebssysteme oder mehrere VMs innerhalb derselben Lernumgebung erfordern eine Erweiterung des Modells.
 
 #### Modulprofile als Definitionen
 
-Die drei in Kapitel 3.2 ausgewählten LernMAAS-Profile liegen als eigene Definitionen vor. Sie zeigen, welche Angaben eines Modulprofils Modellversion 1.0 aufnimmt.
+Die drei in der IST-Analyse ausgewählten LernMAAS-Profile liegen als eigene Definitionen vor. Sie zeigen, welche Angaben eines Modulprofils Modellversion 1.0 aufnimmt und welche nicht.
 
 | Definition | Werte im LernMAAS-Profil | Werte in der Definition | Von den Adaptern angenommen |
 | --- | --- | --- | --- |
@@ -1407,9 +1428,9 @@ Die drei in Kapitel 3.2 ausgewählten LernMAAS-Profile liegen als eigene Definit
 | `modell/beispiele/m254.yaml` | `cores` 2, `memory` 2048, `storage` 12 | 2 vCPU, 2048 MiB, 12 GiB | KubeVirt und AWS |
 | `modell/beispiele/m426.yaml` | `cores` 2, `memory` 3584, `storage` 8 | 2 vCPU, 3584 MiB, 12 GiB | KubeVirt |
 
-Der Datenträger von m239 und m426 ist auf den Mindestwert des Modells angehoben. Dienste und Modul-Repositories der Profile bildet Modellversion 1.0 nicht ab; die drei Definitionen stellen deshalb dieselbe Ubuntu-VM mit HTTP-Testdienst bereit wie die Referenz.
+Der Datenträger von m239 und m426 ist auf den Mindestwert des Modells angehoben. Dienste und Modul-Repositories der Profile bildet Modellversion 1.0 nicht ab, die drei Definitionen stellen deshalb dieselbe Ubuntu-VM mit HTTP-Testdienst bereit wie die Referenz.
 
-Der AWS-Adapter weist m426 ab, weil der festgelegte Instanztyp `t3.small` 2048 MiB bietet. Die Definitionen sind mit der Modellprüfung und den automatisierten Tests geprüft. Auf KubeVirt habe ich alle drei Profile erstellt und wieder entfernt; bei m426 waren in der VM 3409 MiB Arbeitsspeicher sichtbar. Auf AWS liegen für die Profile keine Läufe vor.
+Der AWS-Adapter weist m426 ab, weil der festgelegte Instanztyp `t3.small` nur 2048 MiB bietet. Die Definitionen sind mit der Modellprüfung und den automatisierten Tests geprüft. Auf KubeVirt habe ich alle drei Profile erstellt und wieder entfernt, bei m426 waren in der VM 3409 MiB Arbeitsspeicher sichtbar. Auf AWS liegen für die Profile keine Läufe vor.
 
 #### Lokale Validierung
 
@@ -1433,11 +1454,11 @@ Auf dem Zielsystem liefern die beiden Aufrufe die folgende Ausgabe.
 
 Neben den Schemaregeln prüft der YAML-Lader mehrdeutige Eingaben: doppelte Feldnamen, Alias-Verweise, mehrere Dokumente und nicht JSON-kompatible Werte werden abgewiesen. Die Ed25519-Prüfung kontrolliert auch den binären Aufbau des öffentlichen Schlüssels. Fehlermeldungen nennen den betroffenen Feldpfad, ohne eingegebene Werte oder YAML-Zeilen auszugeben. Das Werkzeug validiert Dateien und verändert keine Infrastruktur.
 
-Automatisierte Modelltests prüfen Pflichtfelder, Mindestkapazitäten, Datentypen, Versionen, Plattformfelder, öffentliche Schlüssel und fehlerhafte YAML-Eingaben. Befehlsaufrufe aus einem anderen Arbeitsverzeichnis prüfen zusätzlich Ausgabe und Exitcodes. Die vollständigen Prüfbefehle und die Abgrenzung zu echten Infrastrukturtests stehen in Kapitel 5.5.
+Automatisierte Modelltests prüfen Pflichtfelder, Mindestkapazitäten, Datentypen, Versionen, Plattformfelder, öffentliche Schlüssel und fehlerhafte YAML-Eingaben. Befehlsaufrufe aus einem anderen Arbeitsverzeichnis prüfen zusätzlich Ausgabe und Exitcodes. Die vollständigen Prüfbefehle und die Abgrenzung zu echten Infrastrukturtests stehen in der [Funktionsprüfung des lokalen Agenten](#55-funktionsprufung-des-lokalen-agenten).
 
 ### 4.3 Agent und Kommandozeile
 
-Der Agent verbindet die Modellprüfung mit der Zustandsführung und dem Plattformadapter. Der Einstieg erfolgt über `python -m agent`. Die Lebenszyklussteuerung liegt in `agent/lebenszyklus.py`; die CLI nimmt die Argumente entgegen und gibt Ergebnisse sowie Fehler zurück. Beide Plattformen bieten dieselben Operationen; die erzeugten Ressourcen unterscheiden sich.
+Der Agent ist das Stück, das alles zusammenhält: Er prüft das Modell, führt den Zustand und ruft den Plattformadapter auf. Der Einstieg erfolgt über `python -m agent`, die Lebenszyklussteuerung liegt in `agent/lebenszyklus.py`, und die CLI nimmt die Argumente entgegen und gibt Ergebnisse und Fehler zurück. Beide Plattformen bieten dieselben fünf Operationen an, nur die erzeugten Ressourcen unterscheiden sich:
 
 | Operation | KubeVirt | AWS EC2 |
 | --- | --- | --- |
@@ -1446,6 +1467,8 @@ Der Agent verbindet die Modellprüfung mit der Zustandsführung und dem Plattfor
 | `status` | Aktueller Bestand sowie VM- und HTTP-Bereitschaft | Aktueller Bestand sowie Instanz- und HTTP-Bereitschaft |
 | `reset` | Abbau und Neuerstellung aus dem gespeicherten Modell | Abbau und Neuerstellung aus dem gespeicherten Modell |
 | `delete` | Laufbezogener Abbau mit Speicherabschluss | Laufbezogener Abbau mit Kontrolle der gespeicherten AWS-IDs |
+
+Der Code ist in folgende Bestandteile gegliedert:
 
 | Bestandteil | Aufgabe |
 | --- | --- |
@@ -1459,7 +1482,7 @@ Der Agent verbindet die Modellprüfung mit der Zustandsführung und dem Plattfor
 
 #### Aufruf und Zusammenspiel
 
-`agent` ist ein Python-Package, also ein Verzeichnis mit Python-Modulen. Der Aufruf `python -m agent` startet die Datei `agent/__main__.py`. Sie ruft die Funktion `main` in `agent/cli.py` auf. Eine Installation als eigenes Programm ist dafür nicht nötig. Der Aufruf erfolgt aus dem Repository-Verzeichnis mit aktiviertem Python-Umfeld.
+`agent` ist ein Python-Package, also ein Verzeichnis mit Python-Modulen. Der Aufruf `python -m agent` startet die Datei `agent/__main__.py`, die die Funktion `main` in `agent/cli.py` aufruft. Eine Installation als eigenes Programm ist dafür nicht nötig, der Aufruf erfolgt aus dem Repository-Verzeichnis mit aktiviertem Python-Umfeld.
 
 Ein Befehl durchläuft immer dieselben Stationen:
 
@@ -1474,11 +1497,11 @@ Das Sequenzdiagramm zeigt diesen Weg für einen Erstellungsbefehl von der Eingab
 
 <small id="abb-22"><em>Abbildung 22: Weg eines Erstellungsbefehls von der Eingabe bis zur Bereitschaftsmeldung</em></small>
 
-Die Lösung enthält zwei voneinander unabhängige MCP-Verbindungen. Die erste verbindet den Agenten mit dem KubeVirt- oder AWS-Adapter und wird bei jedem Befehl verwendet. Die zweite ist der lesende Statusserver aus Kapitel 4.10, über den ein externer MCP-Client den Zustand einer Lernumgebung abfragen kann. Für die Bedienung über die CLI wird der Statusserver nicht benötigt.
+Die Lösung enthält zwei voneinander unabhängige MCP-Verbindungen. Die erste verbindet den Agenten mit dem KubeVirt- oder AWS-Adapter und wird bei jedem Befehl verwendet. Die zweite ist der [lesende Statusserver](#410-lesender-statuszugriff), über den ein externer MCP-Client den Zustand einer Lernumgebung abfragen kann. Für die Bedienung über die CLI wird der Statusserver nicht gebraucht.
 
 #### Kennungen
 
-Drei Angaben kommen in fast jedem Befehl vor. Die Hilfe `python -m agent --help` erklärt sie ebenfalls und zeigt Beispielbefehle.
+Drei Angaben kommen in fast jedem Befehl vor, die Hilfe `python -m agent --help` erklärt sie ebenfalls und zeigt Beispielbefehle:
 
 | Angabe | Bedeutung | Beispiel |
 | --- | --- | --- |
@@ -1486,7 +1509,7 @@ Drei Angaben kommen in fast jedem Befehl vor. Die Hilfe `python -m agent --help`
 | Operationskennung, `--operation-id` | Kennung eines einzelnen Auftrags. Der Agent erzeugt sie selbst. Sie wird nur angegeben, um einen unterbrochenen Auftrag fortzusetzen. | `reset-demo-01` |
 | Anzahl, `--count` | Mehrere gleiche Lernumgebungen aus derselben Definition. Die Namen erhalten die Endungen `-1`, `-2` und so weiter. Mit derselben Anzahl gelten status, reset und delete für die ganze Gruppe. | `--name demo --count 2` ergibt `demo-1` und `demo-2` |
 
-Für den normalen Ablauf genügt der Name. Nach einem Fehler nennt die Ausgabe die Operationskennung, mit der sich der Auftrag fortsetzen lässt. Eine ungültig geschriebene Kennung weist die CLI mit der Schreibregel und einem Beispiel zurück. Bei einer unbekannten Laufkennung nennt die Meldung die Kennung und verweist auf die Übersicht. Ist unter dem angegebenen Namen eine Gruppe gespeichert, nennt die Meldung deren Maschinen und die passende Anzahl für `--count`.
+Für den normalen Ablauf genügt der Name. Nach einem Fehler nennt die Ausgabe die Operationskennung, mit der sich der Auftrag fortsetzen lässt. Bei falschen Eingaben hilft die CLI weiter: Eine ungültig geschriebene Kennung weist sie mit der Schreibregel und einem Beispiel zurück, bei einer unbekannten Laufkennung nennt die Meldung die Kennung und verweist auf die Übersicht, und ist unter dem Namen eine Gruppe gespeichert, nennt sie deren Maschinen und die passende Anzahl für `--count`.
 
 #### Konfiguration
 
@@ -1497,7 +1520,7 @@ Die Konfiguration trennt technische Einstellungen vom fachlichen Modell. Mit `--
 | `kubevirt` | `agent/beispiele/konfiguration.yaml` im Repository, unabhängig vom Arbeitsverzeichnis |
 | `aws` | `~/.config/diplomarbeit/aws.yaml` im Benutzerverzeichnis |
 
-Eine ausdrücklich mit `--config` vor dem Befehlsnamen angegebene Datei hat Vorrang. Die Standarddateien müssen vorhanden und gültig sein; insbesondere wird die lokale AWS-Konfiguration weder erzeugt noch durch die Vorlage für reine Statusabfragen ersetzt. Fehlt eine Datei, nennt die Fehlermeldung den Standardpfad und verweist auf `--config`.
+Eine ausdrücklich mit `--config` vor dem Befehlsnamen angegebene Datei hat Vorrang. Die Standarddateien müssen vorhanden und gültig sein, insbesondere legt der Agent die lokale AWS-Konfiguration weder selbst an noch ersetzt er sie durch die Vorlage für reine Statusabfragen. Fehlt eine Datei, nennt die Fehlermeldung den Standardpfad und verweist auf `--config`.
 
 ```bash
 python -m agent create modell/beispiele/referenz.yaml \
@@ -1507,9 +1530,9 @@ python -m agent create modell/beispiele/referenz.yaml \
 python -m agent status --name cloud-01
 ```
 
-Die Plattform wird nur bei `create` gewählt. `status`, `reset` und `delete` lesen sie aus dem gespeicherten Lauf und verwenden die Standardkonfiguration dieser Plattform. Ausgangspunkt ist die Zustandsdatei der KubeVirt-Standardkonfiguration. `--platform` bleibt bei diesen Befehlen erlaubt; die Angabe muss dann zum gespeicherten Lauf passen. Bestehende Aufrufe mit `--platform` oder einer expliziten Konfiguration funktionieren unverändert.
+Die Plattform wird nur bei `create` gewählt. `status`, `reset` und `delete` lesen sie aus dem gespeicherten Lauf und verwenden die Standardkonfiguration dieser Plattform, ausgehend von der Zustandsdatei der KubeVirt-Standardkonfiguration. `--platform` bleibt bei diesen Befehlen erlaubt, muss dann aber zum gespeicherten Lauf passen. Bestehende Aufrufe mit `--platform` oder einer expliziten Konfiguration funktionieren unverändert.
 
-Ohne `--name` zeigt `status` eine Übersicht der vorhandenen Lernumgebungen mit Laufkennung, Plattform, gespeichertem Zustand und Zeitpunkt der letzten Änderung. Die Einträge sind nach Namen geordnet, Zahlen nach ihrem Wert. Abgebaute Lernumgebungen nennt die Übersicht nur als Zahl; mit `--all` erscheinen auch sie. Mit `--platform` erscheinen nur die Läufe dieser Plattform.
+Ohne `--name` zeigt `status` eine Übersicht der vorhandenen Lernumgebungen mit Laufkennung, Plattform, gespeichertem Zustand und Zeitpunkt der letzten Änderung, nach Namen geordnet und Zahlen nach ihrem Wert. Abgebaute Lernumgebungen nennt die Übersicht nur als Zahl, mit `--all` erscheinen auch sie, und mit `--platform` nur die Läufe dieser Plattform.
 
 ```bash
 python -m agent status
@@ -1517,7 +1540,7 @@ python -m agent status --all
 python -m agent status --name lokal-01
 ```
 
-Die Übersicht liest die SQLite-Datei nur lesend und ruft keine Plattform auf. Sie bestätigt deshalb weder den VM-Zustand noch die HTTP-Bereitschaft. Den aktuellen Zustand einer einzelnen Lernumgebung liefert `status --name`. Im JSON-Modus erscheint die Übersicht als ein Objekt mit dem Ereignis `overview` und der Liste `runs`; sie enthält dort immer alle gespeicherten Läufe.
+Die Übersicht liest nur die SQLite-Datei und ruft keine Plattform auf. Sie bestätigt deshalb weder den VM-Zustand noch die HTTP-Bereitschaft, dafür ist `status --name` da. Im JSON-Modus erscheint die Übersicht als ein Objekt mit dem Ereignis `overview` und der Liste `runs` und enthält dort immer alle gespeicherten Läufe.
 
 Die KubeVirt-Vorlage lautet:
 
@@ -1530,11 +1553,11 @@ adapters:
     timeoutSeconds: 30
 ```
 
-`stateFile` bezeichnet die lokale SQLite-Datei. Relative Pfade beziehen sich auf den Ordner der Konfigurationsdatei, nicht auf das aktuelle Arbeitsverzeichnis. Bei dieser Vorlage liegt die Datenbank deshalb unter `agent/beispiele/zustand.sqlite3`. `~` wird als Benutzerverzeichnis aufgelöst. Das Einlesen der Konfiguration erzeugt weder eine Datenbank noch einen Adapterprozess.
+`stateFile` bezeichnet die lokale SQLite-Datei. Relative Pfade beziehen sich auf den Ordner der Konfigurationsdatei und nicht auf das aktuelle Arbeitsverzeichnis, bei dieser Vorlage liegt die Datenbank deshalb unter `agent/beispiele/zustand.sqlite3`. `~` wird als Benutzerverzeichnis aufgelöst. Das Einlesen der Konfiguration erzeugt weder eine Datenbank noch einen Adapterprozess.
 
-`command` und `args` bestimmen den Adapterprozess, `timeoutSeconds` begrenzt einen MCP-Aufruf einschliesslich Verbindungsaufbau. Der Adapter wird mit dem Repository als Arbeitsverzeichnis gestartet. Bei `command: python` startet der Agent den Adapter mit seinem eigenen Python-Interpreter. Das virtuelle Python-Umfeld muss dafür nicht aktiviert sein, solange der Agent selbst mit dessen Interpreter läuft.
+`command` und `args` bestimmen den Adapterprozess, `timeoutSeconds` begrenzt einen MCP-Aufruf einschliesslich Verbindungsaufbau. Der Adapter wird mit dem Repository als Arbeitsverzeichnis gestartet, und bei `command: python` verwendet der Agent dafür seinen eigenen Python-Interpreter. Das virtuelle Python-Umfeld muss deshalb nicht aktiviert sein, solange der Agent selbst mit dessen Interpreter läuft.
 
-Der Konfigurationsleser verwendet denselben strikten YAML-Lader wie die Modellprüfung. Er weist unbekannte Felder, fehlende Pflichtangaben, falsche Datentypen und nicht positive Zeitgrenzen zurück. Fehlerausgaben nennen den Feldpfad, ohne eingegebene Konfigurationswerte auszugeben. Eigene Einstellungen können in `agent.local.yaml` liegen. Diese Datei sowie SQLite-Dateien und ihre Journaldateien sind von Git ausgeschlossen. Zugangsdaten und private Schlüssel gehören ausserhalb des Repositorys.
+Der Konfigurationsleser verwendet denselben strikten YAML-Lader wie die Modellprüfung und weist unbekannte Felder, fehlende Pflichtangaben, falsche Datentypen und nicht positive Zeitgrenzen zurück. Fehlerausgaben nennen den Feldpfad, ohne eingegebene Werte auszugeben. Eigene Einstellungen können in `agent.local.yaml` liegen. Diese Datei, die SQLite-Dateien und ihre Journaldateien sind von Git ausgeschlossen, Zugangsdaten und private Schlüssel gehören ausserhalb des Repositorys.
 
 Die Hilfe funktioniert ohne Konfigurationsdatei. Die CLI verwendet folgende Exitcodes:
 
@@ -1545,15 +1568,19 @@ Die Hilfe funktioniert ohne Konfigurationsdatei. Die CLI verwendet folgende Exit
 | 2 | Ungültige oder fehlende Kommandozeilenargumente |
 | 130 | Operation mit Ctrl+C unterbrochen |
 
-Standardausgabe und Fehlerausgabe verwenden UTF-8. Die CLI zeigt standardmässig lesbare Meldungen mit dem Namen in der Zeile `Maschine`, dem Auftrag, aktuellem Fortschritt und einer Ergebnisübersicht. Bei Erstellung und Reset wird ausdrücklich zwischen laufender VM und bestätigtem HTTP-Dienst unterschieden. Die Statusansicht trennt gespeicherte Phase, VM-Zustand, VM-Bereitschaft und HTTP-Bereitschaft. Den Ressourcenbestand zeigt sie in zwei Zeilen: die Zahl der virtuellen Maschinen und die Zahl der zugehörigen Ressourcen, gegliedert nach Ausführung, Speicher und Netzwerk. Eine Lernumgebung mit einer VM umfasst auf KubeVirt deshalb mehrere Ressourcen, etwa Datenträger und Netzwerkdienst. Der Zustand der VM-Instanz erscheint nur, wenn er vom VM-Zustand abweicht. Verfügbare HTTP- und SSH-Zugangsangaben erscheinen beim Ergebnis. Beim Abbau werden bestätigte Entfernungen und die verbleibende Anzahl bekannter Ressourcen angezeigt. Unveränderte Abbaumeldungen erscheinen höchstens alle 30 Sekunden.
+#### Ausgabe
 
-Mit `--json` bleibt die vollständige maschinenlesbare Ausgabe verfügbar. Lebenszyklusereignisse erscheinen dann wie bisher als JSON-Zeilen mit UTC-Zeitstempel, Ereignis, Laufkennung und Operationskennung. Zustandsangaben, Ressourcen-UIDs und Speichermetadaten bleiben enthalten. `platform-status` liefert in diesem Modus das strukturierte Plattformobjekt einschliesslich MCP-Protokollversion. Die Option kann vor oder nach dem Befehlsnamen stehen. Skripte, die CLI-Ausgaben als JSON lesen, müssen `--json` setzen. Direkte Python-Aufrufe der Lebenszyklusfunktionen behalten die JSON-Ereignisse als Voreinstellung.
+Standardausgabe und Fehlerausgabe verwenden UTF-8. Die CLI zeigt standardmässig lesbare Meldungen: den Namen in der Zeile `Maschine`, den Auftrag, den aktuellen Fortschritt und eine Ergebnisübersicht. Bei Erstellung und Reset unterscheidet sie ausdrücklich zwischen laufender VM und bestätigtem HTTP-Dienst, weil eine laufende VM allein noch keine nutzbare Lernumgebung ist. Die Statusansicht trennt gespeicherte Phase, VM-Zustand, VM-Bereitschaft und HTTP-Bereitschaft und zeigt den Ressourcenbestand in zwei Zeilen: die Zahl der virtuellen Maschinen und die Zahl der zugehörigen Ressourcen, gegliedert nach Ausführung, Speicher und Netzwerk. Eine Lernumgebung mit einer VM umfasst auf KubeVirt deshalb mehrere Ressourcen, etwa Datenträger und Netzwerkdienst. Der Zustand der VM-Instanz erscheint nur, wenn er vom VM-Zustand abweicht. Verfügbare HTTP- und SSH-Zugangsangaben stehen beim Ergebnis. Beim Abbau zeigt die CLI bestätigte Entfernungen und die verbleibende Anzahl bekannter Ressourcen, unveränderte Abbaumeldungen höchstens alle 30 Sekunden.
 
-Fehlermeldungen gehen unabhängig vom Ausgabeformat lesbar an stderr. Ein behandelter Lebenszyklusfehler erscheint im JSON-Modus zusätzlich als strukturiertes Fehlerereignis auf stdout. Die Textansicht nennt den gespeicherten Fehlerzustand, die Zahl bekannter Ressourcen und das Vorgehen zur Wiederaufnahme. Eine Änderung des Ausgabeformats verändert weder Exitcodes noch Zustandsübergänge.
+Mit `--json` bleibt die vollständige maschinenlesbare Ausgabe verfügbar. Lebenszyklusereignisse erscheinen dann als JSON-Zeilen mit UTC-Zeitstempel, Ereignis, Laufkennung und Operationskennung, einschliesslich Zustandsangaben, Ressourcen-UIDs und Speichermetadaten. `platform-status` liefert in diesem Modus das strukturierte Plattformobjekt einschliesslich MCP-Protokollversion. Die Option kann vor oder nach dem Befehlsnamen stehen. Skripte, die CLI-Ausgaben als JSON lesen, müssen `--json` setzen, direkte Python-Aufrufe der Lebenszyklusfunktionen behalten die JSON-Ereignisse als Voreinstellung.
+
+Fehlermeldungen gehen unabhängig vom Ausgabeformat lesbar an stderr. Ein behandelter Lebenszyklusfehler erscheint im JSON-Modus zusätzlich als strukturiertes Fehlerereignis auf stdout. Die Textansicht nennt den gespeicherten Fehlerzustand, die Zahl bekannter Ressourcen und das Vorgehen zur Wiederaufnahme. Das Ausgabeformat verändert weder Exitcodes noch Zustandsübergänge.
 
 ### 4.4 Persistenter Zustand und Kapazitätsgrenze
 
-Der Agent verwendet SQLite aus der Python-Standardbibliothek. Vor der ersten Plattformänderung speichert er die Definition und den Auftrag. So bleibt auch nach einem Fehler bekannt, welche Umgebung verwaltet wird und welche Ressourcen bereits beobachtet wurden.
+Der Agent merkt sich alles, was er über eine Lernumgebung weiss, in einer SQLite-Datenbank. SQLite ist eine Datenbank in einer einzelnen Datei, braucht keinen eigenen Server und gehört zur Python-Standardbibliothek. Das passt zu einem Agenten, der lokal auf dem Clusterknoten läuft und keine Serverinfrastruktur voraussetzen soll. Bevor der Agent zum ersten Mal etwas auf der Plattform verändert, speichert er die Definition und den Auftrag. Bricht ein Lauf später ab, ist damit immer noch bekannt, welche Umgebung verwaltet wird und welche Ressourcen schon entstanden sind.
+
+Die Datenbank besteht aus drei Tabellen:
 
 | Tabelle | Gespeicherte Daten |
 | --- | --- |
@@ -1561,15 +1588,13 @@ Der Agent verwendet SQLite aus der Python-Standardbibliothek. Vor der ersten Pla
 | `operations` | Operationskennung, Art create/reset/delete, Status running/succeeded/failed, letzte Ablaufphase, Kennzeichnung des Prozessschutzes, Fehlercode und Zeitstempel |
 | `resources` | Laufkennung, Ressourcentyp, Name, UID, Namespace beziehungsweise clusterweiter Bereich und zusätzliche Speichermetadaten |
 
-`modell/snapshot.py` validiert das Modell und serialisiert es als JSON mit sortierten Schlüsseln. Daraus entsteht ein SHA-256-Hash. YAML-Formatierung und die Reihenfolge von Objektschlüsseln verändern diesen Hash nicht. Plattform und Snapshot bleiben für eine Laufkennung unverändert. Reset liest diese gespeicherte Definition; eine spätere Änderung der ursprünglichen YAML-Datei verändert den Reset nicht. Eine andere Definition benötigt eine neue Laufkennung.
+Aus dem geprüften Modell erzeugt `modell/snapshot.py` einen Schnappschuss: Das Modell wird als JSON mit sortierten Schlüsseln serialisiert und daraus ein SHA-256-Hash gebildet. Formatierung und Reihenfolge der YAML-Datei spielen für den Hash keine Rolle, nur der Inhalt. Dieser Schnappschuss ist die Grundlage für `reset`: Der Agent baut die Umgebung aus der gespeicherten Definition neu, nicht aus der YAML-Datei auf der Festplatte. Wer die Datei nachträglich ändert, verändert damit keinen bestehenden Lauf. Für eine andere Definition braucht es eine neue Laufkennung.
 
-Kurze Transaktionen mit `BEGIN IMMEDIATE` schützen Zustandsprüfung und Änderung. Ein eindeutiger Index erlaubt höchstens eine Operation mit Status `running` pro Lauf. Die Zustandstransaktion bleibt nicht während eines Plattformaufrufs offen. Die Datenbank ist für den lokalen Agentenbetrieb vorgesehen.
+Zwei Mechanismen verhindern, dass sich zwei Agentenprozesse gegenseitig in die Quere kommen. Erstens laufen Zustandsprüfung und Änderung in einer kurzen Transaktion mit `BEGIN IMMEDIATE`, und ein eindeutiger Index lässt pro Lauf höchstens eine Operation im Status `running` zu. Die Transaktion bleibt dabei nicht offen, während der Agent auf die Plattform wartet, sonst würde ein langsamer Plattformaufruf die ganze Datenbank blockieren. Zweitens schützt `gemeinsam/prozessschutz.py` die gesamte schreibende Operation über eine Sperrdatei pro Lauf im Verzeichnis `<Zustandsdatei>.agent-locks`. Ein neuer Agent muss diese Datei exklusiv öffnen und schreibt eine zufällige Sitzungskennung hinein. Danach halten Agent und Adapter eine Lesetransaktion darauf, solange sie arbeiten. Ein zweiter Agent kommt erst wieder an die Sperre, wenn beide fertig sind, auch dann nicht, wenn er dieselbe Operationskennung verwendet. Die Datenbank ist damit für den lokalen Agentenbetrieb ausgelegt, nicht für mehrere Hosts.
 
-Zusätzlich schützt `gemeinsam/prozessschutz.py` die gesamte schreibende Operation. Pro Lauf liegt eine eigene SQLite-Sperrdatei im Verzeichnis `<Zustandsdatei>.agent-locks`. Eine neue Sitzung benötigt exklusiven Zugriff und schreibt eine zufällige Sitzungskennung. Danach halten Agent und Adapter Lesetransaktionen auf dieser Datei. Solange einer von ihnen noch arbeitet, kann kein zweiter Agent die exklusive Sitzung eröffnen, auch nicht mit derselben Operationskennung.
+Der Adapter hält den Schutz sowohl während seines Prozesses als auch innerhalb der Werkzeugausführung und prüft vor jedem Werkzeugaufruf die Sitzungskennung. Ein verspätet gestarteter Adapter einer abgelösten Sitzung wird dadurch abgewiesen, und der Client verlangt zusätzlich die Bestätigung des Adapters über MCP. Die Sperrdateien sind von Git ausgeschlossen und dürfen nicht gelöscht werden, um einen Auftrag freizugeben: Ein neuer Dateipfad würde die Sperre noch aktiver Prozesse umgehen.
 
-Der Adapter hält den Schutz sowohl während seines Prozesses als auch innerhalb der Werkzeugausführung. Vor einem Werkzeugaufruf prüft er die Sitzungskennung. Ein verspätet gestarteter Adapter einer abgelösten Sitzung wird dadurch abgewiesen. Der Client verlangt zusätzlich die Bestätigung des Adapters über MCP. Die Sperrdateien sind von Git ausgeschlossen und dürfen zur Freigabe eines Auftrags nicht gelöscht werden: Ein neuer Dateipfad würde die Sperre noch aktiver Prozesse umgehen.
-
-`PRAGMA user_version` kennzeichnet das Schema. Version 5 speichert zusätzlich mit `guarded`, ob eine Operation unter Prozessschutz begonnen wurde. Die gespeicherte Ablaufphase unterscheidet bei einem fehlgeschlagenen Reset zwischen Abbau und Neuerstellung. Unterstützte ältere Versionen werden migriert, wobei vorhandene Ressourcenkennungen und Speicherdetails erhalten bleiben. Unbekannte Versionen werden abgewiesen. Alte laufende Aufträge erhalten bei der Migration keinen nachträglichen Prozessschutz und werden nicht automatisch übernommen.
+Das Schema trägt mit `PRAGMA user_version` eine Versionsnummer. Version 5 speichert zusätzlich mit `guarded`, ob eine Operation unter Prozessschutz begonnen wurde, und die gespeicherte Ablaufphase unterscheidet bei einem fehlgeschlagenen Reset zwischen Abbau und Neuerstellung. Ältere unterstützte Versionen werden migriert, wobei vorhandene Ressourcenkennungen und Speicherdetails erhalten bleiben, unbekannte Versionen werden abgewiesen. Alte laufende Aufträge erhalten bei der Migration keinen nachträglichen Prozessschutz und werden nicht automatisch übernommen.
 
 #### Zustandsübergänge im Normalablauf
 
@@ -1592,9 +1617,7 @@ stateDiagram-v2
 
 <small id="abb-23"><em>Abbildung 23: Zustandsübergänge im Normalablauf</em></small>
 
-Ein Übergang von `deleting` nach `creating` oder `absent` setzt ein leeres bestätigtes Ressourceninventar voraus. Vorher führt der Lebenszyklus zusätzlich einen Plattformabgleich aus. Der Zustandsspeicher allein kann keine Ressourcenabwesenheit auf Kubernetes beweisen. Für `ready` müssen Ressourcen gespeichert sein; VM- und HTTP-Bereitschaft prüft der Agent.
-
-status liest den Plattformzustand und prüft die Dienstbereitschaft. Es löst keinen Wechsel der gespeicherten Phase aus.
+Ein Übergang von `deleting` nach `creating` oder `absent` setzt voraus, dass das bestätigte Ressourceninventar leer ist. Vorher gleicht der Lebenszyklus zusätzlich mit der Plattform ab, denn der Zustandsspeicher allein kann nicht beweisen, dass auf Kubernetes nichts mehr vorhanden ist. Für `ready` müssen Ressourcen gespeichert sein, und VM- und HTTP-Bereitschaft prüft der Agent selbst. status liest den Plattformzustand und prüft die Dienstbereitschaft, verändert die gespeicherte Phase aber nie.
 
 #### Fehlerbehandlung und Wiederaufnahme
 
@@ -1614,7 +1637,7 @@ stateDiagram-v2
 
 <small id="abb-24"><em>Abbildung 24: Zustandsübergänge bei Fehler und Wiederaufnahme</em></small>
 
-Die Fehlerpfade beschreiben behandelte Adapterfehler, Timeouts und Ctrl+C. Dabei bleiben der Auftrag, seine letzte Ablaufphase und das bekannte Inventar gespeichert. Die Rückwege aus `error` sind an folgende Bedingungen gebunden:
+Die Fehlerpfade gelten für behandelte Adapterfehler, Timeouts und Ctrl+C. In allen drei Fällen bleiben der Auftrag, seine letzte Ablaufphase und das bekannte Inventar gespeichert, damit sich der Auftrag später fortsetzen lässt. Die Rückwege aus `error` sind an folgende Bedingungen gebunden:
 
 | Rückweg | Voraussetzung |
 | --- | --- |
@@ -1622,29 +1645,27 @@ Die Fehlerpfade beschreiben behandelte Adapterfehler, Timeouts und Ctrl+C. Dabei
 | Nach `deleting` | Fehlgeschlagenen Reset oder delete mit derselben Operationskennung fortsetzen; die gespeicherte Ablaufphase ist `deleting` |
 | Zur Bereinigung nach `deleting` | Einen neuen delete-Auftrag für die fehlerhafte Umgebung beginnen, beispielsweise nach einem fehlgeschlagenen create |
 
-Ein harter Prozessabbruch führt nicht automatisch in die Phase `error`: In SQLite bleibt der Auftrag zunächst als `running` gespeichert. Bei einem erneuten Schreibbefehl muss der Agent zuerst die exklusive Prozesssitzung erwerben. Für einen geschützten Auftrag gleicht er danach den Plattformbestand lesend ab, ergänzt das Inventar und markiert den verlassenen Auftrag als `interrupted`. Das Ereignis `operation_recovered` zeigt diese Übernahme an. Derselbe Auftrag kann anschliessend in seiner gespeicherten Ablaufphase fortfahren. Scheitert der Bestandsabgleich, bleibt der laufende Auftrag erhalten. Eine Freigabe allein aufgrund seines Alters oder einer nicht mehr sichtbaren PID findet nicht statt.
+Ein harter Prozessabbruch führt nicht automatisch in die Phase `error`, denn in SQLite bleibt der Auftrag zunächst als `running` gespeichert. Beim nächsten Schreibbefehl muss der Agent zuerst die exklusive Prozesssitzung erwerben. Für einen geschützten Auftrag gleicht er danach den Plattformbestand lesend ab, ergänzt das Inventar und markiert den verlassenen Auftrag als `interrupted`, sichtbar am Ereignis `operation_recovered`. Derselbe Auftrag kann anschliessend in seiner gespeicherten Ablaufphase fortfahren. Scheitert der Bestandsabgleich, bleibt der laufende Auftrag erhalten. Freigegeben wird er nie allein aufgrund seines Alters oder einer nicht mehr sichtbaren PID, weil ein von Kubernetes angenommener Auftrag unabhängig vom aufrufenden Prozess weiterlaufen kann.
 
-Neue Beobachtungen ergänzen das Inventar. Eine fehlende Ressource wird durch eine reine Statusabfrage nicht ausgetragen. Erst der Abbau bestätigt ihre Entfernung. Dadurch bleiben auch früher beobachtete Importer-Pods oder temporäre Datenträger für die Abschlusskontrolle bekannt. Antworten eines inzwischen abgelösten Auftrags werden über die aktuelle Operationskennung abgewiesen.
+Neue Beobachtungen ergänzen das Inventar, aber eine reine Statusabfrage trägt nie etwas aus: Erst der Abbau bestätigt die Entfernung einer Ressource. Dadurch bleiben auch früher beobachtete Importer-Pods oder temporäre Datenträger für die Abschlusskontrolle bekannt. Antworten eines inzwischen abgelösten Auftrags weist der Agent über die aktuelle Operationskennung ab.
 
 #### Obergrenze von 30 VMs
 
-Modellversion 1.0 beschreibt genau eine VM pro Lauf. Eine Schülerzahl oder eine frei wählbare Anzahl VMs ist kein Eingabefeld des Modells. Die Begrenzung erfolgt deshalb über den verwalteten Bestand:
+Modellversion 1.0 beschreibt genau eine VM pro Lauf, eine Schülerzahl oder eine frei wählbare Anzahl VMs ist kein Eingabefeld des Modells. Begrenzt wird deshalb der verwaltete Bestand:
 
 - Innerhalb einer Zustandsdatenbank reservieren höchstens 30 nicht als `absent` bestätigte Läufe einen Platz. Begonnene, bereite, im Abbau befindliche und fehlgeschlagene Läufe zählen mit.
 - Prüfung und Reservierung erfolgen atomar beim Erstellungsauftrag. Zwei gleichzeitige Aufträge können denselben freien Platz nicht beide erhalten.
 - Auf KubeVirt begrenzt eine ResourceQuota im verwalteten Namespace zusätzlich die Anzahl der VM- und VMI-Objekte auf jeweils 30.
 
-Die Quota schützt den lokalen Namespace auch bei konkurrierenden API-Aufrufen. Der Adapter prüft ihren beobachteten Zustand, bevor er eine VM erstellt. Gemeinsame Basisressourcen ausserhalb des verwalteten Namespace gehören nicht zu dieser Quota. Ein Reset behält seine bestehende Reservierung.
-
-Die Zahl 30 ist eine festgelegte Obergrenze, keine nachgewiesene Kapazität des Hosts. Es wurde kein Lastversuch mit 30 gleichzeitig nutzbaren VMs durchgeführt. Die Ressourcenanforderungen einer einzelnen VM werden weiterhin durch Modell und Plattform geprüft.
+Die Quota schützt den lokalen Namespace auch bei konkurrierenden API-Aufrufen, und der Adapter prüft ihren beobachteten Zustand, bevor er eine VM erstellt. Gemeinsame Basisressourcen ausserhalb des verwalteten Namespace gehören nicht zu dieser Quota, und ein Reset behält seine bestehende Reservierung. Die Zahl 30 ist eine festgelegte Obergrenze, keine nachgewiesene Kapazität des Hosts: Ein Lastversuch mit 30 gleichzeitig nutzbaren VMs wurde nicht durchgeführt, und die Ressourcenanforderungen einer einzelnen VM prüfen weiterhin Modell und Plattform.
 
 ### 4.5 MCP-Vertrag und Adapterkommunikation
 
-Der Agent startet den konfigurierten Adapter als lokalen Unterprozess und kommuniziert über MCP mit stdio. Für jeden Werkzeugaufruf werden Verbindung und Prozess im SDK-Kontext verwaltet. stdout ist dem Protokoll vorbehalten; Diagnosen werden davon getrennt ausgegeben. Der KubeVirt-Provider führt die Kubernetes-Aufrufe aus, der AWS-Adapter ruft EC2 und STS über Boto3 auf. Für beide verwendet der Agent denselben MCP-Client.
+Agent und Adapter sind getrennte Programme. Der Agent startet den konfigurierten Adapter als lokalen Unterprozess und spricht mit ihm über MCP mit stdio, also über Standardein- und Standardausgabe des Prozesses. Für jeden Werkzeugaufruf werden Verbindung und Prozess im SDK-Kontext verwaltet. stdout ist dem Protokoll vorbehalten, Diagnosen werden davon getrennt ausgegeben, sonst würden sie die Protokollnachrichten stören. Der KubeVirt-Provider führt die Kubernetes-Aufrufe aus, der AWS-Adapter ruft EC2 und STS über Boto3 auf, und für beide verwendet der Agent denselben MCP-Client.
 
-Die direkten Abhängigkeiten stehen festgeschrieben in `requirements.txt`: PyYAML 6.0.3, jsonschema 4.26.0, MCP-Python-SDK 2.3.0, AnyIO 4.15.1, httpx2 2.16.0 und Boto3 1.43.123. Grundlage der Client- und Server-Anbindung ist das [MCP-Python-SDK](https://github.com/modelcontextprotocol/python-sdk/tree/v2.3.0). Client und Server handeln beim Verbindungsaufbau die Protokollversion aus. Der lokale Durchstich verwendete `2026-07-28`; dies ist keine im eigenen Client fest eingetragene Protokollversion.
+Die direkten Abhängigkeiten stehen festgeschrieben in `requirements.txt`: PyYAML 6.0.3, jsonschema 4.26.0, MCP-Python-SDK 2.3.0, AnyIO 4.15.1, httpx2 2.16.0 und Boto3 1.43.123. Grundlage der Client- und Server-Anbindung ist das [MCP-Python-SDK](https://github.com/modelcontextprotocol/python-sdk/tree/v2.3.0). Client und Server handeln beim Verbindungsaufbau die Protokollversion aus, der lokale Durchstich verwendete `2026-07-28`. Im eigenen Client ist keine Protokollversion fest eingetragen.
 
-`adapter/kubevirt.py` bietet folgende Werkzeuge an:
+Beide Adapter bieten denselben Satz von Werkzeugen an. Für `adapter/kubevirt.py` sind das:
 
 | Werkzeug | Argumente | Ergebnis |
 | --- | --- | --- |
@@ -1654,13 +1675,15 @@ Die direkten Abhängigkeiten stehen festgeschrieben in `requirements.txt`: PyYAM
 | `status(run_id)` | Lauf | Tatsächlicher Ressourcenbestand, VM-/VMI-Zustand, Modell-Hash und ermittelte Zugangsangaben |
 | `delete(run_id, operation_id, resources)` | Lauf, Auftrag und bekanntes Inventar | `complete`, beobachtete Ressourcen und als entfernt bestätigte Ressourcen |
 
-`adapter/aws.py` bietet ebenfalls `platform_status`, `process_guard`, `create`, `status` und `delete` an. Sein Löschaufruf erhält zusätzlich den gespeicherten `model_hash`, gegen den das gefundene Inventar geprüft wird. Der AWS-Plattformstatus enthält die Region und die gekennzeichneten EC2-Instanzen. Beim laufbezogenen Status bezeichnet `vmiPhase` den auf den gemeinsamen Vertrag abgebildeten EC2-Zustand.
+`adapter/aws.py` bietet ebenfalls `platform_status`, `process_guard`, `create`, `status` und `delete` an. Sein Löschaufruf erhält zusätzlich den gespeicherten `model_hash`, gegen den er das gefundene Inventar prüft, sein Plattformstatus enthält die Region und die gekennzeichneten EC2-Instanzen, und beim laufbezogenen Status bezeichnet `vmiPhase` den auf den gemeinsamen Vertrag abgebildeten EC2-Zustand.
 
-Der Agent setzt Reset auf beiden Plattformen aus delete und create zusammen. Bei AWS ruft er zuvor das lesende Werkzeug `check_reset` auf. Dieses prüft die Startkonfiguration, die Subnetzzuordnung und die Verfügbarkeit des AMI.
+Der Agent setzt Reset auf beiden Plattformen aus delete und create zusammen. Bei AWS ruft er zuvor das lesende Werkzeug `check_reset` auf, das Startkonfiguration, Subnetzzuordnung und Verfügbarkeit des AMI prüft, damit der Abbau nicht beginnt, wenn die Neuerstellung von vornherein scheitern würde.
 
-Ein Lebenszykluswerkzeug antwortet mit `{ok: true, data: ...}` oder `{ok: false, error: ...}`. `platform_status` verwendet bei Erfolg das Feld `status`. Das technische Hilfswerkzeug `process_guard` bestätigt die Sitzung separat mit `{session: ...}`; eine fehlende oder abweichende Bestätigung verhindert den anschliessenden Werkzeugaufruf. Der Server liefert diese Objekte als strukturierte MCP-Inhalte. `adapter/vertrag.py` prüft die fachlichen Antworten mit JSON-Schemas; unbekannte Felder oder unpassende Typen führen zu einem Fehler.
+Ein Lebenszykluswerkzeug antwortet mit `{ok: true, data: ...}` oder `{ok: false, error: ...}`, `platform_status` verwendet bei Erfolg das Feld `status`. Das technische Hilfswerkzeug `process_guard` bestätigt die Sitzung separat mit `{session: ...}`, und eine fehlende oder abweichende Bestätigung verhindert den anschliessenden Werkzeugaufruf. Der Server liefert diese Objekte als strukturierte MCP-Inhalte, und `adapter/vertrag.py` prüft die fachlichen Antworten mit JSON-Schemas: Unbekannte Felder oder unpassende Typen führen zu einem Fehler, statt still durchgereicht zu werden.
 
-Ein Ressourceneintrag enthält `kind`, `name`, `resource_id` und `scope`. `resource_id` ist bei Kubernetes die UID. `scope` enthält den Namespace und ist bei einem PV leer. Bei AWS enthält `resource_id` die EC2-Ressourcenkennung und `scope` die Region. Optionale `details` sichern bei KubeVirt die PVC-Zuordnung, den Hostpath und den Knotennamen für die Speicherprüfung. `pathSource` unterscheidet aus der API gelesene Angaben von kontrolliert abgeleiteten historischen Scratch-Pfaden.
+Ein Ressourceneintrag enthält `kind`, `name`, `resource_id` und `scope`. Bei Kubernetes ist `resource_id` die UID und `scope` der Namespace, bei einem PV bleibt `scope` leer. Bei AWS enthält `resource_id` die EC2-Ressourcenkennung und `scope` die Region. Optionale `details` sichern bei KubeVirt die PVC-Zuordnung, den Hostpath und den Knotennamen für die Speicherprüfung, und `pathSource` unterscheidet aus der API gelesene Angaben von kontrolliert abgeleiteten historischen Scratch-Pfaden.
+
+Fehler melden die Adapter mit festen Codes:
 
 | Fehlercode | Bedeutung |
 | --- | --- |
@@ -1677,11 +1700,11 @@ Ein Ressourceneintrag enthält `kind`, `name`, `resource_id` und `scope`. `resou
 | `aws_model_unsupported` | Modell überschreitet den vom EC2-Adapter unterstützten Umfang |
 | `aws_image_unavailable` | AMI für die Neuerstellung ist nicht verfügbar |
 
-Der Agent gibt begrenzte Fehlermeldungen aus. Freie Kubernetes- und AWS-Fehlertexte werden nicht als Ergebnis durchgereicht oder in SQLite gespeichert. Dort stehen die zusammengefassten Fehlercodes `timeout`, `platform_error` und `interrupted`. Die Werkzeuge sind entsprechend ihrer Wirkung als lesend oder schreibend gekennzeichnet; Löschung ist als destruktiv markiert.
+Der Agent gibt begrenzte Fehlermeldungen aus: Freie Kubernetes- und AWS-Fehlertexte werden weder als Ergebnis durchgereicht noch in SQLite gespeichert, dort stehen nur die zusammengefassten Fehlercodes `timeout`, `platform_error` und `interrupted`. Die Werkzeuge sind nach ihrer Wirkung als lesend oder schreibend gekennzeichnet, die Löschung zusätzlich als destruktiv.
 
 ### 4.6 KubeVirt-Adapter und Ressourcenverwaltung
 
-Der Adapter verwendet die vorhandene MicroK8s-Installation über `microk8s kubectl`. Die Aufrufe erfolgen als Argumentliste ohne Shell-Auswertung. Schreibende Objekte werden als JSON über stdin übergeben. Der Kubernetes-Zugriff setzt die bereits berechtigte lokale Benutzerumgebung voraus; die Agent-Konfiguration enthält keine Clusterzugangsdaten.
+Der KubeVirt-Adapter verwendet die vorhandene MicroK8s-Installation über `microk8s kubectl`. Die Aufrufe erfolgen als Argumentliste ohne Shell-Auswertung, schreibende Objekte gehen als JSON über stdin. Der Kubernetes-Zugriff setzt die bereits berechtigte lokale Benutzerumgebung voraus, die Agent-Konfiguration enthält deshalb keine Clusterzugangsdaten.
 
 #### Umsetzung des Modells
 
@@ -1695,49 +1718,53 @@ Der Adapter verwendet die vorhandene MicroK8s-Installation über `microk8s kubec
 | HTTP-Testdienst | systemd-Dienst mit Python-HTTP-Server und erwartetem Inhalt auf Gastport 8080 |
 | HTTP und SSH | NodePort-Service mit dynamisch vergebenen Ports |
 
-Das verwendete Abbild ist der Canonical-Build `20260911` aus dem manuellen Referenzlauf. Die veröffentlichte Prüfsumme wird als Annotation festgehalten; dies ist keine zusätzliche Laufzeitprüfung des heruntergeladenen Abbilds durch den Agenten. Die gemeinsame Funktion in `adapter/cloud_init.py` richtet Benutzer, öffentliche SSH-Schlüssel und HTTP-Testdienst für beide Plattformen ein. Paketaktualisierungen und Distributionsupgrades sind darin deaktiviert.
+Das verwendete Abbild ist der Canonical-Build `20260911` aus dem manuellen Referenzlauf. Die veröffentlichte Prüfsumme steht als Annotation an der VM, der Agent prüft das heruntergeladene Abbild zur Laufzeit aber nicht nochmals dagegen. Die gemeinsame Funktion in `adapter/cloud_init.py` richtet Benutzer, öffentliche SSH-Schlüssel und HTTP-Testdienst für beide Plattformen ein. Paketaktualisierungen und Distributionsupgrades sind darin deaktiviert, damit der Start reproduzierbar bleibt.
 
-Der gemeinsame Namespace `diplomarbeit-agent` und die Quota `vm-limit` sind Agent-Infrastruktur. Sie bleiben beim Löschen eines einzelnen Laufs erhalten. Ressourcenname und Labels werden vor der Erstellung festgelegt. Der Name entsteht deterministisch aus der Laufkennung; Labels enthalten verwaltenden Agenten, Lauf und Erstellungsauftrag. Der Modell-Hash steht als Annotation auf VM und Service. Bei vorhandenen VM- und Service-Objekten prüft der Adapter die Besitzkennzeichnungen und die Annotation mit dem Modell-Hash. Diese Prüfung liest die tatsächlichen CPU-, RAM- und Service-Einstellungen nicht gegen das Sollmodell zurück.
+Der gemeinsame Namespace `diplomarbeit-agent` und die Quota `vm-limit` sind Agent-Infrastruktur und bleiben beim Löschen eines einzelnen Laufs erhalten. Ressourcenname und Labels stehen vor der Erstellung fest: Der Name entsteht deterministisch aus der Laufkennung, die Labels nennen verwaltenden Agenten, Lauf und Erstellungsauftrag, und der Modell-Hash steht als Annotation auf VM und Service. Trifft der Adapter auf vorhandene VM- und Service-Objekte, prüft er diese Besitzkennzeichnungen und die Annotation mit dem Modell-Hash. Die tatsächlichen CPU-, RAM- und Service-Einstellungen liest er dabei nicht gegen das Sollmodell zurück.
 
 #### Laufbezogenes Inventar
 
-Der Bestand umfasst VM, VMI, DataVolume, PVC, Service, Pods, EndpointSlices und zugehörige PVs. Die Zuordnung erfolgt über Labels, bekannte UIDs und OwnerReferences. Das schliesst Folgeobjekte ein, die Controller erzeugen. Der Provider prüft beim gebundenen PV die `claimRef`-Zuordnung zu PVC-UID, Name und Namespace.
+Zum Bestand eines Laufs gehören VM, VMI, DataVolume, PVC, Service, Pods, EndpointSlices und die zugehörigen PVs, also auch die Folgeobjekte, die Controller erzeugen. Die Zuordnung erfolgt über Labels, bekannte UIDs und OwnerReferences, beim gebundenen PV zusätzlich über die `claimRef`-Zuordnung zu PVC-UID, Name und Namespace.
 
-CDI kann während des Imports temporäre Scratch-PVCs, Scratch-PVs und Importer-Pods erzeugen. Diese Einträge bleiben im bekannten Inventar, auch wenn sie später bereits verschwunden sind. Wiederverwendete Namen mit anderen UIDs werden getrennt behandelt. Ein früherer Pod-Eintrag darf nicht zum Löschen eines fremden Ersatzobjekts führen.
+CDI kann während des Imports temporäre Scratch-PVCs, Scratch-PVs und Importer-Pods erzeugen. Diese Einträge bleiben im bekannten Inventar, auch wenn sie später bereits verschwunden sind, und wiederverwendete Namen mit anderen UIDs werden getrennt behandelt. So kann ein früherer Pod-Eintrag nie zum Löschen eines fremden Ersatzobjekts führen.
 
 #### Abbau und Speicherabschluss
 
-Vor dem Löschen sichert der Agent die PV-/PVC-Zuordnung und die Angaben zum lokalen Datenverzeichnis. Neue Speichermetadaten werden zuerst zurückgegeben und persistent gespeichert, bevor der nächste destruktive Schritt folgt.
+Vor dem Löschen sichert der Agent die PV-/PVC-Zuordnung und die Angaben zum lokalen Datenverzeichnis. Neue Speichermetadaten gibt der Adapter zuerst zurück, und der Agent speichert sie, bevor der nächste destruktive Schritt folgt.
 
-Löschanfragen enthalten eine UID-Precondition und verwenden Foreground-Löschung. Dadurch bezieht sich ein Auftrag auf das beobachtete Objekt und nicht nur auf dessen wiederverwendbaren Namen. VM und Folgeobjekte werden schrittweise entfernt beziehungsweise als bereits abwesend bestätigt. Der Adapter erzwingt keine PV-Löschung: Der Storage-Provisioner muss den Datenträger und das PV-Objekt bereinigen.
+Löschanfragen enthalten eine UID-Precondition und verwenden Foreground-Löschung, damit sich ein Auftrag auf das beobachtete Objekt bezieht und nicht nur auf dessen wiederverwendbaren Namen. VM und Folgeobjekte werden schrittweise entfernt oder als bereits abwesend bestätigt. Der Adapter erzwingt keine PV-Löschung, der Storage-Provisioner muss den Datenträger und das PV-Objekt selbst bereinigen.
 
-Bei `microk8s-hostpath` reicht ein fehlendes PVC- oder PV-Objekt als Speicherabschluss nicht aus. Geprüft werden auch Reclaim Policy `Delete`, die gesicherte Zuordnung, der lokale Knoten und das fehlende Datenverzeichnis. Deshalb wird dieser Adapter auf dem Clusterknoten ausgeführt. Ein fehlender Pfad wird über `lstat` festgestellt; fehlende Zugriffsrechte gelten nicht als bestätigte Entfernung.
+Bei `microk8s-hostpath` reicht ein fehlendes PVC- oder PV-Objekt als Speicherabschluss nicht aus. Geprüft werden auch die Reclaim Policy `Delete`, die gesicherte Zuordnung, der lokale Knoten und das fehlende Datenverzeichnis, und deshalb läuft dieser Adapter auf dem Clusterknoten. Ein fehlender Pfad wird über `lstat` festgestellt, fehlende Zugriffsrechte gelten nicht als bestätigte Entfernung.
 
-Für ältere Inventare mit einem bereits verschwundenen Scratch-PV kann der Pfad nur unter engen Voraussetzungen ergänzt werden: Die Scratch-PVC-UID muss bekannt sein, der PV-Name muss dazu passen und ein vorhandener, verifizierter PV desselben Laufs muss das lokale Speicherverzeichnis bestätigen. Die Scratch-Speicherklasse wird mit der CDI-Konfiguration beziehungsweise der Klasse des bekannten Ziel-PVC abgeglichen. Bei unvollständiger oder widersprüchlicher Zuordnung stoppt der Abbau mit `storage_unverified` oder `resource_conflict`. Die Pfadbildung und der Fallback auf die Ziel-PVC-Klasse folgen dem [MicroK8s-Hostpath-Provisioner](https://github.com/canonical/hostpath-provisioner/blob/master/hostpath-provisioner.go) und der [Scratch-Auswahl von CDI](https://github.com/kubevirt/containerized-data-importer/blob/main/pkg/controller/util.go).
+Für ältere Inventare mit einem bereits verschwundenen Scratch-PV kann der Pfad nur unter engen Voraussetzungen ergänzt werden: Die Scratch-PVC-UID muss bekannt sein, der PV-Name muss dazu passen und ein vorhandener, verifizierter PV desselben Laufs muss das lokale Speicherverzeichnis bestätigen. Die Scratch-Speicherklasse wird mit der CDI-Konfiguration oder der Klasse des bekannten Ziel-PVC abgeglichen. Bei unvollständiger oder widersprüchlicher Zuordnung stoppt der Abbau mit `storage_unverified` oder `resource_conflict`, statt etwas Falsches zu löschen. Die Pfadbildung und der Fallback auf die Ziel-PVC-Klasse folgen dem [MicroK8s-Hostpath-Provisioner](https://github.com/canonical/hostpath-provisioner/blob/master/hostpath-provisioner.go) und der [Scratch-Auswahl von CDI](https://github.com/kubevirt/containerized-data-importer/blob/main/pkg/controller/util.go).
 
-Der Abbau gilt erst als abgeschlossen, wenn das bekannte Inventar leer ist und eine abschliessende Plattformabfrage keine laufbezogenen Ressourcen mehr findet. Vorhandene Basis-PVCs und Basis-PVs werden nicht in diesen Lauf übernommen.
+Der Abbau gilt erst als abgeschlossen, wenn das bekannte Inventar leer ist und eine abschliessende Plattformabfrage keine laufbezogenen Ressourcen mehr findet. Vorhandene Basis-PVCs und Basis-PVs gehören nicht zum Lauf und bleiben unangetastet.
 
 ### 4.7 Lebenszyklus und Fehlerbehandlung
 
+Dieser Abschnitt beschreibt, was bei den vier Befehlen im Einzelnen passiert und wie der Agent mit Fehlern umgeht. Die Zustandsübergänge dazu stehen im Abschnitt zum persistenten Zustand.
+
 #### create und status
 
-create prüft Modell, Kennungen und Zielplattform. Danach speichert es Snapshot, Auftrag und Reservierung in SQLite. Der MCP-Adapter bestätigt die im jeweiligen Erstellungsschritt angelegten oder beobachteten Ressourcen. Bei AWS kann ein EC2-Start zugleich eine Instanz, einen Datenträger und eine Netzwerkschnittstelle erzeugen. Der Agent sichert die zurückgemeldeten Ressourcen-IDs vor dem nächsten Schritt. Ist die Erstellung vollständig, beginnt die Bereitschaftsprüfung.
+create prüft Modell, Kennungen und Zielplattform und speichert danach Snapshot, Auftrag und Reservierung in SQLite. Erst dann ruft es den Adapter auf. Der MCP-Adapter bestätigt die im jeweiligen Erstellungsschritt angelegten oder beobachteten Ressourcen, bei AWS kann ein einziger EC2-Start zugleich eine Instanz, einen Datenträger und eine Netzwerkschnittstelle erzeugen. Der Agent sichert die zurückgemeldeten Ressourcen-IDs vor dem nächsten Schritt. Ist die Erstellung vollständig, beginnt die Bereitschaftsprüfung.
 
-Eine laufende VM genügt dafür nicht. Zusätzlich zum laufenden Plattformzustand muss der HTTP-Test Status 200 und den erwarteten Inhalt liefern. Bei KubeVirt wird die VMI-Phase geprüft, bei AWS der entsprechend abgebildete EC2-Instanzzustand. Der HTTP-Client folgt keinen Weiterleitungen, verwendet keine Umgebungs-Proxys und begrenzt Zeit sowie Antwortgrösse. Eine Antwort über 4096 Byte oder mit falschem Inhalt wird nicht als bereit akzeptiert.
+Eine laufende VM genügt dafür nicht. Zusätzlich muss der HTTP-Test Status 200 und den erwarteten Inhalt liefern, bei KubeVirt wird dazu die VMI-Phase geprüft, bei AWS der entsprechend abgebildete EC2-Instanzzustand. Der HTTP-Client folgt keinen Weiterleitungen, verwendet keine Umgebungs-Proxys und begrenzt Zeit und Antwortgrösse. Eine Antwort über 4096 Byte oder mit falschem Inhalt gilt nicht als bereit.
 
-status liest den gespeicherten Lauf und fragt die Plattform neu ab. Es zeigt `storedPhase`, `vmState`, `vmiPhase`, `vmReady` und `serviceReady` getrennt. Ein fehlgeschlagener Auftrag kann deshalb `storedPhase: error` haben, obwohl die bisherige VM weiterhin läuft und der Dienst antwortet. Umgekehrt beweist eine zuvor gespeicherte Phase `ready` keine aktuelle Nutzbarkeit. Die Statusprüfung ergänzt das Inventar, repariert den Ablauf aber nicht automatisch.
+status liest den gespeicherten Lauf und fragt die Plattform neu ab. Es zeigt `storedPhase`, `vmState`, `vmiPhase`, `vmReady` und `serviceReady` getrennt, weil die gespeicherte Phase und die Wirklichkeit auseinanderliegen können: Ein fehlgeschlagener Auftrag kann `storedPhase: error` haben, obwohl die bisherige VM weiterläuft und der Dienst antwortet, und umgekehrt beweist eine früher gespeicherte Phase `ready` keine aktuelle Nutzbarkeit. Die Statusprüfung ergänzt das Inventar, repariert den Ablauf aber nicht automatisch.
 
-Wird create für eine bereits als bereit gespeicherte Umgebung mit demselben Modell und derselben Plattform wiederholt, prüft der Agent nur den bestehenden Lauf. Er erstellt keine zweite VM. Ein abweichendes Modell unter derselben Laufkennung wird zurückgewiesen.
+Wird create für eine bereits als bereit gespeicherte Umgebung mit demselben Modell und derselben Plattform wiederholt, prüft der Agent nur den bestehenden Lauf und erstellt keine zweite VM. Ein abweichendes Modell unter derselben Laufkennung weist er zurück.
 
 #### reset und delete
 
-Reset startet für eine bereite Umgebung einen Abbau. Erst nach bestätigter Entfernung des gesamten bekannten Bestands wechselt die gespeicherte Ablaufphase von `deleting` nach `creating`. Danach erstellt der Agent die Umgebung aus dem unveränderten Snapshot neu und wartet erneut auf HTTP-Bereitschaft. Die neue VM hat auf KubeVirt eine neue UID und auf AWS eine neue Instanz-ID.
+Reset startet für eine bereite Umgebung einen Abbau. Erst wenn der gesamte bekannte Bestand als entfernt bestätigt ist, wechselt die gespeicherte Ablaufphase von `deleting` nach `creating`, danach erstellt der Agent die Umgebung aus dem unveränderten Snapshot neu und wartet erneut auf die HTTP-Bereitschaft. Die neue VM hat auf KubeVirt eine neue UID und auf AWS eine neue Instanz-ID.
 
-Die Wiederholung des zuletzt abgeschlossenen Reset-Auftrags löst eine Statusprüfung aus. Eine ältere, bereits verwendete Operationskennung wird abgewiesen. Eine neue Reset-Kennung startet einen neuen Reset. Nach einem behandelten Reset-Fehler setzt dieselbe Kennung die gespeicherte Phase fort. Auf AWS bildet diese Kennung zusammen mit der Laufkennung den EC2-ClientToken für die Neuerstellung.
+Die Wiederholung des zuletzt abgeschlossenen Reset-Auftrags löst nur eine Statusprüfung aus, eine ältere, bereits verwendete Operationskennung wird abgewiesen, und eine neue Reset-Kennung startet einen neuen Reset. Nach einem behandelten Reset-Fehler setzt dieselbe Kennung die gespeicherte Phase fort. Auf AWS bildet diese Kennung zusammen mit der Laufkennung den EC2-ClientToken für die Neuerstellung, sodass ein wiederholter Start keine zweite Instanz erzeugt.
 
-delete verwendet dieselbe Abbaukontrolle und schliesst den Lauf mit `absent` ab. Bei einer Wiederholung prüft es die tatsächliche Abwesenheit und meldet `alreadyAbsent: true`. Auf KubeVirt bleiben gemeinsamer Namespace und Quota bestehen. Auf AWS gehört die für den Lauf angelegte Security Group zum Abbau.
+delete verwendet dieselbe Abbaukontrolle und schliesst den Lauf mit `absent` ab. Bei einer Wiederholung prüft es die tatsächliche Abwesenheit und meldet `alreadyAbsent: true`. Auf KubeVirt bleiben gemeinsamer Namespace und Quota bestehen, auf AWS gehört die für den Lauf angelegte Security Group zum Abbau.
 
 #### Zeitgrenzen und Wiederaufnahme
+
+Jede Operation hat eine Zeitgrenze, damit ein hängender Plattformaufruf den Agenten nicht endlos blockiert:
 
 | Grenze | Standardwert | Geltungsbereich |
 | --- | --- | --- |
@@ -1748,9 +1775,9 @@ delete verwendet dieselbe Abbaukontrolle und schliesst den Lauf mit `absent` ab.
 | Provider-Aufruf | 15 Sekunden | Kubernetes-Aufrufe sowie Verbindungs- und Lesezeitgrenze der AWS-SDK-Aufrufe |
 | HTTP-Prüfung | Höchstens 2 Sekunden pro Versuch | Vollständige Antwort innerhalb der verbleibenden Operationszeit |
 
-Die CLI-Option `--timeout-seconds` verändert die Zeitgrenze von create, reset oder delete. Der Agent verwendet für einzelne Aufrufe die kleinere Grenze aus verbleibender Operationszeit und Adapterkonfiguration. Nach einem Fehler versucht er zusätzlich einen begrenzten lesenden Plattformabgleich und beendet den MCP-Kontext. Dieser Fehlerabgleich und die Prozessbereinigung können über die fachliche Zeitgrenze hinaus dauern. Eine Vorgabe von einer Sekunde bedeutet deshalb nicht, dass der gesamte Prozess nach genau einer Sekunde beendet ist.
+Die CLI-Option `--timeout-seconds` verändert die Zeitgrenze von create, reset oder delete. Für einzelne Aufrufe verwendet der Agent die kleinere Grenze aus verbleibender Operationszeit und Adapterkonfiguration. Nach einem Fehler versucht er zusätzlich einen begrenzten lesenden Plattformabgleich und beendet den MCP-Kontext, und dieser Fehlerabgleich und die Prozessbereinigung können über die fachliche Zeitgrenze hinaus dauern. Eine Vorgabe von einer Sekunde bedeutet deshalb nicht, dass der gesamte Prozess nach genau einer Sekunde beendet ist.
 
-Bei einem behandelten Adapterfehler oder Ctrl+C speichert der Agent `error` und erhält das bekannte Inventar. Der lesende Abgleich versucht auch Ressourcen zu erfassen, deren API-Aufruf erfolgreich war, dessen Antwort aber verloren ging. Eine Ressource wird erst nach bestätigter Entfernung ausgetragen.
+Bei einem behandelten Adapterfehler oder Ctrl+C speichert der Agent `error` und behält das bekannte Inventar. Der lesende Abgleich versucht auch Ressourcen zu erfassen, deren API-Aufruf erfolgreich war, deren Antwort aber verloren ging. Ausgetragen wird eine Ressource erst nach bestätigter Entfernung. Für die Wiederaufnahme gilt je nach Situation:
 
 | Situation | Vorgehen im vorhandenen Ablauf |
 | --- | --- |
@@ -1762,13 +1789,13 @@ Bei einem behandelten Adapterfehler oder Ctrl+C speichert der Agent `error` und 
 | Alter laufender Auftrag ohne Prozessschutz | Automatische Übernahme wird abgewiesen; eine fehlende alte Prozesssperre bestätigt kein Prozessende |
 | Fremde UID, unpassende Kennzeichnung oder unklare Speicherzuordnung | Fehler prüfen; der Adapter übernimmt oder entfernt das widersprüchliche Objekt nicht ungeprüft |
 
-Die Prozesssperre und die Sitzungsprüfung schützen die lokalen Agenten- und Adapterprozesse. Ein bereits von Kubernetes angenommener Auftrag kann unabhängig vom Ende des aufrufenden Prozesses weiterlaufen. Deshalb bestätigt erst der anschliessende Ressourcenabgleich den erreichten Plattformzustand. Die auf KubeVirt geprüften Abbruch- und Timeout-Fälle stehen in Kapitel 5.5. Der auf AWS ausgeführte Ablauf einschliesslich Reset und Wiederaufnahme nach Ctrl+C ist in Kapitel 5.6 belegt.
+Die Prozesssperre und die Sitzungsprüfung schützen nur die lokalen Agenten- und Adapterprozesse. Ein bereits von Kubernetes angenommener Auftrag kann unabhängig vom Ende des aufrufenden Prozesses weiterlaufen, deshalb bestätigt erst der anschliessende Ressourcenabgleich den erreichten Plattformzustand. Die auf KubeVirt geprüften Abbruch- und Timeout-Fälle stehen in der [Funktionsprüfung des lokalen Agenten](#55-funktionsprufung-des-lokalen-agenten), der auf AWS ausgeführte Ablauf mit Reset und Wiederaufnahme nach Ctrl+C in der [Funktionsprüfung des AWS-Agenten](#56-funktionsprufung-des-aws-agenten).
 
 ### 4.8 Bedienung auf der lokalen Plattform
 
-Der erprobte Betriebsweg führt per SSH auf den lokalen Clusterknoten. Dort laufen Agent, MCP-Adapter und Speicherprüfung. Voraussetzung sind Python 3.12 mit venv-Unterstützung, Git, der berechtigte MicroK8s-Zugriff sowie KubeVirt, CDI und die Speicherklasse `microk8s-hostpath`.
+Der erprobte Betriebsweg führt per SSH auf den lokalen Clusterknoten `dl380-01`. Dort laufen Agent, MCP-Adapter und Speicherprüfung, denn die Speicherprüfung braucht Zugriff auf das lokale Datenverzeichnis. Voraussetzung sind Python 3.12 mit venv-Unterstützung, Git, der berechtigte MicroK8s-Zugriff sowie KubeVirt, CDI und die Speicherklasse `microk8s-hostpath`.
 
-Für eine neue Arbeitskopie:
+Eine neue Arbeitskopie wird so eingerichtet:
 
 ```bash
 git clone https://github.com/Cancani/diplomarbeit.git
@@ -1778,7 +1805,7 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-Fehlt unter Ubuntu das venv-Modul, wird zunächst das zur Python-Version passende Paket benötigt, auf dem verwendeten System `python3.12-venv`. Die Erstellung des virtuellen Umfelds wird danach erneut ausgeführt. Nach jeder neuen SSH-Anmeldung wird im vorhandenen Repository `source .venv/bin/activate` aufgerufen.
+Fehlt unter Ubuntu das venv-Modul, muss zuerst das zur Python-Version passende Paket installiert werden, auf dem verwendeten System `python3.12-venv`, danach den Befehl für das virtuelle Umfeld nochmals ausführen. Nach jeder neuen SSH-Anmeldung wird im Repository `source .venv/bin/activate` aufgerufen.
 
 Die technische Erreichbarkeit und die Hilfe lassen sich vor einer Erstellung prüfen:
 
@@ -1796,7 +1823,7 @@ Die Hilfe nennt die fünf Befehle, die Optionen, die Begriffe Name, Operationske
 
 <small id="abb-25"><em>Abbildung 25: Hilfe der Kommandozeile mit Befehlen, Begriffen und Beispielen</em></small>
 
-`platform-status` liest Knoten, KubeVirt und VM-/VMI-Bestand. Es erstellt keine Lernumgebung und bestätigt keine HTTP-Bereitschaft. Vor einem eigenen Lauf muss der öffentliche Schlüssel in der fachlichen Definition zu einem verfügbaren privaten Schlüssel passen, wenn auch SSH im Gast verwendet werden soll.
+`platform-status` liest Knoten, KubeVirt und VM-/VMI-Bestand, erstellt aber keine Lernumgebung und bestätigt keine HTTP-Bereitschaft. Wer im Gast auch SSH verwenden will, braucht vor dem eigenen Lauf den privaten Schlüssel zum öffentlichen Schlüssel aus der fachlichen Definition.
 
 Für eine vollständige maschinenlesbare Statusausgabe wird `--json` ergänzt:
 
@@ -1804,7 +1831,7 @@ Für eine vollständige maschinenlesbare Statusausgabe wird `--json` ergänzt:
 python -m agent status --name demo-01 --json
 ```
 
-Dieselbe Option steht bei create, reset, delete und platform-status zur Verfügung. Eine Umleitung von stdout speichert die JSON-Ausgabe; Fehlermeldungen bleiben auf stderr. Die Nachweisauszüge enthalten die Ausgabe des jeweils dort genannten Code-Stands.
+Dieselbe Option steht bei create, reset, delete und platform-status zur Verfügung. Eine Umleitung von stdout speichert die JSON-Ausgabe, Fehlermeldungen bleiben auf stderr. Die Nachweisauszüge enthalten die Ausgabe des jeweils dort genannten Code-Stands.
 
 Welche Lernumgebungen vorhanden sind, zeigt `status` ohne Laufkennung:
 
@@ -1821,7 +1848,7 @@ python -m agent reset --name demo-01
 python -m agent delete --name demo-01
 ```
 
-Nach jedem Befehl wird das Ergebnis geprüft. Im JSON-Modus meldet der Agent den erfolgreichen Abschluss mit `ready` bei create, `reset_completed` bei reset und `deleted` bei delete. Zugangsadresse und vergebene Ports stehen in der Statusausgabe und können sich nach einem Reset ändern.
+Erwartet wird nach create die Meldung, dass VM und HTTP-Dienst bereit sind, nach reset dieselbe Meldung mit neuen Ports und nach delete die Bestätigung, dass die Lernumgebung vollständig entfernt ist. Im JSON-Modus heissen diese Ereignisse `ready`, `reset_completed` und `deleted`. Zugangsadresse und vergebene Ports stehen in der Statusausgabe und können sich nach einem Reset ändern.
 
 Die folgenden Terminalfenster zeigen diesen Ablauf am 10.12.2026 auf `dl380-01`. Der Agent meldet bei create die bestätigten Ressourcen, die Bereitschaftsprüfung mit verbleibendem Zeitlimit und zum Schluss Adresse und Ports. Die Übersicht ohne Laufkennung listet die vorhandene Lernumgebung, die Einzelabfrage nennt Auftrag, Zustand, Bereitschaft und die Zahl der Ressourcen. Der Reset baut die bekannten Ressourcen ab und erstellt die Umgebung aus dem gespeicherten Modell neu; die Ports ändern sich dabei. Der Abbau bestätigt die Entfernung in zwei Schritten.
 
@@ -1846,9 +1873,9 @@ Die folgenden Terminalfenster zeigen diesen Ablauf am 10.12.2026 auf `dl380-01`.
 <small id="abb-30"><em>Abbildung 30: Abbau der Lernumgebung demo-01</em></small>
 
 
-Die Laufkennung bezeichnet die Umgebung, die Operationskennung einen einzelnen Auftrag. Beide bestehen aus Kleinbuchstaben, Ziffern und durch einzelne Bindestriche getrennten Teilen mit höchstens 63 Zeichen. Ohne `--operation-id` erzeugt die CLI eine neue Kennung. Für eine gezielte Wiederaufnahme wird die Kennung aus der Ausgabe erneut angegeben. Eine eigene Kennung wie `reset-demo-01` ist ebenfalls zulässig; ein weiterer beabsichtigter Reset erhält dann beispielsweise `reset-demo-02`.
+Die Laufkennung bezeichnet die Umgebung, die Operationskennung einen einzelnen Auftrag. Beide bestehen aus Kleinbuchstaben, Ziffern und durch einzelne Bindestriche getrennten Teilen mit höchstens 63 Zeichen. Ohne `--operation-id` erzeugt die CLI eine neue Kennung, für eine gezielte Wiederaufnahme wird die Kennung aus der Ausgabe erneut angegeben. Eine eigene Kennung wie `reset-demo-01` ist ebenfalls zulässig, ein weiterer beabsichtigter Reset erhält dann beispielsweise `reset-demo-02`.
 
-Nach einem behandelten Fehler wird zuerst der Status gelesen. Ein unterbrochener Reset wird anschliessend mit derselben Kennung und einer passenden Zeitgrenze fortgesetzt. Die Kennung steht in der Fehlermeldung des unterbrochenen Auftrags:
+Nach einem behandelten Fehler liest man zuerst den Status und setzt den unterbrochenen Reset dann mit derselben Kennung und einer passenden Zeitgrenze fort. Die Kennung steht in der Fehlermeldung des unterbrochenen Auftrags:
 
 ```bash
 python -m agent status --name demo-01
@@ -1856,9 +1883,9 @@ python -m agent reset --name demo-01 \
   --operation-id <Operationskennung> --timeout-seconds 1200
 ```
 
-Für bestehende Läufe müssen Konfiguration und Zustandsdatenbank beibehalten werden. Beim Verschieben einer Konfiguration ist der Bezug relativer Zustandspfade zu beachten. Die Datenbank enthält auch Ressourcen früherer Fehlversuche und wird nicht durch einen neuen leeren Zustand ersetzt.
+Für bestehende Läufe müssen Konfiguration und Zustandsdatenbank beibehalten werden, und beim Verschieben einer Konfiguration ist zu beachten, dass relative Zustandspfade sich auf ihren Ordner beziehen. Die Datenbank enthält auch die Ressourcen früherer Fehlversuche und darf deshalb nicht durch einen neuen leeren Zustand ersetzt werden.
 
-Für eine unabhängige Abbaukontrolle werden vor delete die UIDs und Speichermetadaten aus dem Inventar gesichert. Danach werden der laufbezogene Bestand im Namespace, die bekannten PV-Namen clusterweit und die gesicherten lokalen Datenverzeichnisse geprüft. Andere Läufe sowie gemeinsame Basisressourcen können weiterhin bestehen. Ein leerer Namespace allein ersetzt die PV- und Verzeichniskontrolle nicht.
+Wer den Abbau unabhängig vom Agenten kontrollieren will, sichert vor delete die UIDs und Speichermetadaten aus dem Inventar und prüft danach den laufbezogenen Bestand im Namespace, die bekannten PV-Namen clusterweit und die gesicherten lokalen Datenverzeichnisse. Andere Läufe und gemeinsame Basisressourcen dürfen weiterhin bestehen. Ein leerer Namespace allein ersetzt die PV- und Verzeichniskontrolle nicht.
 
 Die direkte Abfrage mit `kubectl` zeigt den Bestand im Namespace während des Laufs und nach dem Abbau. Bei laufender Maschine stehen VM, VM-Instanz, DataVolume, PersistentVolumeClaim und NodePort-Service mit dem Namen des Laufs im Namespace. Nach delete ist der Namespace leer.
 
@@ -1873,14 +1900,14 @@ Die direkte Abfrage mit `kubectl` zeigt den Bestand im Namespace während des La
 
 #### Mehrere Lernumgebungen erstellen
 
-Mit `--count` werden mehrere Läufe aus derselben Definition erstellt. Wie viele Starts gleichzeitig laufen, legt auf beiden Plattformen `--parallel` fest. Das folgende Beispiel erstellt `kv-parallel-1` und `kv-parallel-2`:
+Mit `--count` werden mehrere Läufe aus derselben Definition erstellt, und `--parallel` legt auf beiden Plattformen fest, wie viele Starts gleichzeitig laufen. Das folgende Beispiel erstellt `kv-parallel-1` und `kv-parallel-2`:
 
 ```bash
 python -m agent create modell/beispiele/referenz.yaml --platform kubevirt \
   --name kv-parallel --count 2 --parallel 2
 ```
 
-Mit derselben Anzahl gelten `status`, `reset` und `delete` für die ganze Gruppe. Eine einzelne Maschine wird über ihren Namen mit Nummer angesprochen. Reset und Abbau einer Gruppe laufen nacheinander.
+Mit derselben Anzahl gelten `status`, `reset` und `delete` für die ganze Gruppe, eine einzelne Maschine wird über ihren Namen mit Nummer angesprochen. Reset und Abbau einer Gruppe laufen nacheinander.
 
 ```bash
 python -m agent status --name kv-parallel --count 2
@@ -1889,7 +1916,7 @@ python -m agent reset --name kv-parallel --count 2
 python -m agent delete --name kv-parallel --count 2
 ```
 
-Die Aufträge einer Gruppe erhalten eine gemeinsame Operationskennung mit der Nummer der Maschine als Endung. Bei einem Fehler wartet der Agent auf die bereits gestarteten Aufträge und startet keine weiteren. Nach Ctrl+C hält er die laufenden Aufträge an und sichert ihren Zustand; das dauert einige Sekunden. Die Ausgabe nennt danach einmal die gemeinsame Kennung. Derselbe Befehl mit dieser Kennung setzt die Gruppe fort: Abgeschlossene Aufträge werden bestätigt, unterbrochene fortgesetzt und noch nicht begonnene ausgeführt.
+Die Aufträge einer Gruppe erhalten eine gemeinsame Operationskennung mit der Nummer der Maschine als Endung. Bei einem Fehler wartet der Agent auf die bereits gestarteten Aufträge und startet keine weiteren. Nach Ctrl+C hält er die laufenden Aufträge an und sichert ihren Zustand, was einige Sekunden dauert, und nennt danach einmal die gemeinsame Kennung. Derselbe Befehl mit dieser Kennung setzt die Gruppe fort: Abgeschlossene Aufträge werden bestätigt, unterbrochene fortgesetzt und noch nicht begonnene ausgeführt.
 
 ```bash
 python -m agent create modell/beispiele/referenz.yaml --platform kubevirt \
@@ -1898,11 +1925,11 @@ python -m agent create modell/beispiele/referenz.yaml --platform kubevirt \
 
 ### 4.9 AWS-Adapter und EC2-Betrieb
 
-Der Agent läuft auf `dl380-01` und startet `adapter/aws.py` als MCP-Prozess. Der Adapter verwendet Boto3 1.43.123 mit dem lokalen AWS-Profil `diplomarbeit`. EC2 stellt die VM-Ressourcen bereit, STS prüft das erwartete Konto. Die Zugangsdaten des Learner Labs liegen im AWS-Profil ausserhalb des Repositorys.
+Für AWS läuft der Agent ebenfalls auf `dl380-01` und startet `adapter/aws.py` als MCP-Prozess. Der Adapter verwendet Boto3 1.43.123 mit dem lokalen AWS-Profil `diplomarbeit`: EC2 stellt die VM-Ressourcen bereit, STS prüft das erwartete Konto. Die Zugangsdaten des Learner Labs liegen im AWS-Profil ausserhalb des Repositorys.
 
 #### Zuordnung der Referenz-YAML
 
-Der AWS-Durchstich verarbeitet unverändert `modell/beispiele/referenz.yaml`. Die Plattformwahl erfolgt mit `--platform aws`. Die Plattformparameter gehören zur Adapterkonfiguration.
+Der AWS-Adapter verarbeitet unverändert dieselbe `modell/beispiele/referenz.yaml` wie KubeVirt, die Plattformwahl erfolgt mit `--platform aws`. Alles, was AWS-spezifisch ist, gehört zur Adapterkonfiguration und nicht ins Modell:
 
 | Fachliche Anforderung | Umsetzung auf EC2 |
 | --- | --- |
@@ -1913,13 +1940,13 @@ Der AWS-Durchstich verarbeitet unverändert `modell/beispiele/referenz.yaml`. Di
 | Testdienst | Python-HTTP-Server als systemd-Dienst auf Port 8080 mit `lernumgebung bereit` |
 | Erreichbarkeit von HTTP-Prüfung und SSH | Öffentliche IPv4 der Instanz und eigene Security Group mit je einer Regel für TCP 8080 und TCP 22, beide nur für die öffentliche Agentenadresse als `/32` |
 
-Die unterstützten Mindestanforderungen sind durch `t3.small` begrenzt. Mehr als zwei vCPU, mehr als 2048 MiB RAM, mehr als 100 GiB Datenträger oder mehr als 16 KiB Cloud-init-Daten weist der Adapter vor einer Ressourcenerstellung ab. Die CLI prüft dieselben Grenzen bereits vor dem Speichern des Laufs; eine unpassende Definition hinterlässt deshalb weder einen Eintrag noch einen belegten VM-Platz. Die Grösse des Systemdatenträgers bleibt innerhalb dieses Bereichs aus dem Modell abgeleitet. Die gemeinsame SQLite-Datenbank reserviert pro Lauf einen VM-Platz nach der Grenze aus Kapitel 4.4.
+Die unterstützten Anforderungen sind durch `t3.small` begrenzt. Mehr als zwei vCPU, mehr als 2048 MiB RAM, mehr als 100 GiB Datenträger oder mehr als 16 KiB Cloud-init-Daten weist der Adapter ab, bevor er eine Ressource erstellt. Die CLI prüft dieselben Grenzen bereits vor dem Speichern des Laufs, eine unpassende Definition hinterlässt deshalb weder einen Eintrag noch einen belegten VM-Platz. Die Grösse des Systemdatenträgers wird innerhalb dieses Bereichs aus dem Modell abgeleitet, und die gemeinsame SQLite-Datenbank reserviert pro Lauf einen VM-Platz nach der Obergrenze aus dem Abschnitt zum persistenten Zustand.
 
 #### Erstellung und Ressourceninventar
 
-Vor dem ersten Plattformaufruf sichert der Agent das Modell und den Auftrag. Der Adapter prüft die Subnetzzuordnung zur konfigurierten VPC und legt eine deterministisch benannte Security Group an. In einem weiteren Schritt setzt er die beiden Eingangsregeln für HTTP und SSH in einem Aufruf und bestätigt sie. Danach startet er genau eine Instanz mit öffentlicher IPv4, Systemdatenträger und Netzwerkschnittstelle. Der Start verlangt IMDSv2 und verwendet die CPU-Credit-Einstellung `standard`.
+Vor dem ersten Plattformaufruf sichert der Agent das Modell und den Auftrag. Der Adapter prüft dann die Subnetzzuordnung zur konfigurierten VPC, legt eine deterministisch benannte Security Group an und setzt in einem weiteren Schritt die beiden Eingangsregeln für HTTP und SSH in einem Aufruf. Danach startet er genau eine Instanz mit öffentlicher IPv4, Systemdatenträger und Netzwerkschnittstelle. Der Start verlangt IMDSv2 und verwendet die CPU-Credit-Einstellung `standard`.
 
-Ein aus Lauf- und Operationskennung berechneter `ClientToken` kennzeichnet den EC2-Start. Vorhandene Ressourcen werden auf Modell, Auftrag und Startkonfiguration geprüft, und ein bereits sichtbarer passender Instanzbestand wird wiederverwendet. Diesen Wiederholungsfall prüfen die automatisierten Tests über die SDK-Schnittstelle, während der Live-Nachweis in Kapitel 5.6 einen regulären Start umfasst.
+Ein aus Lauf- und Operationskennung berechneter `ClientToken` kennzeichnet den EC2-Start, damit ein wiederholter Aufruf keine zweite Instanz erzeugt. Vorhandene Ressourcen werden auf Modell, Auftrag und Startkonfiguration geprüft, und ein bereits sichtbarer passender Instanzbestand wird wiederverwendet. Diesen Wiederholungsfall prüfen die automatisierten Tests über die SDK-Schnittstelle, der Live-Nachweis in der [Funktionsprüfung des AWS-Agenten](#56-funktionsprufung-des-aws-agenten) umfasst einen regulären Start. Alle Ressourcen tragen fünf Tags:
 
 | Kennzeichnung | Zuordnung |
 | --- | --- |
@@ -1929,19 +1956,19 @@ Ein aus Lauf- und Operationskennung berechneter `ClientToken` kennzeichnet den E
 | `ModelHash` | Unveränderter YAML-Snapshot |
 | `LaunchConfig` | Hash aus VPC, Subnetz, HTTP-Quelladresse und AMI |
 
-Die Tags werden beim Anlegen von Security Group, Instanz, EBS-Volume und Netzwerkschnittstelle gesetzt. Der Agent sichert die gemeldeten IDs in SQLite. Die Bestandsabfrage liest alle vier Ressourcentypen mit Seitennavigation. Sie erfasst Datenträger, Netzwerkschnittstelle und Security Group unabhängig davon, ob die Instanz noch aktiv ist. Eine beendete Instanz zählt als entfernt.
+Die Tags werden beim Anlegen von Security Group, Instanz, EBS-Volume und Netzwerkschnittstelle gesetzt, und der Agent sichert die gemeldeten IDs in SQLite. Die Bestandsabfrage liest alle vier Ressourcentypen mit Seitennavigation und erfasst Datenträger, Netzwerkschnittstelle und Security Group unabhängig davon, ob die Instanz noch aktiv ist. Eine beendete Instanz zählt als entfernt.
 
 #### Status und Abbau
 
-Nach bestätigter Erstellung fragt der Agent den Instanzzustand und den HTTP-Testdienst ab. Erst eine laufende Instanz zusammen mit der erwarteten HTTP-Antwort führt zur gespeicherten Phase `ready`. Ein separater Statusaufruf fragt AWS und den Dienst erneut ab. Der dokumentierte Durchstich verwendete ausschliesslich die HTTP-Freigabe. Seither enthält die Security Group zusätzlich eine SSH-Regel für dieselbe Agentenadresse, und der Status nennt bei laufender Instanz die öffentliche Adresse mit Port 22. Die Anmeldung erfolgt wie auf KubeVirt vom Agentenhost aus mit dem Schlüssel der Definition.
+Nach bestätigter Erstellung fragt der Agent den Instanzzustand und den HTTP-Testdienst ab. Erst eine laufende Instanz zusammen mit der erwarteten HTTP-Antwort führt zur gespeicherten Phase `ready`, und ein separater Statusaufruf fragt AWS und den Dienst jedes Mal neu ab. Der dokumentierte Durchstich verwendete nur die HTTP-Freigabe. Seither enthält die Security Group zusätzlich eine SSH-Regel für dieselbe Agentenadresse, der Status nennt bei laufender Instanz die öffentliche Adresse mit Port 22, und die Anmeldung erfolgt wie auf KubeVirt vom Agentenhost aus mit dem Schlüssel der Definition.
 
-Vor einem schreibenden Werkzeugaufruf bestätigt der Adapter seine Prozesssitzung und gleicht das AWS-Konto über STS mit der Konfiguration ab. Für delete prüft er die gefundenen Ressourcen gegen Laufkennung, Modell-Hash und Region. Bekannte IDs, die in der Tag-Suche fehlen, werden zusätzlich über ihren ID-Filter gesucht. Widersprüchliche Besitzkennzeichnungen führen zu einem Fehler.
+Vor einem schreibenden Werkzeugaufruf bestätigt der Adapter seine Prozesssitzung und gleicht das AWS-Konto über STS mit der Konfiguration ab, damit er nie im falschen Konto arbeitet. Für delete prüft er die gefundenen Ressourcen gegen Laufkennung, Modell-Hash und Region. Bekannte IDs, die in der Tag-Suche fehlen, sucht er zusätzlich über ihren ID-Filter, und widersprüchliche Besitzkennzeichnungen führen zu einem Fehler.
 
-Der Abbau beendet zuerst die Instanz. Verbliebene EBS-Datenträger und Netzwerkschnittstellen werden nur im Zustand `available` gelöscht. Die Security Group wird nach dem Verschwinden der laufbezogenen Netzwerkschnittstellen entfernt. Neu entdeckte IDs meldet der Adapter zuerst an den Agenten zurück, damit sie vor einem Löschaufruf gespeichert sind. Eine erfolgreiche Löschanforderung gilt erst bei einer nachfolgenden Bestandsabfrage als bestätigte Entfernung. Der Agent trägt die IDs einzeln aus und setzt den Lauf nach leerer Abschlusskontrolle auf `absent`.
+Der Abbau beendet zuerst die Instanz. Verbliebene EBS-Datenträger und Netzwerkschnittstellen löscht der Adapter nur im Zustand `available`, die Security Group erst, wenn die laufbezogenen Netzwerkschnittstellen verschwunden sind. Neu entdeckte IDs meldet er zuerst an den Agenten zurück, damit sie vor einem Löschaufruf gespeichert sind. Eine erfolgreiche Löschanforderung gilt erst bei einer nachfolgenden Bestandsabfrage als bestätigte Entfernung. Der Agent trägt die IDs einzeln aus und setzt den Lauf nach leerer Abschlusskontrolle auf `absent`.
 
 #### Verwendete Betriebskonfiguration
 
-Die lokale Datei `~/.config/diplomarbeit/aws.yaml` enthält das erwartete Konto, die VPC, das Subnetz und die öffentliche Quelladresse von `dl380-01` als `/32`. Sie verwendet dieselbe Zustandsdatei wie das KubeVirt-Beispiel. Die MCP-Zeitgrenze beträgt in dieser Konfiguration 60 Sekunden. Die versionierte Datei `agent/beispiele/aws-status.yaml` enthält die Einstellungen für reine Bestandsabfragen.
+Die lokale Datei `~/.config/diplomarbeit/aws.yaml` enthält das erwartete Konto, die VPC, das Subnetz und die öffentliche Quelladresse von `dl380-01` als `/32`. Sie verwendet dieselbe Zustandsdatei wie das KubeVirt-Beispiel, die MCP-Zeitgrenze beträgt in dieser Konfiguration 60 Sekunden. Die versionierte Datei `agent/beispiele/aws-status.yaml` enthält die Einstellungen für reine Bestandsabfragen.
 
 | Adapterargument | Wert oder Zweck |
 | --- | --- |
@@ -1951,7 +1978,7 @@ Die lokale Datei `~/.config/diplomarbeit/aws.yaml` enthält das erwartete Konto,
 | `--vpc-id`, `--subnet-id` | Verifiziertes Netz des Learner Labs |
 | `--http-source-cidr` | Öffentliche IPv4 des Agentenhosts als `/32` |
 
-Bei aktivierter virtueller Python-Umgebung werden die Befehle im Repository ausgeführt. Die Konfigurationsdatei ist lokal befüllt.
+Die folgenden Befehle laufen im Repository mit aktivierter virtueller Python-Umgebung und lokal befüllter Konfigurationsdatei:
 
 ```bash
 AWS_CFG="$HOME/.config/diplomarbeit/aws.yaml"
@@ -1963,7 +1990,7 @@ python -m agent --config "$AWS_CFG" delete \
 python -m agent --config "$AWS_CFG" status --run-id aws-s2-01
 ```
 
-Diese Befehle zeigen die im Durchstich verwendeten Kennungen. Die Datenbank enthält den zugehörigen abgeschlossenen Lauf. Ein neuer eigenständiger Durchlauf erhält eine eigene Laufkennung.
+Die Befehle zeigen die im Durchstich verwendeten Kennungen, die Datenbank enthält den zugehörigen abgeschlossenen Lauf. Ein neuer Durchlauf erhält eine eigene Laufkennung.
 
 Die Ausgabe der Erstellung zeigt die bestätigten Ressourcen in der Reihenfolge ihres Entstehens und am Ende die Bereitschaft von VM und HTTP-Dienst. Der abgebildete Aufruf verwendet die kürzere Form ohne `--config`, bei der `--platform aws` die Standardkonfiguration wählt.
 
@@ -1973,9 +2000,9 @@ Die Ausgabe der Erstellung zeigt die bestätigten Ressourcen in der Reihenfolge 
 
 ### 4.10 Lesender Statuszugriff
 
-Der MCP-Statusserver `agent.mcp_server` bietet genau ein Werkzeug an: `lernumgebung_status` erhält die Laufkennung und liefert die gespeicherte Phase, den aktuellen VM-Zustand sowie die HTTP-Bereitschaft zurück. Der Server öffnet die SQLite-Datei im Lesemodus und nutzt für die Live-Abfrage `inspect_status`. Erstellung, Reset und Löschung stehen über die CLI zur Verfügung.
+Neben der Verbindung zwischen Agent und Adaptern gibt es eine zweite MCP-Schnittstelle nach aussen. Der MCP-Statusserver `agent.mcp_server` bietet genau ein Werkzeug an: `lernumgebung_status` erhält die Laufkennung und liefert die gespeicherte Phase, den aktuellen VM-Zustand und die HTTP-Bereitschaft zurück. Der Server öffnet die SQLite-Datei im Lesemodus und nutzt für die Live-Abfrage `inspect_status`. Erstellung, Reset und Löschung bleiben der CLI vorbehalten.
 
-Die beiden MCP-Verbindungen haben unterschiedliche Endpunkte. Ein externer Client wie Claude Code ruft den Statusserver auf. Für die Plattformabfrage spricht der Agent den KubeVirt- oder AWS-Adapter separat über MCP stdio an. In den automatisierten Tests ruft ein MCP-Client das Statuswerkzeug über stdio auf. Ein Test vergleicht dabei die SQLite-Datei vor und nach der Abfrage. Ein weiterer prüft die Antwort auf eine unbekannte Laufkennung.
+Die beiden MCP-Verbindungen haben unterschiedliche Endpunkte: Ein externer Client wie Claude Code ruft den Statusserver auf, für die Plattformabfrage spricht der Agent den KubeVirt- oder AWS-Adapter separat über MCP stdio an. In den automatisierten Tests ruft ein MCP-Client das Statuswerkzeug über stdio auf, ein Test vergleicht dabei die SQLite-Datei vor und nach der Abfrage, ein weiterer prüft die Antwort auf eine unbekannte Laufkennung.
 
 Ich habe den lesenden Zugriff mit Claude Code am KubeVirt-Lauf `s2-kv-01` geprüft. Der aufgeklappte Werkzeugaufruf zeigt die Laufkennung und die Antwort des MCP-Servers. Die VM meldete `Running`, der HTTP-Dienst war bereit (`httpReady: true`).
 
@@ -1987,21 +2014,23 @@ Der Statusserver liest die gespeicherten Läufe mit der Funktion `read_runs` aus
 
 ## 5 Tests und Messungen
 
+Dieses Kapitel belegt, dass das System funktioniert und wie es sich gegenüber LernMAAS verhält. Es beginnt mit dem Messplan und der Protokollvorlage, hält die einzelnen Messläufe fest, prüft den Agenten auf beiden Plattformen und endet mit den formalen Serien und der Bewertung der MCP-Anbindung. Die folgende Tabelle gibt den Überblick über alle Prüfungen:
+
 | Prüfung | Stand und Aussage |
 | --- | --- |
-| Modell, Agent, Adapter und Hilfswerkzeuge | Automatisierte Codeprüfung ohne bereitgestellte VM; Verfahren und Umfang in Kapitel 5.5 |
+| Modell, Agent, Adapter und Hilfswerkzeuge | Automatisierte Codeprüfung ohne bereitgestellte VM; Verfahren und Umfang in der [Funktionsprüfung des lokalen Agenten](#55-funktionsprufung-des-lokalen-agenten) |
 | KubeVirt-Referenzlauf | Manuelle Erstellung, HTTP, SSH und Ressourcenabschluss erfolgreich |
-| Lokaler Agentenlebenszyklus | create, status, reset und delete sowie Wiederholung und behandelte Fehlerfälle geprüft; Grenzen in Kapitel 5.5 |
+| Lokaler Agentenlebenszyklus | create, status, reset und delete sowie Wiederholung und behandelte Fehlerfälle geprüft; Grenzen in der [Funktionsprüfung des lokalen Agenten](#55-funktionsprufung-des-lokalen-agenten) |
 | LernMAAS-Basisserie | Drei aufeinanderfolgende Läufe vom 06.12.2026 abgeschlossen; Erfassung der Bedienung bei den Ergebnissen ausgewiesen |
 | AWS-Smoke-Test | Manuelle Erstellung, HTTP, SSH und Abbau erfolgreich; manueller Referenzversuch vor der Adapterumsetzung |
-| AWS-Agentenlauf | create, status, HTTP-Bereitschaft und delete erfolgreich, direkte AWS-Nachkontrolle ohne Treffer in us-east-1, siehe Kapitel 5.6 |
+| AWS-Agentenlauf | create, status, HTTP-Bereitschaft und delete erfolgreich, direkte AWS-Nachkontrolle ohne Treffer in us-east-1, siehe [Funktionsprüfung des AWS-Agenten](#56-funktionsprufung-des-aws-agenten) |
 | AWS-Reset und Wiederaufnahme | Neuerstellung aus demselben Modell, Fortsetzung nach Ctrl+C, Wiederholung derselben Operationskennung und direkter Abbaunachweis anhand der IDs |
-| Formale PoC-Serien | Je drei aufeinanderfolgende gültige Läufe auf KubeVirt und AWS mit create, reset und delete; Ergebnisse und Grenzen in Kapitel 5.7 |
-| Bewertung der MCP-Anbindung | Lesende Abfrage je zehnmal direkt und über MCP gemessen; nach fünf Kriterien 2,4 Punkte für den direkten Aufruf und 2,2 Punkte für MCP, Einordnung in Kapitel 5.8 |
+| Formale PoC-Serien | Je drei aufeinanderfolgende gültige Läufe auf KubeVirt und AWS mit create, reset und delete; Ergebnisse und Grenzen in den [formalen PoC-Serien](#57-formale-poc-serien) |
+| Bewertung der MCP-Anbindung | Lesende Abfrage je zehnmal direkt und über MCP gemessen; nach fünf Kriterien 2,4 Punkte für den direkten Aufruf und 2,2 Punkte für MCP, Einordnung in der [Bewertung der MCP-Anbindung](#58-bewertung-der-mcp-anbindung) |
 
 ### 5.1 Messplan
 
-Für die formalen Läufe gelten die Messgrenzen aus Kapitel 3.4. Die folgende Reihenfolge wird auf beiden Zielplattformen verwendet:
+Für die formalen Läufe gelten die Messgrenzen aus dem [Messkonzept](#34-messkonzept). Damit die Läufe vergleichbar bleiben, wird auf beiden Zielplattformen dieselbe Reihenfolge verwendet:
 
 | Phase | Durchführung |
 | --- | --- |
@@ -2032,7 +2061,7 @@ Es galten die Zeitgrenzen des Agenten von 900 s für create, 1200 s für reset u
 
 ### 5.2 Messprotokollvorlage
 
-Ein Laufprotokoll enthält die folgenden Angaben. Fehlende Daten werden als fehlend gekennzeichnet. Die Ressourcen vor und nach einem Reset werden getrennt zugeordnet.
+Jeder Lauf wird nach derselben Vorlage protokolliert, damit sich die Läufe später Zeile für Zeile vergleichen lassen. Fehlende Daten werden als fehlend gekennzeichnet, und die Ressourcen vor und nach einem Reset werden getrennt zugeordnet. Ein Laufprotokoll enthält folgende Angaben:
 
 | Bereich | Inhalt |
 | --- | --- |
@@ -2047,7 +2076,7 @@ Ein Laufprotokoll enthält die folgenden Angaben. Fehlende Daten werden als fehl
 
 ### 5.3 Messläufe
 
-Die Ergebnisse der ausgeführten Versuche werden entsprechend dem jeweiligen Zweck verwendet: technische Machbarkeit, Vorbereitung der Messung oder Vergleichsbasis.
+Nicht jeder Versuch hat denselben Zweck. Der KubeVirt-Referenzlauf und der AWS-Smoke-Test belegen die technische Machbarkeit, der LernMAAS-Vorversuch bereitete die Messung vor, und die LernMAAS-Basisserie liefert die Vergleichsbasis. Die Ergebnisse werden entsprechend diesem Zweck verwendet und nicht gegeneinander verrechnet.
 
 #### KubeVirt-Referenzlauf
 
@@ -2071,7 +2100,7 @@ Der Lauf `kv-ref-20260922-01` auf `dl380-01` bestätigte die manuelle Erstellung
 
 Die Nachkontrolle bezog sich auf den vorher gesicherten PV `pvc-af106e61-e080-46c8-8b38-4ba46f59b092` und seinen HostPath. Der bestehende PV `rwm-volume` blieb erhalten. Der Speicherabschluss wurde rund 163 Sekunden nach Abbaustart festgestellt. Als Endkriterium hätte die Namespace-Löschung also nicht genügt.
 
-Das HTTP-Polling begann nach dem Erstellungsaufruf und lief selbst 234,367 Sekunden. Als beobachtete Aufbaudauer werden die 302,922 Sekunden ab Startmarker verwendet. Bedienzeit, Handlungszahl, Zugriff vom Laptop und Reset wurden in diesem Referenzlauf nicht gemessen beziehungsweise geprüft.
+Das HTTP-Polling begann erst nach dem Erstellungsaufruf und lief selbst rund 234 Sekunden. Als beobachtete Aufbaudauer gelten deshalb die rund 303 Sekunden ab Startmarker, weil erst dieser Wert den ganzen Ablauf abdeckt. Bedienzeit, Handlungszahl, Zugriff vom Laptop und Reset wurden in diesem Referenzlauf nicht gemessen.
 
 Belege: [HTTP](messungen/laeufe/kv-ref-20260922-01/http-create.jsonl), [SSH](messungen/laeufe/kv-ref-20260922-01/ssh-pruefung.txt), [Ressourceninventar](messungen/laeufe/kv-ref-20260922-01/inventar-vor-abbau.json), [PV-Zuordnung](messungen/laeufe/kv-ref-20260922-01/pv-vor-abbau.json), [Abbau](messungen/laeufe/kv-ref-20260922-01/abbau.txt) und [Storage-Nachkontrolle](messungen/laeufe/kv-ref-20260922-01/storage-nachkontrolle.txt).
 
@@ -2083,7 +2112,7 @@ Die im Gast bestätigten 13 000 000 000 Bytes erfüllen die Anforderung von mind
 
 Der Ablauf umfasste Maschinenanlage, die Zustände `Ready`, `Deploying` und `Deployed`, die externe HTTP-Prüfung sowie die anschliessende Entfernung von Maschine und Pool. Die vollständigen Ereigniszeitstempel stehen in den verlinkten Protokollen.
 
-Bis zur beobachteten HTTP-Bereitschaft vergingen 652,061 Sekunden. Die 77,596 Sekunden bis zur bestätigten Poolentfernung enthalten einen längeren Abstand vor dem Pool-Löschaufruf und sind keine reine technische Löschzeit.
+Bis zur beobachteten HTTP-Bereitschaft vergingen rund 652 Sekunden, also knapp elf Minuten. Die rund 78 Sekunden bis zur bestätigten Poolentfernung enthalten einen längeren Abstand vor dem Pool-Löschaufruf und sind deshalb keine reine technische Löschzeit.
 
 Der Versuch zeigte zwei Probleme für die geplante Serie. Im Deployment-Dialog wurde eine verkürzte Cloud-init-Vorlage verwendet; die ausgelesene systemd-Unit lief dadurch als root. Ausserdem gelang SSH vom Controller mit einem vorhandenen Schlüssel, während der Laptop-Schlüssel abgewiesen wurde. Für die Basisserie wurden deshalb die vollständige Cloud-init-Datei und der passende öffentliche Schlüssel festgeschrieben. Die [nachträglich rekonstruierte Eingabe](messungen/laeufe/lernmaas-basis-20260930/lauf-01/cloud-init-verwendet-rekonstruiert.yaml) bleibt ausdrücklich als Rekonstruktion bezeichnet.
 
@@ -2130,11 +2159,11 @@ Die Aufbaudauer reicht vom Startmarker vor `createvms` bis zum ersten Ereignis `
 | b06 | 532,055 | 16,594 | 17,660 | HTTP und SSH erfolgreich, Maschine und Pool entfernt |
 | b07 | 540,505 | 22,610 | 17,419 | HTTP und SSH erfolgreich, Maschine und Pool entfernt |
 
-Der Abschnitt von `Ready` bis `Deploying` enthält das Deployment in der Oberfläche und die Zeit bis zu meiner Reaktion auf den Zustandswechsel. Die Nachkommastellen geben die Berechnung aus den gespeicherten Zeitstempeln wieder und keine entsprechend hohe Messgenauigkeit; der Beobachter fragte MAAS im Abstand von rund drei Sekunden ab.
+Der Abschnitt von `Ready` bis `Deploying` enthält das Deployment in der Oberfläche und die Zeit bis zu meiner Reaktion auf den Zustandswechsel. Der Beobachter fragte MAAS im Abstand von rund drei Sekunden ab. Die Nachkommastellen in den Tabellen stammen aus der Berechnung mit den gespeicherten Zeitstempeln und bedeuten keine entsprechend hohe Messgenauigkeit.
 
 **Bedienung**
 
-Pro Lauf fielen in der Konsole zwei Bestätigungen an, eine für den Start mit `createvms` und eine für den Abbau. Dazu kam das Deployment in der Oberfläche. Eine Stoppuhr habe ich nicht verwendet. Als Mass für die Arbeit in der Oberfläche dient der Abschnitt von `Ready` bis `Deploying`, er lag zwischen 12,892 und 22,610 s. Die einzelnen Handlungen in der Oberfläche habe ich nicht gezählt.
+Pro Lauf fielen in der Konsole zwei Bestätigungen an, eine für den Start mit `createvms` und eine für den Abbau. Dazu kam das Deployment in der Oberfläche. Eine Stoppuhr habe ich nicht verwendet. Als Mass für die Arbeit in der Oberfläche dient der Abschnitt von `Ready` bis `Deploying`, der zwischen rund 13 und 23 Sekunden lag. Die einzelnen Handlungen in der Oberfläche habe ich nicht gezählt.
 
 **Ressourcenabschluss und Belege**
 
@@ -2186,18 +2215,18 @@ VPC, Subnetz, Internet-Gateway und Schlüsselpaar gehörten zur vorhandenen Lab-
 
 Das [HTTP-Protokoll](messungen/laeufe/aws-smoke-20261013/http-create.jsonl), die [SSH-Prüfung](messungen/laeufe/aws-smoke-20261013/ssh-pruefung.txt), das [Instanzinventar](messungen/laeufe/aws-smoke-20261013/instanz-vor-abbau.json), die [Datenträgerprüfung](messungen/laeufe/aws-smoke-20261013/datentraeger-pruefung.json) und das [Abbauergebnis](messungen/laeufe/aws-smoke-20261013/abbau-ergebnis.json) belegen den Ablauf.
 
-HTTP wurde alle fünf Sekunden geprüft, der Startmarker hat Sekundenauflösung. Die Nachkommastellen geben die Berechnung aus den gespeicherten Zeitstempeln wieder, nicht eine entsprechend hohe Messgenauigkeit. Bedienzeit und Handlungszahl wurden nicht erfasst. Der Test enthält direkte CLI-Bedienung und einen korrigierenden Eingriff bei SSH; Reset wurde nicht geprüft. Er bestätigt die Cloud-Machbarkeit und zählt nicht zur formalen PoC-Serie. Die [damalige Budgetaufnahme](messungen/laeufe/aws-smoke-20261013/budget-nach-test.txt) wird durch den späteren Kostenstand in Kapitel 3.6 ergänzt.
+HTTP wurde alle fünf Sekunden geprüft, und der Startmarker hat Sekundenauflösung. Bedienzeit und Handlungszahl wurden nicht erfasst. Der Test enthält direkte CLI-Bedienung und einen korrigierenden Eingriff bei SSH, und Reset wurde nicht geprüft. Er bestätigt die Machbarkeit in der Cloud, zählt aber nicht zur formalen PoC-Serie. Die [damalige Budgetaufnahme](messungen/laeufe/aws-smoke-20261013/budget-nach-test.txt) wird durch den späteren Kostenstand bei der [Auswahl der Public-Cloud-Plattform](#36-auswahl-der-public-cloud-plattform) ergänzt.
 
 ### 5.4 Ergebnisse der Ausgangsmessung
 
-Die drei LernMAAS-Basisläufe liefern folgende verstrichene Zeiten:
+Die drei LernMAAS-Basisläufe bilden die Ausgangsmessung, an der sich der Agent später messen lassen muss. Sie liefern folgende verstrichene Zeiten:
 
 | Phase | Minimum in s | Median in s | Maximum in s |
 | --- | ---: | ---: | ---: |
 | Aufbau bis HTTP-Bereitschaft | 523,764 | 532,055 | 540,505 |
 | Endgültiger Abbau mit MAAS-Nachkontrolle | 17,058 | 17,419 | 17,660 |
 
-Der Abschnitt zwischen `Ready` und `Deploying`, in dem das Deployment manuell ausgelöst wird, dauerte 12,892 bis 22,610 s. Die Werte beschreiben den beobachteten Gesamtprozess und lassen sich nicht als reiner Leistungsvergleich der Infrastruktur lesen.
+Der Aufbau dauerte damit rund neun Minuten je Maschine. Der Abschnitt zwischen `Ready` und `Deploying`, in dem das Deployment manuell ausgelöst wird, dauerte rund 13 bis 23 Sekunden. Die Werte beschreiben den beobachteten Gesamtprozess mit seinen manuellen Schritten und lassen sich nicht als reiner Leistungsvergleich der Infrastruktur lesen.
 
 Der manuelle KubeVirt-Lauf und der AWS-Smoke-Test bestätigen inzwischen, dass die Referenz auf beiden Zielplattformen funktioniert. Ihre einzelnen Zeiten werden wegen der unterschiedlichen Abläufe nicht mit den Basisläufen zu einer gemeinsamen Leistungsrangfolge verrechnet.
 
@@ -2270,9 +2299,9 @@ Drei dieser Auszüge sind nachfolgend abgebildet: die Wiederaufnahme nach dem ha
 
 <small id="abb-37"><em>Abbildung 37: Wiederaufnahme nach hartem Abbruch, Sperrmeldung und Fortsetzung nach Timeout</em></small>
 
-Diese Ergebnisse sind Funktionsprüfungen während der Entwicklung. Sie beruhen auf Konsolenausgaben vom Zielsystem. Die Entwicklungsläufe werden deshalb weder als die drei vorgesehenen PoC-Messläufe gezählt noch zur Berechnung einer Verbesserung gegenüber LernMAAS verwendet. Die formalen Serien stehen in Kapitel 5.7.
+Diese Ergebnisse sind Funktionsprüfungen während der Entwicklung und beruhen auf Konsolenausgaben vom Zielsystem. Sie werden deshalb weder als die drei vorgesehenen PoC-Messläufe gezählt noch zur Berechnung einer Verbesserung gegenüber LernMAAS verwendet. Dafür stehen die [formalen PoC-Serien](#57-formale-poc-serien).
 
-Der Timeout-Nachweis betrifft eine gezielte Antwortverzögerung nach einem bestätigten VM-Löschaufruf. Ein beliebiger Netzwerkausfall oder das harte Ende eines noch laufenden kubectl-Unterprozesses ist damit nicht geprüft. Der harte Agentenabbruch wurde auf dem Cluster in der Abbauphase geprüft; der Schutz bei verloren gegangener Erstellungsantwort und in beiden Reset-Phasen ist zusätzlich automatisiert mit Testbeständen abgedeckt. Die AWS-Läufe sind separat in Kapitel 5.6 dokumentiert. Für 30 gleichzeitig nutzbare VMs und eine automatisierte SSH-Anmeldung im Gast liegt kein Last- beziehungsweise Funktionsnachweis vor.
+Der Timeout-Nachweis betrifft eine gezielte Antwortverzögerung nach einem bestätigten VM-Löschaufruf. Ein beliebiger Netzwerkausfall oder das harte Ende eines noch laufenden kubectl-Unterprozesses ist damit nicht geprüft. Der harte Agentenabbruch wurde auf dem Cluster in der Abbauphase geprüft, der Schutz bei verloren gegangener Erstellungsantwort und in beiden Reset-Phasen zusätzlich automatisiert mit Testbeständen. Die AWS-Läufe sind in der [Funktionsprüfung des AWS-Agenten](#56-funktionsprufung-des-aws-agenten) dokumentiert. Für 30 gleichzeitig nutzbare VMs und eine automatisierte SSH-Anmeldung im Gast liegt kein Last- beziehungsweise Funktionsnachweis vor.
 
 
 ### 5.6 Funktionsprüfung des AWS-Agenten
@@ -2401,7 +2430,7 @@ Im Repository liegt pro Plattform das Ergebnis des ausgewerteten Durchgangs: [Ku
 
 ### 5.7 Formale PoC-Serien
 
-Die formalen Serien prüfen den Zielwert aus Kapitel 3.4.3: je drei aufeinanderfolgende vollständige Läufe auf KubeVirt und AWS. Jeder Lauf umfasst create, Status- und Gastprüfung, reset mit erneuter Prüfung sowie delete mit Nachkontrolle. Alle sechs Läufe waren gültig.
+Die formalen Serien sind der Nachweis für die Ziele Z3 und Z4: je drei aufeinanderfolgende vollständige Läufe auf KubeVirt und AWS, wie sie das [Messkonzept](#34-messkonzept) verlangt. Jeder Lauf besteht aus create, Status- und Gastprüfung, reset mit erneuter Prüfung und delete mit Nachkontrolle. Alle sechs Läufe waren gültig, keine Serie musste neu begonnen werden.
 
 **Gemeinsame Eingaben**
 
@@ -2416,7 +2445,7 @@ Beide Serien verwendeten `modell/beispiele/referenz.yaml` mit 2 vCPU, 2048 MiB A
 
 **Zeitmessung und Ergebnisse**
 
-Die Dauern beginnen mit der Bestätigung unmittelbar vor der Eingabe des Befehls. Der Aufbau endet mit der ersten erfolgreichen Antwort des HTTP-Beobachters, der Reset mit der zweiten Bereitschaft und der Abbau mit der abgeschlossenen Nachkontrolle.
+Alle Dauern beginnen mit der Bestätigung unmittelbar vor der Eingabe des Befehls. Der Aufbau endet mit der ersten erfolgreichen Antwort des HTTP-Beobachters, der Reset mit der zweiten Bereitschaft und der Abbau mit der abgeschlossenen Nachkontrolle. Die Werte sind aus den gespeicherten Zeitstempeln berechnet, die Nachkommastellen sagen deshalb nichts über die Messgenauigkeit aus.
 
 | Lauf | Aufbau in s | Reset in s | Abbau mit Nachkontrolle in s |
 | --- | ---: | ---: | ---: |
@@ -2427,8 +2456,6 @@ Die Dauern beginnen mit der Bestätigung unmittelbar vor der Eingabe des Befehls
 | `aws-serie-20261206-02` | 60,736 | 277,239 | 231,136 |
 | `aws-serie-20261206-03` | 48,978 | 242,146 | 223,109 |
 
-Die Nachkommastellen geben die Berechnung aus den gespeicherten Zeitstempeln wieder und keine entsprechend hohe Messgenauigkeit.
-
 | Phase | Plattform | Minimum in s | Median in s | Maximum in s |
 | --- | --- | ---: | ---: | ---: |
 | Aufbau bis HTTP-Bereitschaft | KubeVirt | 103,700 | 106,058 | 109,178 |
@@ -2438,7 +2465,7 @@ Die Nachkommastellen geben die Berechnung aus den gespeicherten Zeitstempeln wie
 | Endgültiger Abbau mit Nachkontrolle | KubeVirt | 47,197 | 47,246 | 52,653 |
 | Endgültiger Abbau mit Nachkontrolle | AWS | 223,109 | 227,849 | 231,136 |
 
-Auf AWS war die Referenzumgebung im Median früher erreichbar als auf KubeVirt, Reset und Abbau dauerten dort länger. Beim Abbau wartet der Agent auf AWS, bis die Instanz beendet ist und Datenträger, Netzwerkschnittstelle und Security Group entfernt sind.
+Die drei Läufe je Plattform liegen eng beieinander: Auf KubeVirt streut der Aufbau um gut fünf Sekunden, auf AWS um rund 20 Sekunden. Auf AWS war die Referenzumgebung im Median rund 45 Sekunden früher erreichbar als auf KubeVirt, dafür dauerten Reset und Abbau dort deutlich länger. Der Grund ist die Nachkontrolle: Beim Abbau wartet der Agent auf AWS, bis die Instanz beendet ist und Datenträger, Netzwerkschnittstelle und Security Group entfernt sind, und das dauert bei EC2 mehrere Minuten.
 
 Der Zeitverlauf des jeweils ersten Laufs beider Serien zeigt die drei Phasen auf einer gemeinsamen Zeitachse.
 
@@ -2448,18 +2475,18 @@ Der Zeitverlauf des jeweils ersten Laufs beider Serien zeigt die drei Phasen auf
 
 **Bedienaufwand**
 
-Pro Lauf fielen drei Bedienhandlungen an, je ein Befehl für create, reset und delete. Die Prüfungen führte das Messwerkzeug aus.
+Pro Lauf waren drei Bedienhandlungen nötig, je ein Befehl für create, reset und delete. Alle Prüfungen dazwischen führte das Messwerkzeug aus.
 
 | Serie | Handlungen je Lauf | Aktive Zeit je Lauf in s | Korrekturen |
 | --- | ---: | --- | --- |
 | KubeVirt | 3 | 4,614; 3,911; 9,038 | keine |
 | AWS | 3 | 10,835; 16,011; 13,602 | je eine in Lauf 01 und Lauf 02 |
 
-Die aktive Zeit umfasst das Einfügen und Absenden der drei Befehle eines Laufs. In der AWS-Serie hat das Messwerkzeug zwei leere Eingaben abgewiesen und als Korrektur gezählt. Sie haben den Agenten nicht erreicht, und am Lauf oder an der Plattform war kein Eingriff nötig.
+Die aktive Zeit umfasst das Einfügen und Absenden der drei Befehle eines Laufs. Die beiden Korrekturen in der AWS-Serie waren leere Eingaben, die das Messwerkzeug abgewiesen und mitgezählt hat. Sie haben den Agenten nie erreicht, am Lauf und an der Plattform war kein Eingriff nötig.
 
 **Ressourcenabschluss und Belege**
 
-Die Prüfung in der Maschine bestätigte nach create und nach reset 2 vCPU, 2 GiB Arbeitsspeicher, 12 GiB Datenträger und den aktiven Testdienst. Nach jedem delete waren alle Ressourcen beider Erstellungen entfernt, auf AWS standen die Instanzen im Zustand `terminated`. Gegenüber dem Ausgangsbestand bestand auf beiden Plattformen kein neuer Bestand. Die Laufzeit der drei AWS-Läufe ergibt mit dem Ansatz aus Kapitel 3.6.4 zusammen rund 0,014 USD; das ist eine Schätzung und kein abgerechneter Betrag.
+Nach create und nach reset bestätigte die Prüfung in der Maschine jeweils 2 vCPU, 2 GiB Arbeitsspeicher, 12 GiB Datenträger und den aktiven Testdienst. Nach jedem delete waren alle Ressourcen beider Erstellungen entfernt, auf AWS standen die Instanzen im Zustand `terminated`, und gegenüber dem Ausgangsbestand war auf beiden Plattformen nichts Neues übrig. Die drei AWS-Läufe haben mit dem Ansatz aus der [Preisabschätzung](#364-preisabschatzung-der-referenz-vm) zusammen rund 0,014 USD gekostet, geschätzt nach Listenpreis und nicht abgerechnet.
 
 Im Repository liegen pro Lauf das Ergebnis, die Zeiten, die Laufangaben und die Prüfsummen aller Dateien des Laufs. Die vollständigen Laufordner bewahre ich ausserhalb des Repositorys auf.
 
@@ -2474,7 +2501,7 @@ Im Repository liegen pro Lauf das Ergebnis, die Zeiten, die Laufangaben und die 
 
 #### Gegenüberstellung mit der Ausgangsmessung
 
-Für den Vorher-Nachher-Vergleich stehen nach Kapitel 3.4.3 der Aufbau bis zur HTTP-Bereitschaft und der endgültige Abbau nebeneinander. Alle Werte gelten für die Referenzumgebung mit einer VM.
+Für den Vorher-Nachher-Vergleich stehen die beiden Phasen nebeneinander, die das Messkonzept dafür vorsieht: der Aufbau bis zur ersten HTTP-Antwort und der endgültige Abbau mit Nachkontrolle. Alle Werte gelten für die Referenzumgebung mit einer VM und stammen aus je drei Läufen.
 
 | Phase | Verfahren | Minimum in s | Median in s | Maximum in s |
 | --- | --- | ---: | ---: | ---: |
@@ -2485,25 +2512,23 @@ Für den Vorher-Nachher-Vergleich stehen nach Kapitel 3.4.3 der Aufbau bis zur H
 | Endgültiger Abbau mit Nachkontrolle | Agent auf KubeVirt | 47,197 | 47,246 | 52,653 |
 | Endgültiger Abbau mit Nachkontrolle | Agent auf AWS | 223,109 | 227,849 | 231,136 |
 
-Der Aufbau war mit dem Agenten auf beiden Plattformen kürzer als mit LernMAAS, der Abbau dauerte länger. Beim LernMAAS-Aufbau entfielen 12,892 bis 22,610 s auf den Abschnitt von `Ready` bis `Deploying`, in dem ich das Deployment in der Oberfläche ausgelöst habe.
+Das Bild ist eindeutig. Mit dem Agenten war die Lernumgebung auf KubeVirt nach rund 106 Sekunden und auf AWS nach rund einer Minute erreichbar, mit LernMAAS nach rund neun Minuten, also etwa sieben Minuten später. Beim Abbau ist es umgekehrt: LernMAAS löscht Maschine und Pool in 17 Sekunden, der Agent braucht auf KubeVirt 47 Sekunden und auf AWS fast vier Minuten. Der Grund dafür ist die Nachkontrolle. Der Agent meldet den Abbau erst, wenn er auf der Plattform selbst geprüft hat, dass Datenträger, Netzwerk und auf AWS auch die Security Group tatsächlich verschwunden sind. Auf AWS wartet er dazu, bis die Instanz den Zustand `terminated` erreicht hat, und das dauert dort mehrere Minuten. Diese Wartezeit ist der Preis dafür, dass nichts stehen bleibt und Kosten verursacht.
 
-Die Gegenüberstellung der Mediane zeigt den LernMAAS-Aufbau ohne diesen Bedienabschnitt.
+Zwei Einschränkungen gehören zu diesem Vergleich. Die drei Verfahren liefen auf unterschiedlicher Hardware, und die Nachkontrolle prüft beim Agenten die Plattform direkt statt über MAAS-Inventare. Die Zahlen beschreiben deshalb den Ablauf aus Sicht der Bedienperson und sind kein Leistungsvergleich der Plattformen. Ausserdem stecken im LernMAAS-Aufbau 13 bis 23 Sekunden, in denen ich das Deployment in der Oberfläche ausgelöst habe. Die Gegenüberstellung der Mediane zeigt den LernMAAS-Aufbau ohne diesen Bedienabschnitt.
 
 ![Balkendiagramm der Mediane für Aufbau und Abbau mit LernMAAS, Agent auf KubeVirt und Agent auf AWS](bilder/diagramme/diagramm-mediane.png)
 
 <small id="abb-48"><em>Abbildung 48: Mediane von Aufbau und Abbau im Vergleich von LernMAAS und Agent</em></small>
 
-Die Verfahren liefen auf unterschiedlicher Infrastruktur, und die Nachkontrolle prüft beim Agenten die Plattform direkt statt über MAAS-Inventare. Die Werte beschreiben deshalb den beobachteten Ablauf und sind kein reiner Leistungsvergleich der Plattformen.
-
-Mit dem Agenten fielen für Aufbau und endgültigen Abbau zwei Befehle an, Adresse und Testdienst prüft der Agent selbst. Die aktive Zeit dafür betrug zwischen 2,573 und 14,792 s, bei eingefügten Befehlen. In der LernMAAS-Basisserie kam zum Aufruf von `createvms` und zum Abbau das Deployment in der Oberfläche dazu; der Abschnitt von `Ready` bis `Deploying` dauerte 12,892 bis 22,610 s, die einzelnen Handlungen habe ich nicht gezählt. Die Basisläufe zeigen zudem einen verkürzten Ablauf mit einer VM und von Hand eingefügter Erstkonfiguration. Wegen dieser Unterschiede leite ich daraus keine prozentuale Veränderung ab.
+Beim Bedienaufwand ist der Unterschied deutlicher als bei der Zeit. Mit dem Agenten sind Aufbau und Abbau je ein Befehl, Adresse und Testdienst prüft er selbst. Die aktive Zeit dafür lag zwischen 3 und 15 Sekunden, bei eingefügten Befehlen. Bei LernMAAS kam zum Aufruf von `createvms` und zum Abbau das Deployment in der Oberfläche mit Zone, Betriebssystem und Cloud-init-Text dazu. Weil die Basisläufe einen auf eine VM verkürzten Ablauf zeigen und ich die einzelnen Handlungen in der Oberfläche nicht gezählt habe, bleibt es bei dieser qualitativen Aussage. Eine prozentuale Veränderung leite ich daraus nicht ab.
 
 ### 5.8 Bewertung der MCP-Anbindung
 
-Dieses Kapitel vergleicht den Aufruf der Plattformadapter über MCP mit dem direkten Aufruf aus Python. Kriterien, Gewichte und Skala stehen im [Bewertungskonzept](#vergleich-der-mcp-anbindung) und waren vor der Messung festgelegt. Beide Wege verwenden denselben Provider-Code.
+Dieses Kapitel beantwortet die zweite Forschungsfrage: Was bringt MCP gegenüber dem direkten Aufruf der Plattformadapter aus Python, und was kostet es? Kriterien, Gewichte und Skala stehen im [Bewertungskonzept](#vergleich-der-mcp-anbindung) und waren vor der Messung festgelegt, damit das Ergebnis die Bewertung nicht beeinflusst. Beide Wege verwenden denselben Provider-Code, verglichen wird also nur der Weg dorthin.
 
 #### Messung der lesenden Abfrage
 
-Am 07.12.2026 habe ich auf `dl380-01` die lesende Abfrage `platform_status` des KubeVirt-Adapters je zehnmal auf beiden Wegen ausgeführt. Der direkte Weg ruft den Provider im selben Python-Prozess auf. Der Weg über MCP verwendet den Client des Agenten, der für jeden Aufruf einen Adapterprozess startet.
+Am 07.12.2026 habe ich auf `dl380-01` die lesende Abfrage `platform_status` des KubeVirt-Adapters je zehnmal auf beiden Wegen ausgeführt. Der direkte Weg ruft den Provider im selben Python-Prozess auf, der Weg über MCP nutzt den Client des Agenten, der für jeden Aufruf einen eigenen Adapterprozess startet und eine Verbindung aufbaut.
 
 | Weg | Minimum in s | Median in s | Maximum in s |
 | --- | ---: | ---: | ---: |
@@ -2511,11 +2536,11 @@ Am 07.12.2026 habe ich auf `dl380-01` die lesende Abfrage `platform_status` des 
 | Über MCP | 2,365 | 2,487 | 2,667 |
 | Differenz pro Runde | 1,173 | 1,337 | 1,526 |
 
-Beide Wege lieferten in allen zehn Runden dasselbe Ergebnis. Über MCP dauerte die Abfrage im Median 1,337 s länger und damit gut doppelt so lang wie der direkte Aufruf.
+Beide Wege lieferten in allen zehn Runden dasselbe Ergebnis. Über MCP dauerte die Abfrage im Median rund 1,3 Sekunden länger und damit gut doppelt so lang wie der direkte Aufruf. Diese Differenz ist der Preis für Prozessstart und Verbindungsaufbau, der bei jedem Werkzeugaufruf neu anfällt.
 
 #### Bewertung nach fünf Kriterien
 
-Jeder Weg erhält pro Kriterium 1 bis 3 Punkte, jedes Kriterium zählt 20 %. Die Punkte für den direkten Weg stützen sich auf den vorhandenen Code und die Tests, weil der Agent selbst nie mit direkten Aufrufen lief.
+Jeder Weg erhält pro Kriterium 1 bis 3 Punkte, jedes Kriterium zählt 20 %. Weil der Agent selbst nie mit direkten Aufrufen gelaufen ist, stützen sich die Punkte für den direkten Weg auf den vorhandenen Code und die Tests.
 
 | Kriterium | Direkter Aufruf | Über MCP | Begründung |
 | --- | ---: | ---: | --- |
@@ -2526,31 +2551,31 @@ Jeder Weg erhält pro Kriterium 1 bis 3 Punkte, jedes Kriterium zählt 20 %. Die
 | Erweiterbarkeit | 2 | 2 | Auf beiden Wegen sind die Plattformnamen im Agenten an mehreren Stellen fest eingetragen, und der Vertrag enthält ein Statusformat pro Plattform. Für eine weitere Plattform kommt über MCP ein eigenständiges Adapterprogramm dazu, direkt ein Modul im Agenten. |
 | Gewichtete Summe | 2,4 | 2,2 | Summe der Punkte mal 20 % |
 
-Der direkte Aufruf erreicht 2,4 Punkte, die MCP-Anbindung 2,2 Punkte. Den Ausschlag gibt der Aufwand, bei der Kopplung liegt MCP vorn.
+Der direkte Aufruf erreicht 2,4 Punkte, die MCP-Anbindung 2,2. Den Ausschlag gibt der Aufwand: MCP braucht das SDK, einen Client, einen Server pro Adapter und die Sitzungsprüfung, und jeder Aufruf startet einen Prozess. Bei der Kopplung liegt MCP vorn, bei Testbarkeit, Fehlerbehandlung und Erweiterbarkeit sind beide Wege gleichauf.
 
 #### Einordnung der Bewertung
 
-Die Aufteilung in einen Adapter pro Plattform mit gemeinsamem Vertrag und das MCP-Protokoll sind zwei Entscheide. Die Aufteilung trägt die Plattformneutralität und hängt nicht an MCP: In der Messung lief derselbe Provider-Code ohne MCP und lieferte dasselbe Ergebnis. Das MCP-Protokoll fügt eine Prozess- und Protokollgrenze hinzu. Für die Verbindung zwischen Agent und Adaptern auf einem Host zeigt der Proof of Concept keinen Vorteil dieser Grenze, der den Mehraufwand ausgleicht.
+Zwei Entscheide sind hier auseinanderzuhalten: die Aufteilung in einen Adapter pro Plattform mit gemeinsamem Vertrag und das MCP-Protokoll als Verbindung dazwischen. Die Aufteilung trägt die Plattformneutralität und hängt nicht an MCP, denn in der Messung lief derselbe Provider-Code ohne MCP und lieferte dasselbe Ergebnis. MCP fügt eine Prozess- und Protokollgrenze hinzu. Für die Verbindung zwischen Agent und Adaptern auf einem Host zeigt der Proof of Concept keinen Vorteil dieser Grenze, der den Mehraufwand ausgleicht.
 
-Einen Nutzen hat MCP beim Zugriff eines fremden Clients. Der [lesende Statusserver](#410-lesender-statuszugriff) stellt die Statusprüfung einem externen MCP-Client bereit, geprüft mit Claude Code.
+Seinen Nutzen hat MCP dort, wo ein fremder Client zugreift. Der [lesende Statusserver](#410-lesender-statuszugriff) stellt die Statusprüfung einem externen MCP-Client bereit, geprüft mit Claude Code.
 
-Die Messung umfasst eine lesende Abfrage auf KubeVirt auf einem Host, für AWS und für schreibende Werkzeuge liegt kein Messwert vor. Im Repository liegen das [Ergebnis](messungen/laeufe/mcp-vergleich-20261207/ergebnis.json) mit allen Einzelwerten und das [Messwerkzeug](messungen/laeufe/mcp-vergleich-20261207/mcp-vergleich.py).
+Die Messung umfasst eine lesende Abfrage auf KubeVirt auf einem Host. Für AWS und für schreibende Werkzeuge liegt kein Messwert vor. Im Repository liegen das [Ergebnis](messungen/laeufe/mcp-vergleich-20261207/ergebnis.json) mit allen Einzelwerten und das [Messwerkzeug](messungen/laeufe/mcp-vergleich-20261207/mcp-vergleich.py).
 
 ## 6 Diskussion des bisherigen Ergebnisses
 
-Die Funktionsläufe beantworten die erste Forschungsfrage für den gewählten Testfall. Dieselbe YAML-Datei beschreibt eine Ubuntu-VM mit HTTP-Testdienst auf KubeVirt und AWS EC2, und der Agent hat die Umgebung auf beiden Plattformen erstellt und aus der gespeicherten Definition neu aufgebaut. Die Prüfung umfasst eine VM pro Lauf und den festgelegten Testdienst. Vollständige Unterrichtsmodule und Klassensätze lagen ausserhalb des Versuchs.
+Die erste Forschungsfrage, ob sich eine reduzierte Lernumgebung mit derselben Definition auf KubeVirt und AWS bereitstellen lässt, ist für den gewählten Testfall mit Ja beantwortet. Dieselbe YAML-Datei beschreibt eine Ubuntu-VM mit HTTP-Testdienst, und der Agent hat sie auf beiden Plattformen erstellt, geprüft, aus der gespeicherten Definition neu aufgebaut und vollständig entfernt, in je drei Läufen hintereinander ohne Eingriff. Die Antwort gilt für eine VM pro Lauf und den festgelegten Testdienst. Vollständige Unterrichtsmodule und Klassensätze lagen ausserhalb des Versuchs.
 
-Zur zweiten Forschungsfrage liegt die [Bewertung der MCP-Anbindung](#58-bewertung-der-mcp-anbindung) vor. Beide Plattformadapter verwenden denselben Werkzeugvertrag, und der lesende Statusserver stellt die Statusprüfung zusätzlich einem externen MCP-Client bereit. Die Adapteranbindung benötigt pro Werkzeugaufruf einen Unterprozess und einen Verbindungsaufbau, die gemessene Abfrage dauerte damit im Median 1,337 s länger als der direkte Aufruf. Nach den fünf Kriterien erreicht der direkte Aufruf 2,4 Punkte und MCP 2,2 Punkte. Für die Verbindung zwischen Agent und Adaptern auf einem Host zeigt der Proof of Concept damit keinen Vorteil von MCP, der den Mehraufwand ausgleicht. Die Aufteilung in Adapter mit gemeinsamem Vertrag ist davon unabhängig.
+Die zweite Forschungsfrage nach Nutzen und Aufwand von MCP beantwortet die [Bewertung der MCP-Anbindung](#58-bewertung-der-mcp-anbindung) differenziert. Beide Adapter verwenden denselben Werkzeugvertrag, und der lesende Statusserver stellt die Statusprüfung einem externen MCP-Client bereit. Dafür braucht jeder Werkzeugaufruf einen Unterprozess und einen Verbindungsaufbau, die gemessene Abfrage dauerte im Median rund 1,3 Sekunden länger als der direkte Aufruf. Nach den fünf Kriterien erreicht der direkte Aufruf 2,4 Punkte und MCP 2,2. Für die Verbindung zwischen Agent und Adaptern auf einem Host bringt MCP im Proof of Concept also keinen Vorteil, der den Mehraufwand ausgleicht. Die Aufteilung in Adapter mit gemeinsamem Vertrag bleibt davon unberührt, sie trägt die Plattformneutralität auch ohne MCP.
 
-Die LernMAAS-Basisserie und die formalen Serien auf KubeVirt und AWS liefern je drei Aufbaudauern und drei Abbauzeiten für die Referenzumgebung. Die [Gegenüberstellung](#gegenuberstellung-mit-der-ausgangsmessung) zeigt mit dem Agenten einen kürzeren Aufbau und einen längeren Abbau, mit den dort genannten Grenzen bei Infrastruktur und Erfassung. Die Funktionsläufe dokumentieren zusätzlich den Ablauf und die geprüften Fehlerfälle. Die Versuche belegen die Machbarkeit für die Referenzumgebung. Für einen Entscheid über die Ablösung von LernMAAS fehlen unter anderem Erfahrungen mit Klassensätzen und dem Unterrichtsbetrieb.
+Für den Vergleich mit dem heutigen Verfahren liefern die LernMAAS-Basisserie und die formalen Serien je drei Aufbaudauern und drei Abbauzeiten für dieselbe Referenzumgebung. Die [Gegenüberstellung](#gegenuberstellung-mit-der-ausgangsmessung) zeigt mit dem Agenten einen rund sieben Minuten kürzeren Aufbau und einen längeren Abbau, weil der Agent den Abbau auf der Plattform nachprüft. Die Werte gelten mit den dort genannten Grenzen bei Infrastruktur und Erfassung. Die Versuche belegen damit die Machbarkeit für die Referenzumgebung. Ob LernMAAS abgelöst werden soll, lässt sich daraus noch nicht entscheiden, dafür fehlen Erfahrungen mit Klassensätzen und mit dem Unterrichtsbetrieb.
 
 ### 6.1 Übertragbarkeit in den Produktivbetrieb
 
-Die Projektbeschreibung verlangt neben dem Vergleich eine Beurteilung, was vom Proof of Concept in einen produktiven Betrieb übernommen werden könnte. Dieser Abschnitt beurteilt das qualitativ anhand der Zielumgebung, der Zuständigkeiten, von Netzwerk, Zugriff und Speicher, der Sicherheit und der Betriebsprozesse sowie der Grenzen des Versuchs. Grundlage sind die sechs formalen Läufe, die Funktionsprüfungen, der Entwurf der Zuständigkeiten vom 23.11.2026 und die Planung der TBZ für den Ersatz der heutigen TBZ-Cloud. Aus sechs Läufen mit je einer VM lässt sich keine Aussage über Skalierung oder Zuverlässigkeit im Unterrichtsbetrieb ableiten.
+Die Projektbeschreibung verlangt neben dem Vergleich eine Beurteilung, was vom Proof of Concept in einen produktiven Betrieb übernommen werden könnte. Dieser Abschnitt beurteilt das qualitativ, entlang der Fragen, die ein Betrieb stellen würde: Auf welcher Plattform liefe der Agent, wer wäre zuständig, wie kämen Lernende an ihre Umgebungen, wo lägen die Daten, was wäre für die Sicherheit zu regeln, und welche Betriebsprozesse fehlen noch. Grundlage sind die sechs formalen Läufe, die Funktionsprüfungen, der Entwurf der Zuständigkeiten vom 23.11.2026 und die Planung der TBZ für den Ersatz der heutigen TBZ-Cloud. Eine Einschränkung gilt für alles Folgende: Aus sechs Läufen mit je einer VM lässt sich nichts über Skalierung oder Zuverlässigkeit im Unterrichtsbetrieb ableiten.
 
 #### Zielumgebung
 
-Der PoC lief auf `dl380-01` mit MicroK8s, KubeVirt und CDI auf einem einzelnen Knoten. Parallel dazu plant die TBZ den Ersatz der heutigen MAAS-Hardware. Nach dem Stand der Offerten vom 08.12.2026 besteht die beantragte Nachfolgeplattform aus zwei Servern mit je 96 Prozessorkernen, 768 GB Arbeitsspeicher, zwei NVMe-Datenträgern mit 3,84 TB und zwei 10/25-GbE-Anschlüssen, ergänzt um drei Arbeitsstationen für KI-Anwendungen. Die Konfiguration hat die HF-Leitung ausgewählt. Die Ausgabenbewilligung steht aus, und die Konfiguration kann sich bis zur Freigabe ändern. Die Beschaffung selbst ist nicht Teil dieser Arbeit.
+Der PoC lief auf `dl380-01` mit MicroK8s, KubeVirt und CDI auf einem einzelnen Knoten. Parallel dazu plant die TBZ den Ersatz der heutigen MAAS-Hardware. Nach dem Stand der Offerten vom 08.12.2026 besteht die beantragte Nachfolgeplattform aus zwei Servern mit je 96 Prozessorkernen, 768 GB Arbeitsspeicher, zwei NVMe-Datenträgern mit 3,84 TB und zwei 10/25-GbE-Anschlüssen, ergänzt um drei Arbeitsstationen für KI-Anwendungen. Die Konfiguration hat die HF-Leitung ausgewählt, die Ausgabenbewilligung steht noch aus, und bis zur Freigabe kann sich die Konfiguration ändern. Die Beschaffung selbst ist nicht Teil dieser Arbeit, sie ist aber die Plattform, auf der der Agent nach dem PoC laufen müsste.
 
 Die Tabelle ordnet die Bestandteile des PoC danach, was bei einem Wechsel auf diese Plattform unverändert bleibt und was neu zu prüfen wäre.
 
@@ -2564,11 +2589,11 @@ Die Tabelle ordnet die Bestandteile des PoC danach, was bei einem Wechsel auf di
 | Referenz-Lernumgebung und Modulprofile | Teilweise | Modellversion 1.0 bildet Dienste und Modul-Repositories der LernMAAS-Profile nicht ab |
 | Runbook und Schulungsunterlagen | Mit Anpassung | Befehle bleiben gleich, Hostnamen, Adressen und Konfigurationsdateien ändern |
 
-Der grösste Teil des Codes ist unabhängig von der Hardware. Neu zu prüfen wären in erster Linie die Speicherklasse, die Netzwerkanbindung der Gäste und der Betrieb mit mehr als einem Knoten, der im PoC bewusst ausgeschlossen war.
+Der grösste Teil des Codes ist damit unabhängig von der Hardware: Modell, Agent und Werkzeugvertrag könnten unverändert übernommen werden. Neu zu prüfen wären in erster Linie die Speicherklasse, die Netzwerkanbindung der Gäste und der Betrieb mit mehr als einem Knoten, der im PoC bewusst ausgeschlossen war.
 
 #### Zuständigkeiten
 
-Für Aufbau, Übergabe und Betrieb habe ich am 23.11.2026 einen Entwurf der Zuständigkeiten nach RASCI erstellt und Kuno Vogt und Thanam Pangri zur Abstimmung vorgelegt. Er unterscheidet Informatikdienst, HF-Leitung, IT-Abteilungsleitung, ausführende Personen der Weiterbildung, Rektorat, Mittelschul- und Berufsbildungsamt sowie den Diplomanden. Die Tabelle zeigt den Stand für Aufbau, Übergabe und Betrieb.
+Für Aufbau, Übergabe und Betrieb habe ich am 23.11.2026 einen Entwurf der Zuständigkeiten nach RASCI erstellt und Kuno Vogt und Thanam Pangri zur Abstimmung vorgelegt. Er unterscheidet Informatikdienst, HF-Leitung, IT-Abteilungsleitung, ausführende Personen der Weiterbildung, Rektorat, Mittelschul- und Berufsbildungsamt sowie den Diplomanden. Die Tabelle zeigt den Stand für Aufbau, Übergabe und Betrieb, mit R für die Durchführung und A für die Gesamtverantwortung.
 
 | Nr. | Aufgabe | Durchführung (R) | Gesamtverantwortung (A) |
 | --- | --- | --- | --- |
@@ -2586,25 +2611,25 @@ Für Aufbau, Übergabe und Betrieb habe ich am 23.11.2026 einen Entwurf der Zust
 | 19 | Hardwaredefekte, Garantie und Ersatz bearbeiten | offen | offen |
 | 20 | Weiterentwicklung und Dokumentation pflegen | offen | offen |
 
-Zum Zeitpunkt der Abgabe ist für keine Betriebsaufgabe eine Durchführung oder Gesamtverantwortung bestimmt. Die Klärung der Aufgaben, Kompetenzen und Verantwortlichkeiten rund um TBZ-Cloud, Netzwerk und Firewall wird auch im Vorhaben zum Ersatz der TBZ-Cloud als offener Punkt geführt. Das ist kein Befund über den PoC, sondern die wichtigste organisatorische Voraussetzung für eine Übernahme. Ohne benannte Rolle für Bedienung, Support und Pflege des Codes bleibt die Lösung ein Versuch. Der Entwurf bleibt als Grundlage für diesen Entscheid bestehen.
+Zum Zeitpunkt der Abgabe ist für keine einzige Betriebsaufgabe bestimmt, wer sie durchführt oder verantwortet. Dieselbe Klärung der Aufgaben, Kompetenzen und Verantwortlichkeiten rund um TBZ-Cloud, Netzwerk und Firewall wird auch im Vorhaben zum Ersatz der TBZ-Cloud als offener Punkt geführt. Das ist kein Befund über den PoC, aber die wichtigste organisatorische Voraussetzung für eine Übernahme: Ohne eine benannte Rolle für Bedienung, Support und Pflege des Codes bleibt die Lösung ein Versuch, so gut sie technisch auch funktioniert. Der Entwurf bleibt als Grundlage für diesen Entscheid bestehen.
 
 #### Netzwerk und Zugriff
 
-Die Versuche liefen im VLAN 21 des HF-Labors; VLAN 22 ist für die Diplomarbeit reserviert und noch nicht genutzt. Der Fernzugriff erfolgt über WireGuard und SSH mit Schlüssel, der Testdienst ist über NodePort aus dem Verwaltungsnetz erreichbar. Im Vorhaben zum Ersatz der TBZ-Cloud ist vorgesehen, das HF-Labor in getrennte VLANs zu gliedern, die Netzwerkdokumentation nachzuführen, das Netzwerk mit externer Unterstützung neu zu gestalten und je Cloud-Umgebung eine eigene öffentliche IPv4-Adresse zu verwenden, damit Port-Weiterleitungen entfallen.
+Die Versuche liefen im VLAN 21 des HF-Labors, VLAN 22 ist für die Diplomarbeit reserviert und noch nicht genutzt. Der Fernzugriff erfolgt über WireGuard und SSH mit Schlüssel, der Testdienst ist über NodePort aus dem Verwaltungsnetz erreichbar. Das reicht für den automatisierten Nachweis, aber nicht für eine Klasse, die von ihren Laptops auf die Lernumgebungen zugreift. Im Vorhaben zum Ersatz der TBZ-Cloud ist vorgesehen, das HF-Labor in getrennte VLANs zu gliedern, die Netzwerkdokumentation nachzuführen, das Netzwerk mit externer Unterstützung neu zu gestalten und je Cloud-Umgebung eine eigene öffentliche IPv4-Adresse zu verwenden, damit Port-Weiterleitungen entfallen.
 
 Für einen produktiven Betrieb sind offen:
 
 - Der Umzug nach VLAN 22 oder in das neu gestaltete Netz mit angepassten Adressen und erneuter Prüfung von MicroK8s und Fernzugriff.
-- Die Erreichbarkeit der Lernumgebungen für Lernende. NodePort genügt für die automatisierte Prüfung, nicht für Klassen. Der produktionsnahe Weg über Multus mit einer Adresse im Labornetz wurde im PoC bewusst nicht umgesetzt.
+- Die Erreichbarkeit der Lernumgebungen für Lernende. Der produktionsnahe Weg über Multus mit einer Adresse im Labornetz wurde im PoC bewusst nicht umgesetzt, weil er Eingriffe in die Netzwerkkonfiguration des Systems verlangt, das den Fernzugriff trägt.
 - Die Abgrenzung zwischen Netzwerkbetrieb durch den Informatikdienst und Plattformbetrieb, einschliesslich der Eskalation bei Störungen.
 
 #### Speicher
 
-Die Speicherklasse `microk8s-hostpath` bindet Daten an einen Knoten. Der Adapter prüft beim Abbau PV, PVC, Reclaim Policy und das lokale Datenverzeichnis und läuft deshalb auf dem Clusterknoten. Mit zwei Servern wäre entweder ein verteilter Speicher oder eine feste Zuordnung der Lernumgebungen zu einem Knoten nötig. Beides verändert den Speicherabschluss und muss neu geprüft werden. Sicherung und Wiederherstellung der Zustandsdatei, der Konfiguration und allfälliger VM-Daten sind im PoC nicht vorgesehen; eine Lernumgebung wird aus ihrer Definition neu erstellt.
+Die Speicherklasse `microk8s-hostpath` bindet die Daten einer VM an einen Knoten. Deshalb prüft der Adapter beim Abbau PV, PVC, Reclaim Policy und das lokale Datenverzeichnis und muss dafür auf dem Clusterknoten selbst laufen. Mit zwei Servern wäre entweder ein verteilter Speicher oder eine feste Zuordnung jeder Lernumgebung zu einem Knoten nötig. Beides verändert den Speicherabschluss und müsste neu geprüft werden. Sicherung und Wiederherstellung der Zustandsdatei, der Konfiguration und allfälliger VM-Daten sind im PoC nicht vorgesehen, weil eine Lernumgebung jederzeit aus ihrer Definition neu erstellt werden kann.
 
 #### Sicherheit und Berechtigungen
 
-Der PoC enthält Vorkehrungen, die in einen Betrieb übernommen werden können. Beide Adapter richten die VM mit gesperrter Passwortanmeldung und öffentlichem SSH-Schlüssel ein. Der AWS-Adapter verlangt IMDSv2, öffnet HTTP und SSH nur für die Quelladresse des Agentenhosts als `/32` und prüft das erwartete Konto über STS. Der KubeVirt-Adapter ruft `kubectl` als Argumentliste ohne Shell-Auswertung auf und hält keine Clusterzugangsdaten in der Konfiguration. Modell und Konfiguration werden mit einem strikten YAML-Lader geprüft. Der MCP-Statusserver öffnet die Zustandsdatei nur lesend. Zugangsdaten, private Schlüssel und lokale Konfigurationen liegen ausserhalb des Repositorys.
+Der PoC enthält bereits Vorkehrungen, die sich in einen Betrieb übernehmen lassen. Beide Adapter richten die VM mit gesperrter Passwortanmeldung und öffentlichem SSH-Schlüssel ein. Der AWS-Adapter verlangt IMDSv2, öffnet HTTP und SSH nur für die Quelladresse des Agentenhosts als `/32` und prüft über STS, dass er im erwarteten Konto arbeitet. Der KubeVirt-Adapter ruft `kubectl` als Argumentliste ohne Shell-Auswertung auf und hält keine Clusterzugangsdaten in der Konfiguration. Modell und Konfiguration gehen durch einen strikten YAML-Lader, der MCP-Statusserver öffnet die Zustandsdatei nur lesend, und Zugangsdaten, private Schlüssel und lokale Konfigurationen liegen ausserhalb des Repositorys.
 
 Offen für einen Betrieb sind:
 
@@ -2616,11 +2641,11 @@ Offen für einen Betrieb sind:
 
 #### Betriebsprozesse
 
-Monitoring, Updates von MicroK8s, KubeVirt und Abhängigkeiten, Support, Störungsbearbeitung und Kosten haben im PoC keine Lösung und im Entwurf der Zuständigkeiten keine Rolle. Die Statusabfrage des Agenten und der lesende MCP-Server liefern den Zustand einzelner Läufe, kein Monitoring der Plattform. Wer den Code später pflegt, ist nicht bestimmt. Die Pflege wird durch die Komplexität einzelner Funktionen und den fehlenden Linter in der Pipeline erschwert, die im Expertenreview vom 01.12.2026 angesprochen wurden.
+Monitoring, Updates von MicroK8s, KubeVirt und den Python-Abhängigkeiten, Support, Störungsbearbeitung und Kosten haben im PoC keine Lösung und im Entwurf der Zuständigkeiten keine Rolle. Die Statusabfrage des Agenten und der lesende MCP-Server zeigen den Zustand einzelner Läufe, ein Monitoring der Plattform sind sie nicht. Wer den Code später pflegt, ist nicht bestimmt, und die Pflege wird durch die Komplexität einzelner Funktionen und den fehlenden Linter in der Pipeline erschwert, beides Punkte aus dem Expertenreview vom 01.12.2026.
 
 #### Grenzen des Einzel-VM-Versuchs
 
-Die Aussagen dieses Abschnitts stützen sich auf Läufe mit einer VM und auf Funktionsprüfungen mit kleinen Gruppen. Die Tabelle nennt die Grenzen und ihre Folge für eine Übernahme.
+Alle Aussagen dieses Abschnitts stützen sich auf Läufe mit einer VM und auf Funktionsprüfungen mit kleinen Gruppen. Die Tabelle nennt die Grenzen des Versuchs und was sie für eine Übernahme bedeuten.
 
 | Grenze | Auswirkung auf eine Übernahme |
 | --- | --- |
@@ -2631,7 +2656,7 @@ Die Aussagen dieses Abschnitts stützen sich auf Läufe mit einer VM und auf Fun
 | Modellversion 1.0 ohne Dienste und Modul-Repositories | Vollständige Unterrichtsmodule sind nicht abgebildet |
 | Ein Knoten, lokaler Speicher, NodePort | Mehrknotenbetrieb, verteilter Speicher und Gastnetz sind nicht erprobt |
 
-Der PoC zeigt, dass eine Lernumgebung aus einer Definition auf zwei Plattformen erstellt, zurückgesetzt und vollständig abgebaut werden kann. Für eine Übernahme in den Betrieb sind die Zuständigkeiten, das Zielnetz und der Speicher zu entscheiden, bevor technische Anpassungen sinnvoll sind.
+Der PoC zeigt, dass eine Lernumgebung aus einer Definition auf zwei Plattformen erstellt, zurückgesetzt und vollständig abgebaut werden kann. Bevor technische Anpassungen sinnvoll sind, müssen aber drei Dinge entschieden sein: wer zuständig ist, in welchem Netz die Plattform steht und wie der Speicher aufgebaut wird.
 
 #### Beurteilung durch die Experten
 
@@ -2770,12 +2795,12 @@ Die Bestätigung des aktiven Budgetempfängers ist kein Test einer tatsächlich 
 
 ## Hilfsmittel
 
-Ich habe zwei KI-Werkzeuge eingesetzt.
+Für diese Arbeit habe ich zwei KI-Werkzeuge eingesetzt:
 
 - **Claude (Claude Code und Chat):** Entwurf und Überarbeitung von Code und Tests, Prüfung von Änderungen, Aufbereitung meiner Terminalausgaben, Exporte und Bildschirmfotos zu den Nachweisauszügen und Auswertungsnotizen, Formulierung und Überarbeitung der Dokumentation, Schulungsunterlagen und Schulungsseite.
 - **ChatGPT:** Textkorrektur und Formulierungshilfe.
 
-Die Läufe auf LernMAAS, KubeVirt und AWS habe ich selbst durchgeführt. Ich entscheide, welche Vorschläge ich übernehme, und prüfe die Änderungen anhand der Anforderungen und der Tests. Wo ein Nachweis von übermittelten oder gemeldeten Angaben spricht, stammen die Angaben von mir und die Aufbereitung vom Werkzeug.
+Die Läufe auf LernMAAS, KubeVirt und AWS habe ich selbst durchgeführt, und ich entscheide, welche Vorschläge ich übernehme. Jede übernommene Änderung prüfe ich anhand der Anforderungen und der Tests. Wo ein Nachweis von übermittelten oder gemeldeten Angaben spricht, stammen die Angaben von mir und die Aufbereitung vom Werkzeug.
 
 ## Kontakt
 
