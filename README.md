@@ -35,6 +35,7 @@ Die vollständige Projektdokumentation ist auf GitHub Pages verfügbar:
 | [Veröffentlichte Dokumentation](https://cancani.com/diplomarbeit/dokumentation/) | Dieselbe Dokumentation als Website mit Suche und Bildzoom |
 | [Runbook](./docs/runbook.md) | Betriebsunterlage mit Voraussetzungen, Bedienung, Fehlercodes, Wiederaufnahme und Abbau |
 | [Schulungsseite](https://cancani.com/diplomarbeit/schulung/) | Einführung für Lehrpersonen mit Befehlsbaukasten, Grundlage der Schulung vom 03.12.2026 |
+| [Schulungsunterlagen](./docs/schulung/unterlagen/) | Instruktionsplanung, Lernunterlage, Präsentation, Beobachtungs- und Feedbackbogen der Schulung vom 03.12.2026 |
 | [Fachmodell](./modell/lernumgebung-v1.schema.json) | JSON-Schema der plattformneutralen Lernumgebungsdefinition |
 | [Messläufe](./docs/messungen/laeufe/) | Ergebnisse, Zeiten, Laufangaben und Prüfsummen der formalen Serien |
 
@@ -182,6 +183,7 @@ Die Bewertung der MCP-Anbindung nach fünf Kriterien ergab 2,4 Punkte für den d
 │   ├── dokumentation.md        Hauptdokument
 │   ├── index.md
 │   ├── schulung/               Schulungsseite mit Befehlsbaukasten
+│   │   └── unterlagen/         Instruktionsplanung, Lernunterlage, Präsentation, Beobachtungs- und Feedbackbogen
 │   ├── bilder/                 Diagramme, Terminalbilder, Screenshots, Projektmanagement
 │   ├── messungen/              Messprotokolle und Laufordner der formalen Serien
 │   └── nachweise/              Nachweisauszüge mit Prüfsummen
