@@ -33,6 +33,7 @@ Die vollständige Projektdokumentation ist auf GitHub Pages verfügbar:
 | --- | --- |
 | [Dokumentation](./docs/dokumentation.md) | Hauptdokument mit Projektmanagement, Analyse und Konzept, Umsetzung, Tests und Messungen, Diskussion |
 | [Veröffentlichte Dokumentation](https://cancani.com/diplomarbeit/dokumentation/) | Dieselbe Dokumentation als Website mit Suche und Bildzoom |
+| [Runbook](./docs/runbook.md) | Betriebsunterlage mit Voraussetzungen, Bedienung, Fehlercodes, Wiederaufnahme und Abbau |
 | [Schulungsseite](https://cancani.com/diplomarbeit/schulung/) | Einführung für Lehrpersonen mit Befehlsbaukasten, Grundlage der Schulung vom 03.12.2026 |
 | [Fachmodell](./modell/lernumgebung-v1.schema.json) | JSON-Schema der plattformneutralen Lernumgebungsdefinition |
 | [Messläufe](./docs/messungen/laeufe/) | Ergebnisse, Zeiten, Laufangaben und Prüfsummen der formalen Serien |

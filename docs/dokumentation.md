@@ -61,7 +61,7 @@ Die fünf Teilziele stammen aus der bewilligten Projektbeschreibung. Die Tabelle
 
 ### 1.5 Erfolgskriterien des Proof of Concept
 
-Damit die Zieltabelle prüfbar ist, gelten für den Proof of Concept fünf Kriterien:
+Das Auftragsblatt nennt sieben Erfolgskriterien, nach denen der Proof of Concept als erfolgreich gilt. Damit die Zieltabelle prüfbar bleibt, fasse ich sie hier zu fünf Punkten zusammen; die Abnahmematrix im Schlusskapitel prüft alle sieben einzeln gegen die Nachweise:
 
 - Das versionierte Modell beschreibt den festgelegten Testfall. Die Validierung nimmt eine gültige Definition an und weist eine bewusst ungültige Definition mit einer verständlichen Meldung zurück.
 - create, status, reset und delete arbeiten mit einem persistent gespeicherten Zustand. Ein Reset bedeutet vollständiger Abbau und Neuerstellung aus derselben gespeicherten Definition, nicht aus der Datei auf der Festplatte.
@@ -101,7 +101,7 @@ Dieses Kapitel beschreibt, wie die Arbeit geplant und gesteuert wurde: das Vorge
 
 ### 2.1 Vorgehensmodell
 
-Ich teile die Arbeit in drei Abschnitte. Sprint 1 umfasste die LernMAAS-Basisläufe, die manuellen Referenzversuche und den Architekturentwurf. In Sprint 2 setzte ich den Agenten und die Plattformadapter um, in Sprint 3 folgen Messung und Bewertung.
+Ich teile die Arbeit in drei Abschnitte. Sprint 1 umfasste die LernMAAS-Basisläufe, die manuellen Referenzversuche und den Architekturentwurf. In Sprint 2 setzte ich den Agenten und die Plattformadapter um, in Sprint 3 folgten Messung, Bewertung und Abschluss.
 
 Ich führe die Aufgaben im GitHub Project Board. Im Review bespreche ich mit den Experten die gezeigten Ergebnisse und die Prioritäten. In der Retrospektive halte ich fest, was ich an meiner Arbeitsweise ändere. Backlog, Review und Retrospektive lehnen sich an den [Scrum Guide](https://scrumguides.org/scrum-guide.html) an. Die längeren Zeitabschnitte und die Durchführung als Einzelprojekt sind Anpassungen an diese Arbeit.
 
@@ -130,8 +130,6 @@ Planung, Priorisierung und Ablaufsteuerung liegen im Einzelprojekt bei mir. Eine
 #### Ergebnisprüfung und Abnahme
 
 Ich prüfe die Akzeptanzkriterien und dokumentiere den fachlichen Abschluss einer Story mit den zugehörigen Nachweisen. Der Status Done bezeichnet diesen Bearbeitungsstand. Die Beurteilung durch die Experten wird beim Review separat festgehalten.
-
-Für die formale Abnahme sind Zuständigkeit und Form mit Kuno Vogt und Thanam Pangri noch zu klären.
 
 Mit Kuno Vogt bespreche ich den Projektstand im wöchentlichen 1:1. Für Fragen und Ergebnisse, die beide Experten betreffen, haben wir den gemeinsamen Teams-Kanal vereinbart.
 
@@ -298,7 +296,7 @@ Ich bearbeite Aufgaben anhand der Akzeptanzkriterien im Issue. Zu einer technisc
 
 Der [Dokumentationsworkflow](https://github.com/Cancani/diplomarbeit/blob/main/.github/workflows/docs.yaml) prüft Repository-Konsistenz, Tests und den MkDocs-Build. GitHub Pages veröffentlicht die Dokumentation nach erfolgreicher Prüfung.
 
-Der letzte Lauf des Workflows nach dem Commit mit den eingefügten Abbildungen war erfolgreich. Die Übersicht zeigt die beiden Jobs build und deploy mit Status und Dauer.
+Der Lauf vom 10.12.2026 nach dem Commit mit den eingefügten Abbildungen war erfolgreich. Die Übersicht zeigt die beiden Jobs build und deploy mit Status und Dauer.
 
 ![GitHub Actions mit dem erfolgreichen Lauf des Workflows docs.yaml, Jobs build und deploy grün](bilder/screenshots/docs-workflow-lauf.png)
 
@@ -336,9 +334,9 @@ Die Sprintbilanz stellt den geplanten Umfang je Sprint dem fachlichen Stand am 1
 | --- | --- | --- | --- | --- |
 | Sprint 1 | 16 Stories, 38 SP | 15 Stories, 37 SP; US16 nach dem Review abgeschlossen | US05 entfallen, 1 SP | Keine |
 | Sprint 2 | 9 Stories, 35 SP | 9 Stories, 35 SP; dazu US25 mit 5 SP aus Sprint 3 vorgezogen | Keine | Keine |
-| Sprint 3 | 13 Stories, 38 SP | 10 Stories, 30 SP; davon US25 bereits in Sprint 2, US26 bis US33 und US35 in Sprint 3 | Keine | US34 Runbook, US36 Abschluss der Dokumentation und US37 Kolloquium, zusammen 8 SP |
+| Sprint 3 | 13 Stories, 38 SP | 11 Stories, 32 SP; davon US25 bereits in Sprint 2, US26 bis US35 in Sprint 3 | Keine | US36 Abschluss der Dokumentation und US37 Kolloquium, zusammen 6 SP |
 
-Von den 111 geplanten Story Points sind 102 fachlich abgeschlossen, 1 Punkt ist entfallen und 8 Punkte sind bis zur Abgabe und zum Kolloquium offen. Die Schulung US35 hat nach dem zweiten Review mehr Aufwand erhalten, als die ursprünglichen 3 SP abbilden; den Planwert habe ich nicht neu geschätzt.
+Von den 111 geplanten Story Points sind 104 fachlich abgeschlossen, 1 Punkt ist entfallen und 6 Punkte sind bis zur Abgabe und zum Kolloquium offen. Die Schulung US35 hat nach dem zweiten Review mehr Aufwand erhalten, als die ursprünglichen 3 SP abbilden; den Planwert habe ich nicht neu geschätzt.
 
 ### 2.8 Änderungen und Risiken
 
@@ -358,27 +356,17 @@ Technische Entscheide werden im betroffenen Kapitel festgehalten. Änderungen an
 | R10 | Weniger Zeit durch Krankheit oder berufliche Engpässe | 3 | 4 | 12 | Wochenkapazität prüfen. Wenn zwei Wochen lang wesentliche Sprintaufgaben nicht vorankommen, Planung und optionale Ausarbeitung prüfen und den Firmenexperten informieren. | Beobachtet |
 | R11 | Remote-Zugang fällt nach Neustart oder Netzwerkänderung aus | 3 | 4 | 12 | Adressierung und DHCP-Zuordnung abstimmen. Vor Änderungen Konfiguration sichern; anschliessend WireGuard, SSH und Clusterzugang prüfen. | Beobachtet |
 
-Die Werte sind Planungseinschätzungen. Der Ersatzhost reduziert das Ausfallrisiko erst nach einem erfolgreichen eigenen Test. Neue Erkenntnisse und ihre Auswirkungen werden nachgeführt.
+Die Werte sind Planungseinschätzungen. Der Ersatzhost wurde in der Arbeit nicht gebraucht; sein eigener Referenzlauf steht aus.
 
 R04 führt das signierte Auftragsblatt ohne Zahlenwert als mittleres Risiko. In der ersten Bewertung dieser Dokumentation hatte ich es mit dem Wert 8 eingestuft. Vor Sprint 1 konnte ich den Zugang zu den Zielsystemen verifizieren, der Fernzugang, der Clusterzugang und das AWS-Konto standen bereit. Das Risiko ist damit entschärft und bleibt mit tiefem Wert in der Tabelle, weil es im Auftragsblatt enthalten ist.
 
-R03 ist eingetreten. Der Umfang hat die verfügbare Zeit überschritten, und die vorgesehene Behandlung wurde angewendet. Der Scope-Freeze gilt seit dem 04.12.2026. Seither sind Agent, Adapter, Modell und Prozessschutz unverändert, die letzte Funktionsänderung ist vom 29.11.2026. Danach kamen nur das Messwerkzeug für die formalen Serien mit seinen Tests und am 11.12.2026 das Aufräumen nicht mehr benötigter Skripte und Tests dazu. Die Vorschläge aus dem Schulungsfeedback, die eine Änderung am Agenten bedeuten würden, sind zurückgestellt. Gekürzt wurden das Wochenjournal US05 und der Netzwerkweg über Multus mit einer Adresse im Labornetz, der für den Proof of Concept verworfen ist und im Ausblick als produktionsnaher Weg behandelt wird. Die Schulung US35 wurde nach dem zweiten Review von einer optionalen Einführung zu einer verbindlichen Durchführung mit Feedbackauswertung, ohne dass ich den zusätzlichen Aufwand neu geschätzt habe. Der Kernumfang und die Abgabe am 18.12.2026 bleiben bestehen.
+R03 ist eingetreten. Der Umfang hat die verfügbare Zeit überschritten, und die vorgesehene Behandlung wurde angewendet. Der Scope-Freeze gilt seit dem 04.12.2026. Seither sind Agent, Adapter, Modell und Prozessschutz unverändert, die letzte Funktionsänderung ist vom 29.11.2026. Danach kamen nur das Messwerkzeug für die formalen Serien mit seinen Tests und am 11.12.2026 das Aufräumen nicht mehr benötigter Skripte und Tests dazu. Die Vorschläge aus dem Schulungsfeedback, die eine Änderung am Agenten bedeuten würden, sind zurückgestellt. Gekürzt wurden das Wochenjournal US05 und der Netzwerkweg über Multus mit einer Adresse im Labornetz, der für den Proof of Concept verworfen ist und im Ausblick als produktionsnaher Weg behandelt wird. Der Kernumfang und die Abgabe am 18.12.2026 bleiben bestehen.
 
 Die Risikomatrix stellt die aktuelle Bewertung aller elf Risiken dar. R03 ist als eingetreten markiert, der Pfeil bei R04 führt von der ersten Bewertung mit dem Wert 8 zum heutigen Wert 3.
 
 ![Risikomatrix mit allen elf Risiken, R03 eingetreten, R04 seit der ersten Bewertung gesunken](bilder/projektmanagement/risikomatrix.png)
 
 <small id="abb-05"><em>Abbildung 5: Risikomatrix mit Stand der elf Risiken</em></small>
-
-Für die weitere Planung sind folgende Entwicklungen relevant:
-
-| Entwicklung | Auswirkung auf die Steuerung |
-| --- | --- |
-| AWS-Smoke-Test erfolgreich | Der praktische Zugriff für die Referenz-VM ist belegt. Quotas, Zugang und Kosten sind bei späteren Läufen weiterhin zu beachten; die Lab-Gültigkeit bleibt unbekannt. |
-| Budget und Benachrichtigung eingerichtet | Kostenwarnungen sind vorbereitet. Sie ersetzen den vollständigen Abbau und die laufende Kostenkontrolle nicht. |
-| Reviewtermine fest vereinbart | Für die Reviews bestehen konkrete Termine. Ein späterer Ausfall oder eine Verschiebung bleibt möglich. |
-| US17 und US18 vorgezogen | Acht Punkte aus Sprint 2 sind bereits abgeschlossen. Der verbleibende Umfang und die ursprüngliche Zuordnung werden getrennt ausgewiesen. |
-| US05 entfallen | Die ursprüngliche Planung bleibt sichtbar. Laufende Ergebnisse und Entscheidungen werden über die Ablagen aus Kapitel 2.7 nachgeführt. |
 
 ### 2.9 Wirtschaftliche Betrachtung
 
@@ -426,7 +414,7 @@ Beim Ressourcenbedarf unterscheiden sich die Verfahren nicht in der Menge, sonde
 
 **Skalierbarkeit im Betrieb**
 
-Massgebend für die Skalierung ist nicht die Umgebung des Proof of Concept, sondern der Betrieb, den die TBZ auf der Nachfolgeplattform führen würde. Eine Klassenumgebung umfasst im Mittel 24 Maschinen; mit den Modulprofilen von 1 bis 4 Kernen und 2 bis 7,5 GiB Arbeitsspeicher belegt sie zwischen 24 und 96 Kernen und zwischen 48 und 180 GiB Arbeitsspeicher. Zwei Server mit je 96 Kernen und 768 GB tragen damit mehrere Klassen gleichzeitig, bei Kernen mit der üblichen Überbuchung. Die Grenze von 30 Läufen je Zustandsdatenbank ist eine Festlegung des Proof of Concept und keine Eigenschaft der Plattform; für den Betrieb mit mehreren Klassen müsste sie nach einem Lastversuch neu gesetzt werden, der bisher fehlt. Auf AWS würde die TBZ ein reguläres Konto verwenden; dort skaliert die Bereitstellung über die Kontingente des Kontos, und die Kosten wachsen linear mit Maschinen und Stunden. Mehr Klassen je Semester verkürzen die Amortisation proportional, weil der Entwicklungsaufwand nicht mit der Zahl der Bereitstellungen wächst.
+Massgebend für die Skalierung ist nicht die Umgebung des Proof of Concept, sondern der Betrieb, den die TBZ auf der Nachfolgeplattform führen würde. Eine Klassenumgebung umfasst im Mittel 24 Maschinen; mit den Modulprofilen von 1 bis 4 Kernen und 2 bis 7,5 GiB Arbeitsspeicher belegt sie zwischen 24 und 96 Kernen und zwischen 48 und 180 GiB Arbeitsspeicher. Zwei Server mit je 96 Kernen und 768 GB tragen damit mehrere Klassen gleichzeitig, bei Kernen mit der üblichen Überbuchung. Die Grenze von 30 Läufen je Zustandsdatenbank ist eine Festlegung des Proof of Concept und keine Eigenschaft der Plattform; für den Betrieb mit mehreren Klassen müsste sie nach einem Lastversuch neu gesetzt werden, der in dieser Arbeit nicht durchgeführt wurde. Auf AWS würde die TBZ ein reguläres Konto verwenden; dort skaliert die Bereitstellung über die Kontingente des Kontos, und die Kosten wachsen linear mit Maschinen und Stunden. Mehr Klassen je Semester verkürzen die Amortisation proportional, weil der Entwicklungsaufwand nicht mit der Zahl der Bereitstellungen wächst.
 
 **Sicht der Beteiligten**
 
@@ -547,7 +535,7 @@ US05 entfällt und erhält keinen Zeitbalken, US17 und US18 sind aus Sprint 2 vo
     | Review 1 mit den Experten | 23.10.2026 | 23.10.2026 |
     | [US16](https://github.com/Cancani/diplomarbeit/issues/17), Rückmeldungen und Abschlussprüfung | 24.10.2026 | 25.10.2026 |
 
-##### Bisheriger Bearbeitungsstand
+##### Bearbeitungsstand vor dem ersten Review
 
 | Bereich | Erreichtes Ergebnis |
 | --- | --- |
@@ -556,7 +544,7 @@ US05 entfällt und erhält keinen Zeitbalken, US17 und US18 sind aus Sprint 2 vo
 | KubeVirt-Referenzlauf | VM erstellt, HTTP und SSH erfolgreich geprüft und Testressourcen entfernt; US38 abgeschlossen |
 | Vergleichsbasis | Drei LernMAAS-Basisläufe vom 07.10.2026 erfolgreich; Erfassung der Bedienung bei den Ergebnissen beschrieben |
 | AWS | Smoke-Test erfolgreich; Budget, Preisabschätzung und Ressourcenabbau dokumentiert |
-| Architektur | Systemkontext, Komponentensicht und vier ADRs vorhanden |
+| Architektur | Systemkontext, Komponentensicht und die vier ADRs aus Erhebung und Cloud-Auswahl (ADR-001 bis ADR-004) vorhanden |
 | Vorgezogene Arbeiten | Fachmodell und Modellprüfung mit JSON-Schema aus US17 und US18 umgesetzt |
 
 Vor dem Review waren 14 der ursprünglichen Sprint-1-Stories fachlich abgeschlossen, US05 war entfallen und US16 in Bearbeitung. Die abgebildete Milestone-Detailansicht zeigt entsprechend einen offenen und 15 geschlossene Issues, im Board steht US16 auf In Progress. Die geschlossene US05 zählt nicht als fachlich erbrachte Leistung.
@@ -627,7 +615,7 @@ Als betrieblicher Hintergrund wurde die angestrebte Ablösung der bestehenden lo
 
 #### Sprint 2 Planung
 
-**Zeitraum:** 19.10. bis 15.11.2026. Das zweite Review findet am 18.11.2026 statt.
+**Zeitraum:** 19.10. bis 15.11.2026. Das zweite Review fand am 18.11.2026 statt.
 
 **Sprintziel:** Den vollständigen Lebenszyklus auf KubeVirt mit dem Agenten umsetzen und dieselbe Referenzdefinition auf AWS erproben.
 
@@ -695,7 +683,7 @@ gantt
 
 ##### Was gut funktioniert hat
 
-Den Projektstand habe ich im wöchentlichen 1:1 mit Kuno besprochen. Für den gemeinsamen Teams-Kanal gab es in Sprint 2 keine offenen Fragen, eine zusätzliche Zwischenrückmeldung war deshalb nicht nötig.
+Den Projektstand habe ich im wöchentlichen 1:1 mit Kuno Vogt besprochen. Für den gemeinsamen Teams-Kanal gab es in Sprint 2 keine offenen Fragen, eine zusätzliche Zwischenrückmeldung war deshalb nicht nötig.
 
 Für die Funktionsprüfungen auf KubeVirt und AWS habe ich dieselbe Referenzdefinition verwendet.
 
@@ -733,9 +721,9 @@ Die Experten beurteilten die Präsentation und das strukturierte Vorgehen sehr p
 
 **Zeitraum:** 16.11. bis 18.12.2026.
 
-**Sprintziel:** Die Referenzumgebung auf beiden Plattformen vollständig prüfen, die Ergebnisse mit dem bisherigen Verfahren vergleichen, die MCP-Architektur bewerten und die Abgabe abschliessen. Die Bedienung wird anhand der Reviewrückmeldungen und einer praktischen Schulung verbessert.
+**Sprintziel:** Die Referenzumgebung auf beiden Plattformen vollständig prüfen, die Ergebnisse mit dem heutigen Verfahren vergleichen, die MCP-Architektur bewerten und die Abgabe abschliessen. Die Bedienung wird anhand der Reviewrückmeldungen und einer praktischen Schulung verbessert.
 
-Der ursprüngliche Sprint-3-Backlog umfasst 13 Stories mit 38 SP. US25 wurde vorgezogen und ist bei den Ergebnissen von Sprint 2 beschrieben. Nach dem zweiten Review wird die Planung um die verbindliche Durchführung der Schulung und die Besprechung der schulischen Vorgaben ergänzt. Die folgende Tabelle hält den ursprünglichen Planstand fest; die anschliessenden Arbeitspakete beschreiben die Ergänzungen aus dem Review. Die [Plantermine](https://github.com/users/Cancani/projects/7/views/2) stehen im Projektboard.
+Der ursprüngliche Sprint-3-Backlog umfasst 13 Stories mit 38 SP. US25 wurde vorgezogen und ist bei den Ergebnissen von Sprint 2 beschrieben. Nach dem zweiten Review wurde die Planung um die verbindliche Durchführung der Schulung und die Besprechung der schulischen Vorgaben ergänzt. Die folgende Tabelle hält den ursprünglichen Planstand fest; die anschliessenden Arbeitspakete beschreiben die Ergänzungen aus dem Review. Die [Plantermine](https://github.com/users/Cancani/projects/7/views/2) stehen im Projektboard.
 
 | User Story | Aufgabe | SP |
 | --- | --- | --- |
@@ -771,12 +759,12 @@ Die Rückmeldungen zur Bedienung aus dem zweiten Review habe ich vor der Schulun
 
 | Rückmeldung | Umsetzung | Beschrieben in |
 | --- | --- | --- |
-| Bedienung der CLI | `status` ohne `--name` listet die vorhandenen Lernumgebungen mit Plattform, gespeichertem Zustand und letzter Änderung. Mit `--name` folgt der aktuelle Status einer einzelnen Lernumgebung. Die Übersicht ist nach Namen geordnet. Die Plattform wird nur beim Erstellen angegeben; die übrigen Befehle lesen sie aus dem gespeicherten Lauf. | Kapitel 4.3 und 4.8 |
-| Kennungen und VM-Anzahl | Die Laufkennung wird in der CLI als frei gewählter Name mit `--name` angegeben. Die Hilfe erklärt Name, Operationskennung und `--count`. Die Beispielbefehle kommen ohne Operationskennung aus; sie wird nur angegeben, um einen unterbrochenen Auftrag fortzusetzen. Mit `--count` gelten `status`, `reset` und `delete` für die ganze Gruppe. Die Aufträge einer Gruppe teilen eine Operationskennung, und beim Grundnamen ohne Nummer nennt die Meldung die vorhandenen Maschinen und die passende Anzahl. | Kapitel 4.3 und 4.8 |
-| Statusausgabe | Die Statusansicht nennt die Zahl der virtuellen Maschinen getrennt von den zugehörigen Ressourcen und gliedert diese nach Ausführung, Speicher und Netzwerk. | Kapitel 4.3 |
-| MCP und Programmaufruf | Der Start über `python -m agent`, die Stationen eines Befehls und die beiden MCP-Verbindungen sind beschrieben. Die Hilfe zeigt den Programmnamen und Beispielbefehle. | Kapitel 4.3 und 4.10 |
+| Bedienung der CLI | `status` ohne `--name` listet die vorhandenen Lernumgebungen mit Plattform, gespeichertem Zustand und letzter Änderung. Mit `--name` folgt der aktuelle Status einer einzelnen Lernumgebung. Die Übersicht ist nach Namen geordnet. Die Plattform wird nur beim Erstellen angegeben; die übrigen Befehle lesen sie aus dem gespeicherten Lauf. | [Agent und Kommandozeile](#43-agent-und-kommandozeile), [Bedienung auf der lokalen Plattform](#48-bedienung-auf-der-lokalen-plattform) |
+| Kennungen und VM-Anzahl | Die Laufkennung wird in der CLI als frei gewählter Name mit `--name` angegeben. Die Hilfe erklärt Name, Operationskennung und `--count`. Die Beispielbefehle kommen ohne Operationskennung aus; sie wird nur angegeben, um einen unterbrochenen Auftrag fortzusetzen. Mit `--count` gelten `status`, `reset` und `delete` für die ganze Gruppe. Die Aufträge einer Gruppe teilen eine Operationskennung, und beim Grundnamen ohne Nummer nennt die Meldung die vorhandenen Maschinen und die passende Anzahl. | [Agent und Kommandozeile](#43-agent-und-kommandozeile), [Bedienung auf der lokalen Plattform](#48-bedienung-auf-der-lokalen-plattform) |
+| Statusausgabe | Die Statusansicht nennt die Zahl der virtuellen Maschinen getrennt von den zugehörigen Ressourcen und gliedert diese nach Ausführung, Speicher und Netzwerk. | [Agent und Kommandozeile](#43-agent-und-kommandozeile) |
+| MCP und Programmaufruf | Der Start über `python -m agent`, die Stationen eines Befehls und die beiden MCP-Verbindungen sind beschrieben. Die Hilfe zeigt den Programmnamen und Beispielbefehle. | [Agent und Kommandozeile](#43-agent-und-kommandozeile), [Lesender Statuszugriff](#410-lesender-statuszugriff) |
 
-Die automatisierten Tests decken die Übersicht, die getrennte Zählung, die Gruppenbefehle und die Hilfe ab. Die vollständige JSON-Ausgabe der Statusabfrage einer einzelnen Lernumgebung bleibt unverändert. Nach den Anpassungen habe ich Erstellung, Reset, Abbau, Abbruch und Wiederaufnahme auf KubeVirt und AWS erneut geprüft, für einzelne Lernumgebungen und für Gruppen. Die Ergebnisse stehen in den Kapiteln 5.5 und 5.6. Die Schulung ist durchgeführt, ihr Ergebnis steht im folgenden Abschnitt. Die RASCI-Abstimmung und die formalen Messserien sind noch offen.
+Die automatisierten Tests decken die Übersicht, die getrennte Zählung, die Gruppenbefehle und die Hilfe ab. Die vollständige JSON-Ausgabe der Statusabfrage einer einzelnen Lernumgebung bleibt unverändert. Nach den Anpassungen habe ich Erstellung, Reset, Abbau, Abbruch und Wiederaufnahme auf KubeVirt und AWS erneut geprüft, für einzelne Lernumgebungen und für Gruppen. Die Ergebnisse stehen in den Funktionsprüfungen [lokal](#55-funktionsprufung-des-lokalen-agenten) und [auf AWS](#56-funktionsprufung-des-aws-agenten). Die Schulung ist durchgeführt, ihr Ergebnis steht im folgenden Abschnitt. Die formalen Messserien folgten am 06.12.2026 und stehen im Kapitel [Formale PoC-Serien](#57-formale-poc-serien).
 
 ##### Schulung und Feedbackrückfluss
 
@@ -793,7 +781,7 @@ Beide Experten waren vor Ort und haben Rückmeldung gegeben, Thanam Pangri schri
 
 Die Kritik betrifft den Einstieg, das Tempo und das didaktische Vorgehen. Laut den schriftlichen Rückmeldungen war die Ausgangslage nicht erklärt: ob vorher etwas installiert werden muss, wo der Agent läuft und an welchem Ort die Arbeit beginnt. Für das Vormachen und Nachmachen sollte der Trainer eine eigene Maschine haben, und Fragen zum Vorgehen bei Problemen sollen als Fallbeispiel gestellt werden. Auf der Schulungsseite war der Zweck von `--parallel` ungenau erklärt. Kuno Vogt merkte an, dass ich die Präsentation zu schnell gehalten und zu wenig gewartet habe, wenn die Lehrperson etwas nicht wusste. Sie soll die Schritte in Ruhe selbst ausführen können. Die übrigen Fragen und Vorschläge stehen in der Tabelle.
 
-Keine Rückmeldung meldet einen Fehler des Agenten. Am Code ändert sich deshalb nichts, der Scope-Freeze gilt seit dem 04.12.2026. Die Tabelle nennt zu den Rückmeldungen den Entscheid und die Begründung.
+Keine Rückmeldung meldet einen Fehler des Agenten. Am Code ändert sich deshalb nichts. Die Tabelle nennt zu den Rückmeldungen den Entscheid und die Begründung.
 
 | Rückmeldung | Entscheid | Begründung |
 | --- | --- | --- |
@@ -819,7 +807,7 @@ Der ergänzte Abschnitt «Ausgangslage» steht am Anfang der Schulungsseite. Er 
 <small id="abb-15"><em>Abbildung 15: Abschnitt Ausgangslage der Schulungsseite nach dem Schulungsfeedback</em></small>
 
 
-US35 ist damit von einer optionalen Einführung zu einer verbindlichen Schulung mit Feedbackauswertung geworden. Die ursprüngliche Schätzung von 38 SP bleibt als Planstand bestehen; den ergänzten Aufwand habe ich nicht neu bewertet. Der Scope-Freeze gilt seit dem 04.12.2026, die Abgabe bleibt am 18.12.2026.
+US35 ist damit von einer optionalen Einführung zu einer verbindlichen Schulung mit Feedbackauswertung geworden. Die ursprüngliche Schätzung von 3 SP für US35 bleibt als Planstand bestehen; den ergänzten Aufwand habe ich nicht neu bewertet.
 
 ##### Stand vor dem dritten Review
 
@@ -853,7 +841,7 @@ Die Systemaufnahme ergab folgende Werte:
 | Terra | `kvcontrol` | Intel Core i7-9700T, 8 Kerne | 15 GB, davon 12 GB frei | 238 GB NVMe, davon 184 GB frei | Zweitsystem und Ausweichumgebung |
 | Terra, vier weitere | noch nicht in Betrieb genommen | | | | Reserve, im Proof of Concept nicht benötigt |
 
-Beide Systeme liefen bei der Erhebung unter Ubuntu 24.04.4 LTS. Der praktische Einzel-VM-Nachweis erfolgte auf `dl380-01`. Das Auftragsblatt nennt die fünf Terra-Rechner als vorhandene Hardware. Der Proof of Concept ist auf eine VM je Lauf und einen Einzelknoten begrenzt, und ein Mehrknoten-Cluster ist in der Projektbeschreibung dem Ausblick zugeordnet. Der DL380 deckte den Bedarf mit grosser Reserve, die Terra-Rechner wurden für den Auftrag deshalb nicht gebraucht. Ein Terra dient als Ausweichsystem, die vier übrigen bleiben Reserve, ihre spätere Adressierung steht im folgenden Abschnitt zu Zugang und Netzwerk.
+Beide Systeme liefen bei der Erhebung unter Ubuntu 24.04.4 LTS. Der praktische Einzel-VM-Nachweis erfolgte auf `dl380-01`. Das Auftragsblatt nennt die fünf Terra-Rechner als vorhandene Hardware. Der Proof of Concept ist auf eine VM je Lauf und einen Einzelknoten begrenzt, und ein Mehrknoten-Cluster ist in der Projektbeschreibung dem Ausblick zugeordnet. Der DL380 deckte den Bedarf mit grosser Reserve, die Terra-Rechner wurden für den Auftrag deshalb nicht gebraucht. Ein Terra dient als Ausweichsystem, die vier übrigen bleiben Reserve, ihre Adressierung steht im folgenden Abschnitt zu Zugang und Netzwerk.
 
 #### 3.1.2 Zugang und Netzwerk
 
@@ -868,7 +856,7 @@ Die Geräte stehen im HF-Labor AU70-U069a und sind am Switch `nau-as-u70-01` im 
 | `terra-03` | `10.0.21.228` | DHCP mit Reservation | Zusätzlicher Testrechner, Reserve |
 | `terra-04` | `10.0.21.231` | DHCP mit Reservation | Zusätzlicher Testrechner, Reserve |
 
-Die vier zusätzlichen Terra-Rechner sind im Netzwerkanhang als Worker bezeichnet. Für diese Arbeit ist bisher ihre Adressierung erfasst; eine Einbindung in den KubeVirt-Zielcluster wurde nicht verifiziert.
+Die vier zusätzlichen Terra-Rechner sind im Netzwerkanhang als Worker bezeichnet. Für diese Arbeit habe ich ihre Adressierung erfasst; eine Einbindung in den KubeVirt-Zielcluster wurde nicht verifiziert.
 
 Die DHCP-Reservationen berücksichtigen die Client-ID der Geräte. Die beiden Steuerknoten verwenden zusätzlich statische Adressen, damit ihre lokale Konfiguration nicht von einer abweichenden DHCP-Zuordnung abhängt. DHCP kann ebenfalls stabile Adressen liefern, wenn Client-Kennung und Reservation übereinstimmen. Netplan unterscheidet beim networkd-Backend zwischen der MAC-Adresse und einer aus IAID und DUID gebildeten Kennung; siehe [Netplan-Referenz](https://netplan.readthedocs.io/en/stable/netplan-yaml/).
 
@@ -894,7 +882,7 @@ Auf dem Zielsystem lief bei Projektbeginn bereits eine vollständige Plattform.
 | Laufende virtuelle Maschinen | keine |
 | Fachliche Arbeitslasten | keine Test-VMs; die bestehende PVC `default/data-claim` mit PV `rwm-volume` gehört zur Basis und wird nicht entfernt |
 
-Nicht vorhanden sind ein Ingress-Controller und ein Load-Balancer. Die Erreichbarkeit von Diensten muss deshalb über andere Mechanismen gelöst werden, siehe ADR-002.
+Nicht vorhanden sind ein Ingress-Controller und ein Load-Balancer. Die Erreichbarkeit von Diensten muss deshalb über andere Mechanismen gelöst werden, siehe [ADR-002](#adr-002-nodeport-fur-die-erreichbarkeit-des-testdienstes).
 
 #### 3.1.4 Zweitsystem kvcontrol
 
@@ -1078,7 +1066,7 @@ Die drei Profile unterscheiden sich bei Arbeitsspeicher, Datenträgergrösse und
 | Dienst | HTTP, Gastport 8080 | Status 200 und Antwort `lernumgebung bereit`, abschliessender Zeilenumbruch zulässig |
 | Nutzbarkeit | VM läuft und Dienstprüfung erfolgreich | Externe Adresse und Port sind plattformspezifisch |
 
-Der erste KubeVirt-Versuch verwendete 2 GiB RAM und 10 GiB Datenträger. Der erfolgreiche Referenzlauf verwendete bereits 12 GiB und den gemeinsamen HTTP-Antwortinhalt `lernumgebung bereit`. Die Vergleichsläufe verwenden ebenfalls den festgelegten Systemdatenträger von 12 GiB. Bei EC2 sind CPU und RAM an Instanztypen gebunden. Der AWS-Adapter lässt nur den Instanztyp `t3.small` mit 2 vCPU und 2048 MiB zu und protokolliert dessen tatsächliche Kapazitäten. Diese Begrenzung dient der Kostenkontrolle im Learner Lab: Ein einziger kleiner Instanztyp hält den Preis je Lauf planbar und schliesst aus, dass eine Definition mit grossen Werten eine teure Instanz startet. Die Profile m239 und m254 passen in diese Grenze, m426 mit 3584 MiB Arbeitsspeicher wird auf AWS abgewiesen und ist nur auf KubeVirt vorgesehen. Für MAAS werden die Einheiten des verwendeten API-Aufrufs vor der Messung geprüft. Ungültige oder nicht unterstützte Anforderungen werden vor der Bereitstellung abgewiesen.
+Der erste KubeVirt-Versuch verwendete 2 GiB RAM und 10 GiB Datenträger. Der erfolgreiche Referenzlauf verwendete bereits 12 GiB und den gemeinsamen HTTP-Antwortinhalt `lernumgebung bereit`. Die Vergleichsläufe verwenden ebenfalls den festgelegten Systemdatenträger von 12 GiB. Bei EC2 sind CPU und RAM an Instanztypen gebunden. Der AWS-Adapter lässt nur den Instanztyp `t3.small` mit 2 vCPU und 2048 MiB zu und protokolliert dessen tatsächliche Kapazitäten. Diese Begrenzung dient der Kostenkontrolle im Learner Lab: Ein einziger kleiner Instanztyp hält den Preis je Lauf planbar und schliesst aus, dass eine Definition mit grossen Werten eine teure Instanz startet. Die Profile m239 und m254 passen in diese Grenze, m426 mit 3584 MiB Arbeitsspeicher wird auf AWS abgewiesen und ist nur auf KubeVirt vorgesehen. Für MAAS wurden die Einheiten des verwendeten API-Aufrufs vor der Messung geprüft. Ungültige oder nicht unterstützte Anforderungen werden vor der Bereitstellung abgewiesen.
 
 NFS, Samba, Docker, Kubernetes innerhalb der Gast-VM und die Modul-Repositories werden nicht übernommen. Ihre bestehende Einbindung würde zusätzlichen Konfigurationsaufwand erzeugen, der für den Lebenszyklusnachweis nicht nötig ist. Diese Dienste wären grundsätzlich auch in der Cloud möglich.
 
@@ -1167,7 +1155,7 @@ Die Angaben zu den Lab-Bedingungen stammen aus der bereitgestellten Readme. Im p
 
 Beim ersten CLI-Aufruf wurde die Infrastrukturrolle des Webterminals verwendet. Ein eigenes Zugangsprofil und die Prüfung der Konto-ID stellten anschliessend den richtigen Zugang sicher. Temporäre Zugangsdaten und private SSH-Schlüssel sind ausserhalb der veröffentlichten Nachweise abgelegt.
 
-Das konkrete Ablaufdatum des Lab-Zugangs beziehungsweise Guthabens ist nicht bekannt. Sitzungstimer und Kostenbudget geben darüber keine Auskunft. Dieser Prüfstand ist in US14 und US15 festgehalten. Beide Stories sind abgeschlossen.
+Das konkrete Ablaufdatum des Lab-Zugangs beziehungsweise Guthabens ist nicht bekannt. Sitzungstimer und Kostenbudget geben darüber keine Auskunft. Dieser Stand der Prüfung ist in US14 und US15 festgehalten. Beide Stories sind abgeschlossen.
 
 #### 3.6.3 Budgetwarnungen und Kostenstand
 
@@ -1217,7 +1205,7 @@ Für die CHF-Einordnung dient das auf dem [SNB-Datenportal](https://data.snb.ch/
 
 Die Schätzung umfasst EC2, Basisleistung des Datenträgers und eine öffentliche IPv4-Adresse während der angenommenen Laufzeit. Zusätzliche CPU-Surplus-Credits, IOPS, Durchsatzoptionen, S3, weiterer Datenverkehr, Steuern und andere Dienste sind nicht eingerechnet. Sie setzt einen zeitnahen vollständigen Abbau voraus und wird nicht als gemessener Preis des Smoke-Tests verwendet.
 
-Das Lab-Budget von USD 50 entspricht mit dieser Rechenbasis CHF 40,39. Das private Limit bleibt CHF 50. Für die weitere Umsetzung sind der laufende Kostenstand und die tatsächlich erzeugten Ressourcen massgeblich.
+Das Lab-Budget von USD 50 entspricht mit dieser Rechenbasis CHF 40,39. Das private Limit bleibt CHF 50. Den Kostenstand am Ende der Arbeit nennt das Kapitel [Zielerreichung](#budget-aufwand-und-risiken).
 
 ### 3.7 Zielarchitektur
 
@@ -1301,7 +1289,7 @@ Verglichen werden die verstrichene Zeit bis zur HTTP-Bereitschaft und die Zeit f
 
 #### Vergleich der MCP-Anbindung
 
-Der Vergleich setzt denselben Provider-Code und dieselben Eingaben voraus. Ein Weg ruft den Provider direkt aus Python auf, der andere über MCP. Die folgenden Kriterien bestimmen, welche Unterschiede der Vergleich erfasst.
+Der Vergleich setzt denselben Provider-Code und dieselben Eingaben voraus. Ein Weg ruft den Provider direkt aus Python auf, der andere über MCP. Mit Provider bezeichne ich den Python-Code eines Adapters, der die Plattformaufrufe ausführt; der Adapter ist der MCP-Prozess um diesen Code. Die folgenden Kriterien bestimmen, welche Unterschiede der Vergleich erfasst.
 
 | Kriterium | Gewicht | Leitfrage |
 | --- | ---: | --- |
@@ -1832,7 +1820,7 @@ Automatisierte Modelltests prüfen Pflichtfelder, Mindestkapazitäten, Datentype
 
 ### 4.3 Agent und Kommandozeile
 
-Der Agent ist das Stück, das alles zusammenhält: Er prüft das Modell, führt den Zustand und ruft den Plattformadapter auf. Der Einstieg erfolgt über `python -m agent`, die Lebenszyklussteuerung liegt in `agent/lebenszyklus.py`, und die CLI nimmt die Argumente entgegen und gibt Ergebnisse und Fehler zurück. Beide Plattformen bieten dieselben fünf Operationen an, nur die erzeugten Ressourcen unterscheiden sich:
+Der Agent ist der Teil, der alles zusammenhält: Er prüft das Modell, führt den Zustand und ruft den Plattformadapter auf. Der Einstieg erfolgt über `python -m agent`, die Lebenszyklussteuerung liegt in `agent/lebenszyklus.py`, und die CLI nimmt die Argumente entgegen und gibt Ergebnisse und Fehler zurück. Vier Befehle steuern den Lebenszyklus, der fünfte, `platform-status`, liest nur den Zustand der Plattform. Beide Plattformen bieten dieselben fünf Operationen an, nur die erzeugten Ressourcen unterscheiden sich:
 
 | Operation | KubeVirt | AWS EC2 |
 | --- | --- | --- |
@@ -1861,7 +1849,7 @@ Der Code ist in folgende Bestandteile gegliedert:
 Ein Befehl durchläuft immer dieselben Stationen:
 
 1. **CLI:** `agent/cli.py` liest Befehl und Optionen und lädt die Konfiguration.
-2. **Zustand:** `agent/zustand.py` speichert Modell, Auftrag und Ressourcen in einer SQLite-Datei. SQLite ist eine Datenbank in einer einzelnen Datei und benötigt keinen eigenen Server.
+2. **Zustand:** `agent/zustand.py` speichert Modell, Auftrag und Ressourcen in einer SQLite-Datei.
 3. **Adapter:** `agent/mcp_client.py` startet den Adapter der gewählten Plattform als eigenen Prozess und ruft dessen Werkzeuge über MCP auf.
 4. **Ausgabe:** `agent/ausgabe.py` zeigt Fortschritt und Ergebnis.
 
@@ -2035,7 +2023,7 @@ Die Quota schützt den lokalen Namespace auch bei konkurrierenden API-Aufrufen, 
 
 ### 4.5 MCP-Vertrag und Adapterkommunikation
 
-Agent und Adapter sind getrennte Programme. Der Agent startet den konfigurierten Adapter als lokalen Unterprozess und spricht mit ihm über MCP mit stdio, also über Standardein- und Standardausgabe des Prozesses. Für jeden Werkzeugaufruf werden Verbindung und Prozess im SDK-Kontext verwaltet. stdout ist dem Protokoll vorbehalten, Diagnosen werden davon getrennt ausgegeben, sonst würden sie die Protokollnachrichten stören. Der KubeVirt-Provider führt die Kubernetes-Aufrufe aus, der AWS-Adapter ruft EC2 und STS über Boto3 auf, und für beide verwendet der Agent denselben MCP-Client.
+Agent und Adapter sind getrennte Programme. Der Agent startet den konfigurierten Adapter als lokalen Unterprozess und spricht mit ihm über MCP mit stdio, also über Standardein- und Standardausgabe des Prozesses. Für jeden Werkzeugaufruf werden Verbindung und Prozess im SDK-Kontext verwaltet. stdout ist dem Protokoll vorbehalten, Diagnosen werden davon getrennt ausgegeben, sonst würden sie die Protokollnachrichten stören. Der KubeVirt-Adapter führt die Kubernetes-Aufrufe über kubectl aus, der AWS-Adapter ruft EC2 und STS über Boto3 auf, und für beide verwendet der Agent denselben MCP-Client.
 
 Die direkten Abhängigkeiten stehen festgeschrieben in `requirements.txt`: PyYAML 6.0.3, jsonschema 4.26.0, MCP-Python-SDK 2.3.0, AnyIO 4.15.1, httpx2 2.16.0 und Boto3 1.43.123. Grundlage der Client- und Server-Anbindung ist das [MCP-Python-SDK](https://github.com/modelcontextprotocol/python-sdk/tree/v2.3.0). Client und Server handeln beim Verbindungsaufbau die Protokollversion aus, der lokale Durchstich verwendete `2026-07-28`. Im eigenen Client ist keine Protokollversion fest eingetragen.
 
@@ -2167,7 +2155,7 @@ Die Prozesssperre und die Sitzungsprüfung schützen nur die lokalen Agenten- un
 
 ### 4.8 Bedienung auf der lokalen Plattform
 
-Der erprobte Betriebsweg führt per SSH auf den lokalen Clusterknoten `dl380-01`. Dort laufen Agent, MCP-Adapter und Speicherprüfung, denn die Speicherprüfung braucht Zugriff auf das lokale Datenverzeichnis. Voraussetzung sind Python 3.12 mit venv-Unterstützung, Git, der berechtigte MicroK8s-Zugriff sowie KubeVirt, CDI und die Speicherklasse `microk8s-hostpath`.
+Der erprobte Betriebsweg führt per SSH auf den lokalen Clusterknoten `dl380-01`. Dort laufen Agent, MCP-Adapter und Speicherprüfung, denn die Speicherprüfung braucht Zugriff auf das lokale Datenverzeichnis. Voraussetzung sind Python 3.12 mit venv-Unterstützung, Git, der berechtigte MicroK8s-Zugriff sowie KubeVirt, CDI und die Speicherklasse `microk8s-hostpath`. Für den Betrieb fasst das [Runbook](runbook.md) die Voraussetzungen, die Bedienung beider Plattformen, alle Exit- und Fehlercodes mit Massnahmen, die Wiederaufnahme und den Abbau mit Nachkontrolle auf einer eigenen Seite zusammen.
 
 Eine neue Arbeitskopie wird so eingerichtet:
 
@@ -2498,7 +2486,7 @@ Belege: [Referenzprofil](messungen/laeufe/lernmaas-basis-20260930/config-referen
 
 Die drei Basisläufe auf `cloud-au-30` verwendeten dieselbe reduzierte Referenzdefinition und umfassten jeweils Erstellung, manuelles Deployment, HTTP, SSH und anschliessenden Abbau. Alle drei Läufe waren erfolgreich.
 
-Die erste Serie vom 07.10.2026 ergab 568, 693 und 919 Sekunden bis zur HTTP-Bereitschaft. Die Streuung lag fast vollständig im Abschnitt von `Ready` bis `Deploying`, also in meiner Wartezeit bis zum manuellen Deployment, der zwischen 64 und 419 Sekunden dauerte, und die Bedienung war nur im ersten Lauf erfasst. Die manuellen Schritte hatten in dieser Serie nicht in jedem Lauf gleich gestimmt. Am 06.12.2026 habe ich die Serie deshalb mit einheitlichem Ablauf wiederholt, bei dem das Deployment unmittelbar nach dem Zustand `Ready` ausgelöst und in jedem Lauf vollständig nachgewiesen ist. Ausgewertet wird diese Wiederholungsserie. Die Belege der ersten Serie bleiben im Repository, ihre Dateien sind in der [Prüfsummenliste](messungen/laeufe/lernmaas-basis-20260930/SHA256SUMS-b01-b03) aufgeführt.
+Die erste Serie vom 07.10.2026 ergab 568, 693 und 919 Sekunden bis zur HTTP-Bereitschaft. Die Streuung lag fast vollständig im Abschnitt von `Ready` bis `Deploying`, also in meiner Wartezeit bis zum manuellen Deployment, der zwischen 64 und 419 Sekunden dauerte, und die Bedienung war nur im ersten Lauf erfasst. Die manuellen Schritte waren in dieser Serie nicht in jedem Lauf gleich. Am 06.12.2026 habe ich die Serie deshalb mit einheitlichem Ablauf wiederholt, bei dem das Deployment unmittelbar nach dem Zustand `Ready` ausgelöst und in jedem Lauf vollständig nachgewiesen ist. Ausgewertet wird diese Wiederholungsserie. Die Belege der ersten Serie bleiben im Repository, ihre Dateien sind in der [Prüfsummenliste](messungen/laeufe/lernmaas-basis-20260930/SHA256SUMS-b01-b03) aufgeführt.
 
 **Gemeinsame Eingaben**
 
@@ -2602,7 +2590,7 @@ Die drei LernMAAS-Basisläufe bilden die Ausgangsmessung, an der sich der Agent 
 
 Der Aufbau dauerte damit rund neun Minuten je Maschine. Der Abschnitt zwischen `Ready` und `Deploying`, in dem das Deployment manuell ausgelöst wird, dauerte rund 13 bis 23 Sekunden. Ohne diesen Bedienabschnitt liegt der Median des Aufbaus bei rund 515 Sekunden; dieser Wert dient überall dort als Vergleichsbasis, wo der Agent ohne Bedienanteil gegenübergestellt wird, also in der Gegenüberstellung der Mediane und in der wirtschaftlichen Betrachtung. Die Werte beschreiben den beobachteten Gesamtprozess mit seinen manuellen Schritten und lassen sich nicht als reiner Leistungsvergleich der Infrastruktur lesen.
 
-Der manuelle KubeVirt-Lauf und der AWS-Smoke-Test bestätigen inzwischen, dass die Referenz auf beiden Zielplattformen funktioniert. Ihre einzelnen Zeiten werden wegen der unterschiedlichen Abläufe nicht mit den Basisläufen zu einer gemeinsamen Leistungsrangfolge verrechnet.
+Der manuelle KubeVirt-Lauf und der AWS-Smoke-Test bestätigen, dass die Referenz auf beiden Zielplattformen funktioniert. Ihre einzelnen Zeiten werden wegen der unterschiedlichen Abläufe nicht mit den Basisläufen zu einer gemeinsamen Leistungsrangfolge verrechnet.
 
 ### 5.5 Funktionsprüfung des lokalen Agenten
 
@@ -2633,7 +2621,7 @@ Am 11.12.2026 habe ich doppelte und nicht mehr benötigte Tests und Skripte aufg
 
 ![Terminal mit dem Ergebnis von python -m unittest discover, alle Tests bestanden](bilder/terminal/terminal-unittest.png)
 
-<small id="abb-35"><em>Abbildung 35: Automatisierte Tests auf dem Zielsystem, Stand 10.12.2026 mit 191 Tests vor dem Aufräumen vom 11.12.2026</em></small>
+<small id="abb-35"><em>Abbildung 35: Automatisierte Tests auf dem Zielsystem, Stand 12.12.2026 mit 168 Tests</em></small>
 
 Auf `dl380-01` habe ich eine Lernumgebung aus der Referenz-YAML erstellt, zurückgesetzt und wieder entfernt. Der Testdienst war nach der Erstellung und nach dem Reset erreichbar. Beim Reset entstand eine neue VM aus derselben Definition. Nach dem Abbau fand ich keine Ressourcen des Laufs mehr. Die Nachkontrolle bestätigte auch, dass die vier protokollierten Speichervolumes und ihre Verzeichnisse entfernt waren. Die Details stehen im [Laufauszug](messungen/laeufe/kv-normal-20261113-091803/normalablauf.txt).
 
@@ -2688,13 +2676,13 @@ Der Lauf `aws-s2-01` wurde vom Agenten auf `dl380-01` gegen das AWS Academy Lear
 | AMI und Subnetz | AMI verfügbar mit Architektur `x86_64` und Root-Gerät `/dev/sda1`, Standard-Subnetz verfügbar und öffentliche IPv4-Zuweisung aktiviert |
 | Startberechtigung | AWS-Dry-Runs für `RunInstances` und `CreateSecurityGroup` lieferten `DryRunOperation` |
 | create | Eigene Security Group, EC2-Instanz, Netzwerkschnittstelle und EBS-Datenträger erfasst, anschliessend VM und HTTP-Dienst bereit |
-| Separater Statusaufruf | Gespeicherter Zustand `Bereit`, VM läuft, HTTP-Dienst bereit und vier aktuell beobachtete Ressourcen |
+| Separater Statusaufruf | Gespeicherter Zustand `Bereit`, VM läuft, HTTP-Dienst bereit, eine virtuelle Maschine und drei zugehörige Ressourcen |
 | delete | Entfernung der vier Ressourcen bestätigt und Lauf vollständig entfernt |
-| Status nach delete | Gespeicherter Zustand `Nicht vorhanden`, VM und VM-Instanz nicht vorhanden, VM-Bereitschaft nein und null aktuell beobachtete Ressourcen |
+| Status nach delete | Gespeicherter Zustand `Nicht vorhanden`, VM nicht vorhanden, VM-Bereitschaft nein und null aktuell beobachtete Ressourcen |
 
 Die Terminalausgaben des separaten Statusaufrufs sowie des Abbaus mit anschliessender Statusabfrage zeigen die in der Tabelle genannten Werte.
 
-![Terminal mit der Statusabfrage von aws-s2-01: Zustand Bereit, VM läuft, HTTP-Dienst bereit, vier Ressourcen](bilder/terminal/terminal-aws-status.png)
+![Terminal mit der Statusabfrage von aws-s2-01: Zustand Bereit, VM läuft, HTTP-Dienst bereit, eine virtuelle Maschine und drei zugehörige Ressourcen](bilder/terminal/terminal-aws-status.png)
 
 <small id="abb-38"><em>Abbildung 38: Statusabfrage der laufenden Lernumgebung aws-s2-01</em></small>
 
@@ -2755,7 +2743,7 @@ Die AWS-Tests prüfen die erwarteten Boto3-Aufrufe mit `botocore.stub.Stubber`. 
 | Direkte Nachkontrolle | Die fünf Abfragen in `us-east-1` lieferten leere Listen. Die Instanzabfrage liess beendete Instanzen aus, die Security-Group-Abfrage die Gruppe `default`. |
 | Ressourcen-IDs | Im Agenten verwendet und geprüft, in den abgelegten Textausgaben nicht einzeln enthalten |
 | Zeitmessung | Fortschrittsausgaben ohne vollständige Start- und Endzeitstempel, keine daraus berechnete Aufbaudauer |
-| SSH | HTTP-Freigabe im Agentenlauf, SSH-Nachweis im manuellen Smoke-Test aus Kapitel 5.3 |
+| SSH | HTTP-Freigabe im Agentenlauf, SSH-Nachweis im manuellen [AWS-Smoke-Test](#aws-smoke-test) |
 
 #### AWS-Reset und Wiederaufnahme
 
@@ -2886,7 +2874,7 @@ Für den Vorher-Nachher-Vergleich stehen die beiden Phasen nebeneinander, die da
 | Endgültiger Abbau mit Nachkontrolle | Agent auf KubeVirt | 47,197 | 47,246 | 52,653 |
 | Endgültiger Abbau mit Nachkontrolle | Agent auf AWS | 223,109 | 227,849 | 231,136 |
 
-Das Bild ist eindeutig. Mit dem Agenten war die Lernumgebung auf KubeVirt nach rund 106 Sekunden und auf AWS nach rund einer Minute erreichbar, mit LernMAAS nach rund neun Minuten, also etwa sieben Minuten später. Beim Abbau ist es umgekehrt: LernMAAS löscht Maschine und Pool in 17 Sekunden, der Agent braucht auf KubeVirt 47 Sekunden und auf AWS fast vier Minuten. Der Grund dafür ist die Nachkontrolle. Der Agent meldet den Abbau erst, wenn er auf der Plattform selbst geprüft hat, dass Datenträger, Netzwerk und auf AWS auch die Security Group tatsächlich verschwunden sind. Auf AWS wartet er dazu, bis die Instanz den Zustand `terminated` erreicht hat, und das dauert dort mehrere Minuten. Diese Wartezeit ist der Preis dafür, dass nichts stehen bleibt und Kosten verursacht.
+Mit dem Agenten war die Lernumgebung auf KubeVirt nach rund 106 Sekunden und auf AWS nach rund einer Minute erreichbar, mit LernMAAS nach rund neun Minuten, also etwa sieben Minuten später. Beim Abbau ist es umgekehrt: LernMAAS löscht Maschine und Pool in 17 Sekunden, der Agent braucht auf KubeVirt 47 Sekunden und auf AWS fast vier Minuten. Der Grund dafür ist die Nachkontrolle. Der Agent meldet den Abbau erst, wenn er auf der Plattform selbst geprüft hat, dass Datenträger, Netzwerk und auf AWS auch die Security Group tatsächlich verschwunden sind. Auf AWS wartet er dazu, bis die Instanz den Zustand `terminated` erreicht hat, und das dauert dort mehrere Minuten. Diese Wartezeit ist der Preis dafür, dass nichts stehen bleibt und Kosten verursacht.
 
 Zwei Einschränkungen gehören zu diesem Vergleich. Die drei Verfahren liefen auf unterschiedlicher Hardware, und die Nachkontrolle prüft beim Agenten die Plattform direkt statt über MAAS-Inventare. Die Zahlen beschreiben deshalb den Ablauf aus Sicht der Bedienperson und sind kein Leistungsvergleich der Plattformen. Ausserdem stecken im LernMAAS-Aufbau 13 bis 23 Sekunden, in denen ich das Deployment in der Oberfläche ausgelöst habe. Der Median von 532 Sekunden in der Tabelle enthält diesen Bedienabschnitt, ohne ihn liegt er bei rund 515 Sekunden. Die Gegenüberstellung der Mediane in der folgenden Abbildung und die wirtschaftliche Betrachtung verwenden den Wert ohne Bedienabschnitt, weil sie dem Agenten nur die Zeit der Plattform gegenüberstellen.
 
@@ -2966,7 +2954,7 @@ Für das fünfte Teilziel nennt das Auftragsblatt vier Vergleichsgrössen: Berei
 | Reproduzierbarkeit | drei Basisläufe in Folge mit gleicher Eingabe und gleichem Ablauf | drei gültige Läufe in Folge ohne Korrektur | drei gültige Läufe in Folge ohne Korrektur |
 | Vollständiger Abbau, Median | rund 17 s, Maschine und Pool gelöscht | rund 47 s mit Nachkontrolle von PV und Datenverzeichnis | rund 228 s mit Nachkontrolle bis zum Zustand `terminated` |
 
-Der Agent ist bei der Bereitstellungszeit und beim Bedienaufwand im Vorteil, beim Abbau braucht er länger, weil er den Bestand auf der Plattform nachprüft. Die Zeitdifferenz beim Aufbau stammt zum grössten Teil von der Plattform und nicht vom Agenten, denn LernMAAS führt vor dem Deployment ein Commissioning durch und installiert das Betriebssystem, während KubeVirt und AWS aus einem fertigen Abbild starten. Die Gegenüberstellung ordnet diese Anteile ein.
+Der Agent ist bei der Bereitstellungszeit und beim Bedienaufwand im Vorteil, beim Abbau braucht er länger, weil er den Bestand auf der Plattform nachprüft. Den Anteil von Plattform und Agent an der Zeitdifferenz ordnet die [Gegenüberstellung](#gegenuberstellung-mit-der-ausgangsmessung) ein.
 
 #### Abnahmematrix der Erfolgskriterien
 
@@ -2986,7 +2974,7 @@ Ein vollständiger Durchlauf umfasst laut Auftragsblatt create, die Status- und 
 
 #### Lieferobjekte
 
-Die Projektbeschreibung nennt sechs Lieferobjekte. Die Tabelle zeigt, wo jedes steht und was zum Zeitpunkt dieses Stands noch aussteht.
+Die Projektbeschreibung nennt sechs Lieferobjekte. Die Tabelle zeigt, wo jedes steht und was zur Abgabe noch aussteht.
 
 | Lieferobjekt | Stand | Fundstelle |
 | --- | --- | --- |
@@ -2994,7 +2982,7 @@ Die Projektbeschreibung nennt sechs Lieferobjekte. Die Tabelle zeigt, wo jedes s
 | Technische Artefakte: Quellcode des Agenten, YAML-Modell, JSON-Schema, MCP-Adapter, Infrastrukturdefinitionen | Vorhanden | [Repository](https://github.com/Cancani/diplomarbeit) mit `agent/`, `adapter/`, `modell/`, `gemeinsam/` und 168 automatisierten Tests in `tests/` |
 | Testnachweise: Testkonzept, Protokolle der sechs Durchläufe, Messwerte, Readiness-Nachweise, Nachweis des Abbaus | Vorhanden | [Messkonzept](#34-messkonzept), [Messplan](#51-messplan), sechs Laufordner mit Ergebnis, Zeiten, Laufangaben und Prüfsummen in den formalen Serien; die vollständigen Laufordner bewahre ich ausserhalb des Repositorys auf |
 | Vergleich und Bewertung: Vorher-Nachher-Vergleich, MCP-Bewertung, Wirtschaftlichkeitsbetrachtung | Vorhanden | [Gegenüberstellung](#gegenuberstellung-mit-der-ausgangsmessung), [Bewertung der MCP-Anbindung](#58-bewertung-der-mcp-anbindung), [Wirtschaftliche Betrachtung](#29-wirtschaftliche-betrachtung) |
-| Betriebsunterlagen: Runbook für Aufbau, Bedienung, Fehleranalyse und vollständigen Abbau | Inhalt vorhanden, Zusammenführung offen | Aufbau und Bedienung im Kapitel [Bedienung auf der lokalen Plattform](#48-bedienung-auf-der-lokalen-plattform), AWS im Kapitel [AWS-Adapter und EC2-Betrieb](#49-aws-adapter-und-ec2-betrieb), Fehleranalyse und Wiederaufnahme im Kapitel [Lebenszyklus und Fehlerbehandlung](#47-lebenszyklus-und-fehlerbehandlung); die Zusammenführung zu einer eigenen Runbook-Seite ist als US34 bis zur Abgabe vorgesehen |
+| Betriebsunterlagen: Runbook für Aufbau, Bedienung, Fehleranalyse und vollständigen Abbau | Vorhanden | [Runbook](runbook.md) als eigene Seite mit Voraussetzungen, Aufbau, Bedienung, Exit- und Fehlercodes mit Massnahmen, Wiederaufnahme, Abbau mit Nachkontrolle und Grenzen; die Herleitung steht in den Kapiteln [Lebenszyklus und Fehlerbehandlung](#47-lebenszyklus-und-fehlerbehandlung), [Bedienung auf der lokalen Plattform](#48-bedienung-auf-der-lokalen-plattform) und [AWS-Adapter und EC2-Betrieb](#49-aws-adapter-und-ec2-betrieb) |
 | Projektführung: laufend geführtes Projektjournal, Termin- und Risikokontrolle, Eigen- und Fremdleistungen | Vorhanden, Journal bewusst ersetzt | [Projektstand und Berichte](#27-projektstand-und-berichte), [Termine und Meilensteine](#23-termine-und-meilensteine), [Änderungen und Risiken](#28-anderungen-und-risiken), [Einordnung der übernommenen Vorarbeit](#315-einordnung-der-ubernommenen-vorarbeit), [Hilfsmittel](#hilfsmittel) |
 
 #### Abweichungen vom Auftragsblatt
@@ -3016,7 +3004,7 @@ An acht Stellen weicht die Umsetzung vom Wortlaut des Auftragsblatts ab oder kon
 
 Die Cloud-Kosten blieben innerhalb des Lab-Guthabens von USD 50. Bis zum 15.10.2026 wies das Konto USD 0,92 aus, die drei formalen AWS-Läufe kosteten nach Listenpreis zusammen rund USD 0,014, und das Budget `diplomarbeit-gesamt` hat keine der beiden Warnschwellen erreicht. Das private Limit von CHF 50 wurde nicht beansprucht, und der TBZ sind keine Kosten entstanden. Die Einrichtung des Budgets steht im Kapitel [Budgetwarnungen und Kostenstand](#363-budgetwarnungen-und-kostenstand).
 
-Der Aufwand liegt nach der rückblickenden Schätzung in der [wirtschaftlichen Betrachtung](#29-wirtschaftliche-betrachtung) bei rund 200 Stunden und damit nahe an der geplanten Kapazität von 196 Stunden, allerdings anders verteilt: In den fünf Entwicklungswochen lag die Zeit über dem Planwert, in den übrigen Wochen darunter. Von den 111 geplanten Story Points sind nach der [Sprintbilanz](#sprintbilanz) 102 fachlich abgeschlossen, ein Punkt ist entfallen und 8 Punkte für Runbook, Abschluss der Dokumentation und Kolloquium sind bis zur Abgabe und zum Kolloquium offen. Die drei Reviews fanden in den vorgesehenen Wochen statt, der Scope-Freeze galt ab dem 04.12.2026 wie geplant, und die Abgabe bleibt am 18.12.2026.
+Der Aufwand liegt nach der rückblickenden Schätzung in der [wirtschaftlichen Betrachtung](#29-wirtschaftliche-betrachtung) bei rund 200 Stunden und damit nahe an der geplanten Kapazität von 196 Stunden, allerdings anders verteilt: In den fünf Entwicklungswochen lag die Zeit über dem Planwert, in den übrigen Wochen darunter. Von den 111 geplanten Story Points sind nach der [Sprintbilanz](#sprintbilanz) 104 fachlich abgeschlossen, ein Punkt ist entfallen und 6 Punkte für den Abschluss der Dokumentation und das Kolloquium sind bis zur Abgabe und zum Kolloquium offen. Die drei Reviews fanden in den vorgesehenen Wochen statt, der Scope-Freeze galt ab dem 04.12.2026 wie geplant, und die Abgabe bleibt am 18.12.2026.
 
 Von den fünf Risiken des Auftragsblatts ist eines eingetreten. Der Umfang hat die verfügbare Zeit überschritten, und die vorgesehene Behandlung wurde angewendet: Kernumfang zuerst, Wochenjournal und Multus gekürzt, Vorschläge mit Codeänderung zurückgestellt, Scope-Freeze eingehalten. Das Risiko Netzwerk und Berechtigungen war vor Sprint 1 entschärft, weil Fernzugang, Clusterzugang und AWS-Konto bereitstanden. Das Risiko eines unvollständigen Abbaus trat in den Serien nicht ein; der einmalige `resource_conflict` in einem Gruppenlauf wurde mit einer Wiederholung von delete behoben und bleibt als Befund für die Diagnose offen. Technische Komplexität und Cloud-Kosten blieben unter Kontrolle. Der Verlauf aller elf Risiken steht im Kapitel [Änderungen und Risiken](#28-anderungen-und-risiken).
 
@@ -3024,9 +3012,9 @@ Von den fünf Risiken des Auftragsblatts ist eines eingetreten. Der Umfang hat d
 
 Die erste Forschungsfrage, ob sich eine reduzierte Lernumgebung mit derselben Definition auf KubeVirt und AWS bereitstellen lässt, ist für den gewählten Testfall mit Ja beantwortet. Dieselbe YAML-Datei beschreibt eine Ubuntu-VM mit HTTP-Testdienst, und der Agent hat sie auf beiden Plattformen erstellt, geprüft, aus der gespeicherten Definition neu aufgebaut und vollständig entfernt, in je drei Läufen hintereinander ohne Eingriff. Die Antwort gilt für eine VM pro Lauf und den festgelegten Testdienst. Vollständige Unterrichtsmodule und Klassensätze lagen ausserhalb des Versuchs, und die Funktionsprüfungen mit kleinen Gruppen ersetzen keinen Lastversuch.
 
-Die zweite Forschungsfrage nach Nutzen und Aufwand von MCP beantwortet die [Bewertung der MCP-Anbindung](#58-bewertung-der-mcp-anbindung) differenziert. Beide Adapter verwenden denselben Werkzeugvertrag, und der lesende Statusserver stellt die Statusprüfung einem externen MCP-Client bereit. Dafür braucht jeder Werkzeugaufruf einen Unterprozess und einen Verbindungsaufbau, und die gemessene Abfrage dauerte im Median rund 1,3 Sekunden länger als der direkte Aufruf. Nach den fünf Kriterien erreicht der direkte Aufruf 2,4 Punkte und MCP 2,2. Für die Verbindung zwischen Agent und Adaptern auf einem Host bringt MCP im Proof of Concept also keinen Vorteil, der den Mehraufwand ausgleicht. Die Aufteilung in Adapter mit gemeinsamem Vertrag bleibt davon unberührt, sie trägt die Plattformneutralität auch ohne MCP. Seinen Nutzen hat MCP dort, wo ein fremder Client zugreift, und das ist der Weg, über den ein Sprachmodell später als Client dazukommen könnte, ohne Teil der Entscheidungslogik zu werden. Dass die Frage mit einer Messung und nicht mit einer Annahme beantwortet wurde, ist aus meiner Sicht der Wert dieses Teils: Ohne die Umsetzung mit MCP hätte die Arbeit die Frage aus ihrem Titel nicht beantworten können.
+Die zweite Forschungsfrage nach Nutzen und Aufwand von MCP beantwortet die [Bewertung der MCP-Anbindung](#58-bewertung-der-mcp-anbindung): 2,4 Punkte für den direkten Aufruf, 2,2 für MCP, und eine lesende Abfrage dauert über MCP im Median rund 1,3 Sekunden länger. Für die Verbindung zwischen Agent und Adaptern auf einem Host bringt MCP im Proof of Concept keinen Vorteil, der den Mehraufwand ausgleicht; sein Nutzen liegt beim Zugriff fremder Clients, und über diesen Weg könnte später ein Sprachmodell als Client dazukommen, ohne Teil der Entscheidungslogik zu werden. Dass die Frage mit einer Messung und nicht mit einer Annahme beantwortet wurde, ist aus meiner Sicht der Wert dieses Teils: Ohne die Umsetzung mit MCP hätte die Arbeit die Frage aus ihrem Titel nicht beantworten können.
 
-Für den Vergleich mit dem heutigen Verfahren liefern die LernMAAS-Basisserie und die formalen Serien je drei Aufbaudauern und drei Abbauzeiten für dieselbe Referenzumgebung. Die [Gegenüberstellung](#gegenuberstellung-mit-der-ausgangsmessung) zeigt mit dem Agenten einen rund sieben Minuten kürzeren Aufbau und einen längeren Abbau, weil der Agent den Abbau auf der Plattform nachprüft. Drei Grenzen gehören zu diesem Ergebnis. Die Zeitdifferenz stammt vor allem aus der Plattform, weil LernMAAS vor dem Deployment ein Commissioning durchführt und das Betriebssystem installiert, während KubeVirt und AWS aus einem fertigen Abbild starten; der Beitrag des Agenten liegt beim Bedienaufwand, bei der Prüfung der Bereitschaft am Dienst und bei der Nachkontrolle des Abbaus. Die Durchlaufzeit ist keine Arbeitszeit, denn während der Bereitstellung kann die Lehrperson anderes tun; die [wirtschaftliche Betrachtung](#29-wirtschaftliche-betrachtung) kommt deshalb je nach Zählweise auf eine Amortisation von rund vier bis fünf Semestern je Maschine oder auf keine Amortisation innerhalb der Nutzungsdauer, wenn nur die aktive Bedienzeit zählt. Und die Verfahren liefen auf unterschiedlicher Hardware, ein Hardwareanteil der Differenz lässt sich nicht abtrennen.
+Für den Vergleich mit dem heutigen Verfahren liefern die LernMAAS-Basisserie und die formalen Serien je drei Aufbaudauern und drei Abbauzeiten für dieselbe Referenzumgebung. Die [Gegenüberstellung](#gegenuberstellung-mit-der-ausgangsmessung) zeigt mit dem Agenten einen rund sieben Minuten kürzeren Aufbau und einen längeren Abbau, weil der Agent den Abbau auf der Plattform nachprüft. Drei Grenzen gehören zu diesem Ergebnis. Die Zeitdifferenz stammt vor allem aus der Plattform und nicht aus dem Agenten; sein Beitrag liegt beim Bedienaufwand, bei der Prüfung der Bereitschaft am Dienst und bei der Nachkontrolle des Abbaus. Die Durchlaufzeit ist keine Arbeitszeit, denn während der Bereitstellung kann die Lehrperson anderes tun; die [wirtschaftliche Betrachtung](#29-wirtschaftliche-betrachtung) kommt deshalb je nach Zählweise auf eine Amortisation von rund vier bis fünf Semestern je Maschine oder auf keine Amortisation innerhalb der Nutzungsdauer, wenn nur die aktive Bedienzeit zählt. Zudem liefen die Verfahren auf unterschiedlicher Hardware, ein Hardwareanteil der Differenz lässt sich nicht abtrennen.
 
 Das Ergebnis ist damit eine Entscheidungsgrundlage und keine Empfehlung zur Ablösung von LernMAAS. Der Proof of Concept belegt die Machbarkeit für die Referenzumgebung und zeigt, wo der Nutzen des Agenten liegt: in einem Befehl statt mehrerer Schritte in Konsole und Oberfläche, in der geprüften Bereitschaft vor dem Unterricht, im nachgewiesenen Abbau und in der Wiederaufnahme nach Fehlern. Der stärkste Einwand gegen diese Schlussfolgerung ist zugleich ihre Grenze: Sechs Läufe mit einer VM an einem Tag und einem Dienst, der eine Zeile ausgibt, sagen nichts über 24 Maschinen mit Docker, Kubernetes und Modul-Repositories, nichts über den Betrieb über Wochen und nichts über Lehrpersonen, die nicht per SSH arbeiten wollen. Ob LernMAAS abgelöst werden soll, hängt deshalb an Erfahrungen mit Klassensätzen auf der Nachfolgeplattform und an den organisatorischen Voraussetzungen, die der folgende Abschnitt benennt.
 
@@ -3037,7 +3025,7 @@ Die Projektbeschreibung verlangt neben dem Vergleich eine Beurteilung, was vom P
 
 #### Zielumgebung
 
-Der PoC lief auf `dl380-01` mit MicroK8s, KubeVirt und CDI auf einem einzelnen Knoten. Parallel dazu plant die TBZ den Ersatz der heutigen MAAS-Hardware. Nach dem Stand der Offerten vom 08.12.2026 besteht die beantragte Nachfolgeplattform aus zwei Servern mit je 96 Prozessorkernen, 768 GB Arbeitsspeicher, zwei NVMe-Datenträgern mit 3,84 TB und zwei 10/25-GbE-Anschlüssen, ergänzt um drei Arbeitsstationen für KI-Anwendungen. Die Konfiguration hat die HF-Leitung ausgewählt, die Ausgabenbewilligung steht noch aus, und bis zur Freigabe kann sich die Konfiguration ändern. Die Beschaffung selbst ist nicht Teil dieser Arbeit, sie ist aber die Plattform, auf der der Agent nach dem PoC laufen müsste.
+Der PoC lief auf `dl380-01` mit MicroK8s, KubeVirt und CDI auf einem einzelnen Knoten. Parallel dazu plant die TBZ den Ersatz der heutigen MAAS-Hardware. Nach den Offerten vom November 2026 besteht die beantragte Nachfolgeplattform aus zwei Servern mit je 96 Prozessorkernen, 768 GB Arbeitsspeicher, zwei NVMe-Datenträgern mit 3,84 TB und zwei 10/25-GbE-Anschlüssen, ergänzt um drei Arbeitsstationen für KI-Anwendungen. Die Konfiguration hat die HF-Leitung ausgewählt, die Ausgabenbewilligung steht noch aus, und bis zur Freigabe kann sich die Konfiguration ändern. Die Beschaffung selbst ist nicht Teil dieser Arbeit, sie ist aber die Plattform, auf der der Agent nach dem PoC laufen müsste.
 
 Die Tabelle ordnet die Bestandteile des PoC danach, was bei einem Wechsel auf diese Plattform unverändert bleibt und was neu zu prüfen wäre.
 
@@ -3135,7 +3123,7 @@ Vier Entscheide liegen bei der TBZ und nicht beim Code. Ohne sie bleibt jede der
 1. **Verwendung der Ergebnisse und Zuständigkeiten.** Der Entwurf der [Zuständigkeiten](#zustandigkeiten) nach RASCI weist zum Zeitpunkt der Abgabe für keine Betriebsaufgabe eine Durchführung oder Verantwortung aus. Der erste Schritt ist der Entscheid, ob der Agent überhaupt weiterverfolgt wird, und wenn ja, wer ihn bedient, wer den Support leistet und wer den Code pflegt.
 2. **Zielnetz.** Offen ist, ob die Plattform nach VLAN 22 oder in das neu gestaltete Netz des HF-Labors umzieht und wie Lernende ihre Umgebungen erreichen. Der produktionsnahe Weg über Multus mit einer Adresse im Labornetz war im Proof of Concept bewusst ausgeschlossen und setzt Eingriffe in die Netzwerkkonfiguration voraus, die im Kapitel [Netzwerk und Zugriff](#netzwerk-und-zugriff) beschrieben sind.
 3. **Speicher.** Mit zwei Servern braucht es entweder einen verteilten Speicher oder eine feste Zuordnung jeder Lernumgebung zu einem Knoten. Beides verändert den Speicherabschluss des KubeVirt-Adapters und muss neu geprüft werden, wie das Kapitel [Speicher](#speicher) ausführt.
-4. **Cloud-Konto.** Für einen Betrieb auf AWS ist ein reguläres Konto mit dauerhaften, rotierbaren Zugangsdaten anstelle des Learner Labs nötig, oder die TBZ verzichtet im Betrieb auf die Cloud-Plattform und behält sie als Ausweich für Spitzen oder Fernunterricht. Kostenrahmen und Instanztypen sind in der wirtschaftlichen Betrachtung abgeschätzt.
+4. **Cloud-Konto.** Für einen Betrieb auf AWS ist ein reguläres Konto mit dauerhaften, rotierbaren Zugangsdaten anstelle des Learner Labs nötig, oder die TBZ verzichtet im Betrieb auf die Cloud-Plattform und behält sie als Ausweichplattform für Spitzen oder Fernunterricht. Kostenrahmen und Instanztypen sind in der wirtschaftlichen Betrachtung abgeschätzt.
 
 **Danach auf der Nachfolgeplattform zu prüfen**
 
@@ -3158,7 +3146,7 @@ Diese Punkte sind kleine bis mittlere Änderungen am Code, die nach dem Scope-Fr
 
 - Eine zweite Public-Cloud-Plattform kommt als weiterer Adapter mit demselben Werkzeugvertrag hinzu. Die Bewertung der Erweiterbarkeit zeigt, was dafür zuerst zu bereinigen wäre: Die Plattformnamen sind im Agenten an mehreren Stellen fest eingetragen, und der Vertrag enthält ein Statusformat je Plattform.
 - Eine Bedienoberfläche kann auf dem Befehlsbaukasten der Schulungsseite aufbauen, der heute Befehle zusammensetzt, aber keinen Agenten bedient. Zustand und Entscheide bleiben beim Agenten, die Oberfläche ruft ihn auf.
-- Die sprachmodellgestützte Eingabe hat mit dem lesenden Statusserver bereits einen Ansatzpunkt. Ein Sprachmodell käme als MCP-Client dazu, der Aufträge formuliert und den Zustand abfragt, während der Agent regelbasiert bleibt. Das ist der Ort, an dem der Nutzen von MCP nach der Bewertung dieser Arbeit liegt.
+- Die sprachmodellgestützte Eingabe hat mit dem lesenden Statusserver bereits einen Ansatzpunkt. Ein Sprachmodell käme als MCP-Client dazu, der Aufträge formuliert und den Zustand abfragt, während der Agent regelbasiert bleibt.
 
 ### 6.5 Reflexion
 
@@ -3168,7 +3156,7 @@ Ich habe die Arbeit in drei Sprints mit Review und Retrospektive geführt, die A
 
 #### Was gut funktioniert hat
 
-Die Entscheidung, den Lebenszyklus auf KubeVirt zuerst vollständig zu bauen und AWS danach über denselben Vertrag anzubinden, hat sich bewährt, weil der Agent beim zweiten Adapter nicht mehr angefasst werden musste. Die automatisierten Tests mit nachgestellter Plattform haben die Umbauten nach dem zweiten Review abgesichert, als Befehle, Ausgaben und Statusdarstellung geändert wurden. Als sich die erste LernMAAS-Serie wegen uneinheitlicher manueller Schritte als Vergleichsbasis nicht eignete, habe ich sie wiederholt statt die Werte zu rechtfertigen; die Wiederholungsserie mit drei eng beieinander liegenden Läufen ist dadurch belastbar geworden. Der Scope-Freeze am 04.12.2026 hat gehalten, obwohl das Schulungsfeedback und ein offener Befund Anlass zu Änderungen gegeben hätten. Und die Schulung mit Kontrollfragen hat mir gezeigt, wie eine Lehrperson die Bedienung tatsächlich erlebt, was keine Funktionsprüfung ersetzt.
+Die Entscheidung, den Lebenszyklus auf KubeVirt zuerst vollständig zu bauen und AWS danach über denselben Vertrag anzubinden, hat sich bewährt, weil der Agent beim zweiten Adapter nicht mehr angefasst werden musste. Die automatisierten Tests mit nachgestellter Plattform haben die Umbauten nach dem zweiten Review abgesichert, als Befehle, Ausgaben und Statusdarstellung geändert wurden. Als sich die erste LernMAAS-Serie wegen uneinheitlicher manueller Schritte als Vergleichsbasis nicht eignete, habe ich sie wiederholt statt die Werte zu rechtfertigen; die Wiederholungsserie mit drei eng beieinander liegenden Läufen ist dadurch belastbar geworden. Der Scope-Freeze am 04.12.2026 hat gehalten, obwohl das Schulungsfeedback und ein offener Befund Anlass zu Änderungen gegeben hätten. Die Schulung mit Kontrollfragen hat mir zudem gezeigt, wie eine Lehrperson die Bedienung tatsächlich erlebt, was keine Funktionsprüfung ersetzt.
 
 #### Was ich anders machen würde
 
@@ -3201,6 +3189,7 @@ Zur Arbeit mit KI-Werkzeugen nehme ich mit, dass sie Entwürfe für Code, Tests 
 | Modell-Snapshot | Unveränderte Kopie der für einen Lauf verwendeten fachlichen Definition |
 | NodePort | Kubernetes-Service, der einen Dienst über einen Port auf dem Knoten erreichbar macht |
 | Operationskennung | Kennung eines einzelnen Auftrags; der Agent erzeugt sie selbst, angegeben wird sie nur zur Fortsetzung eines unterbrochenen Auftrags. Die Aufträge einer Gruppe teilen eine Kennung mit der Nummer der Maschine als Endung |
+| Provider | Python-Code eines Adapters, der die Plattformaufrufe ausführt; der Adapter ist der MCP-Prozess um diesen Code |
 | PV und PVC | PersistentVolume als clusterweite Speicherressource und PersistentVolumeClaim als Speicheranforderung im Namespace |
 | Readiness | Geprüfte Nutzbarkeit: VM läuft, HTTP-Status und Antwortinhalt entsprechen der Definition |
 | Reset | Vollständiger Abbau und Neuerstellung aus derselben gespeicherten Definition |
@@ -3223,9 +3212,9 @@ Zur Arbeit mit KI-Werkzeugen nehme ich mit, dass sie Entwürfe für Code, Tests 
 | [MicroK8s-Hostpath-Provisioner](https://github.com/canonical/hostpath-provisioner/blob/master/hostpath-provisioner.go) | Bildung lokaler Datenpfade und Bereinigung durch den Provisioner |
 | [CDI: Scratch-Speicherklasse](https://github.com/kubevirt/containerized-data-importer/blob/main/pkg/controller/util.go) | Auswahl der Scratch-Klasse und Rückgriff auf die Klasse des Ziel-PVC |
 | [jsonschema: Schema Validation](https://python-jsonschema.readthedocs.io/en/stable/validate/) | Draft202012Validator und explizite Formatprüfung; verwendete Bibliotheksversion 4.26.0 |
-| [AWS Academy Learner Lab](https://awsacademy.instructure.com/courses/182558/modules/items/18005637), Readme Stand 24.06.2025 | Konkrete Lab-Bedingungen zu Regionen, Ressourcen, Sitzungen und Budget, siehe Kapitel 3.6 |
-| Eigene Board- und Milestone-Screenshots sowie Meetingübersicht | Statusspalten, Sprintzuordnung und Issue-Zahlen für Kapitel 2; Reviewtermine aus der Meetingübersicht |
-| Eigene Netzwerkaufnahme, Efekan Demirci | Zuordnung der Geräte, Adressvergabe, aktuelles VLAN und reserviertes Ausweichnetz; Zusammenfassung in Kapitel 3.1.2 |
+| [AWS Academy Learner Lab](https://awsacademy.instructure.com/courses/182558/modules/items/18005637), Readme Stand 24.06.2025 | Konkrete Lab-Bedingungen zu Regionen, Ressourcen, Sitzungen und Budget, siehe [Auswahl der Public-Cloud-Plattform](#36-auswahl-der-public-cloud-plattform) |
+| Eigene Board- und Milestone-Screenshots sowie Meetingübersicht | Statusspalten, Sprintzuordnung und Issue-Zahlen für das Kapitel Projektmanagement; Reviewtermine aus der Meetingübersicht |
+| Eigene Netzwerkaufnahme, Efekan Demirci | Zuordnung der Geräte, Adressvergabe, aktuelles VLAN und reserviertes Ausweichnetz; Zusammenfassung unter [Zugang und Netzwerk](#312-zugang-und-netzwerk) |
 | [Netplan: YAML-Konfiguration](https://netplan.readthedocs.io/en/stable/netplan-yaml/) | DHCP-Client-Kennung beim networkd-Backend |
 | [AWS T3](https://aws.amazon.com/ec2/instance-types/t3/), [gp3](https://docs.aws.amazon.com/prescriptive-guidance/latest/optimize-costs-microsoft-workloads/ebs-migrate-gp2-gp3.html), [EBS-Abrechnung](https://aws.amazon.com/ebs/pricing/), [öffentliche IPv4](https://aws.amazon.com/vpc/pricing/) | Veröffentlichte Rechenansätze der Preisabschätzung |
 | [SNB-Datenportal](https://data.snb.ch/en) | USD-Monatsmittel August 2026, CHF 0,8078 je USD; historische Umrechnungsbasis |
@@ -3253,12 +3242,12 @@ Die Rohprotokolle und verwendeten Eingaben bleiben in den ursprünglichen Laufor
 | [Bereitschaftsprüfung auf beiden Plattformen](#bereitschaftsprufung-auf-beiden-plattformen) | Vier Fälle an je einer laufenden Maschine auf KubeVirt und AWS mit je einer Ergebnisdatei; Prüfwerkzeug und vollständige Ordner der Durchgänge ausserhalb des Repositorys |
 | [Bewertung der MCP-Anbindung](#58-bewertung-der-mcp-anbindung), [Ergebnis](messungen/laeufe/mcp-vergleich-20261207/ergebnis.json), [Messwerkzeug](messungen/laeufe/mcp-vergleich-20261207/mcp-vergleich.py) | Zehn lesende Abfragen pro Weg auf `dl380-01` mit allen Einzelwerten; eine Abfrage auf einem Host, kein Betrieb des Agenten mit direkten Aufrufen |
 | [AWS-Budget](#363-budgetwarnungen-und-kostenstand) | CSV-Export, Warnschwellen und bestätigter aktiver Empfänger; historische Erfassungsnotiz bleibt unverändert |
-| [LernMAAS-Lernlauf](nachweise/lernlauf-lernmaas-00-20260916.txt), [mess01](messungen/messprotokoll-mess01.txt), [parallel01](messungen/messprotokoll-parallel01.txt) | Frühe Ablaufanalyse; Einordnung der unvollständigen Mess- und Abbaudaten in Kapitel 3.5 |
+| [LernMAAS-Lernlauf](nachweise/lernlauf-lernmaas-00-20260916.txt), [mess01](messungen/messprotokoll-mess01.txt), [parallel01](messungen/messprotokoll-parallel01.txt) | Frühe Ablaufanalyse; Einordnung der unvollständigen Mess- und Abbaudaten in der [Ausgangsaufnahme](#35-ausgangsaufnahme-des-heutigen-verfahrens) |
 | [Erster KubeVirt-Versuch](nachweise/nachweis-testvm-20260914.txt), [damaliges Manifest](nachweise/testvm.yaml), [frühe Cloud-init-Vorlage](messungen/cloud-init-messlauf.yaml) | Historische Vorbereitung; das bearbeitete Manifest und die frühe Vorlage sind keine unveränderten Definitionen der späteren Serie |
 | [DL380](nachweise/recon-dl380-01-20260914.txt), [kvcontrol](nachweise/recon-kvcontrol-20260914.txt) | Systemaufnahme |
 | [Kubernetes](nachweise/recon-k8s-20260914.txt), [Details](nachweise/recon-detail-20260914.txt), [Cluster](nachweise/recon-cluster-20260914.txt) | Ausgangszustand der übernommenen Plattform |
 
-Die Bestätigung des aktiven Budgetempfängers ist kein Test einer tatsächlich ausgelösten Warnung. Die später bestätigte Bucket-Löschung wird von den im Smoke-Test gespeicherten API-Prüfungen unterschieden. Die historische Budgetnotiz enthält entsprechend noch den damaligen Prüfstand.
+Die Bestätigung des aktiven Budgetempfängers ist kein Test einer tatsächlich ausgelösten Warnung. Die später bestätigte Bucket-Löschung wird von den im Smoke-Test gespeicherten API-Prüfungen unterschieden. Die historische Budgetnotiz enthält entsprechend noch den damaligen Stand der Prüfung.
 
 ### Abbildungsverzeichnis
 
@@ -3298,7 +3287,7 @@ Die Bestätigung des aktiven Budgetempfängers ist kein Test einer tatsächlich 
 | 32 | [Leerer Namespace nach dem Abbau](#abb-32) | kubectl auf dl380-01, 10.12.2026 |
 | 33 | [Erstellung der Lernumgebung aws-s2-01 auf AWS](#abb-33) | Terminalausgabe des Durchstichs |
 | 34 | [Lesende MCP-Statusabfrage mit Claude Code](#abb-34) | Werkzeugaufruf und Statusantwort für einen KubeVirt-Lauf |
-| 35 | [Automatisierte Tests auf dem Zielsystem](#abb-35) | Alle Tests bestanden, Stand 10.12.2026 mit 191 Tests; seit dem Aufräumen vom 11.12.2026 sind es 168 |
+| 35 | [Automatisierte Tests auf dem Zielsystem](#abb-35) | Alle 168 Tests bestanden, Stand 12.12.2026 nach dem Aufräumen vom 11.12.2026 |
 | 36 | [Ereignisse des KubeVirt-Normalablaufs mit Erstellung, Reset und Abbau](#abb-36) | Auszug aus den JSON-Ereignissen |
 | 37 | [Wiederaufnahme nach hartem Abbruch, Sperrmeldung und Fortsetzung nach Timeout](#abb-37) | Drei Auszüge aus den Nachweisen zur Fehlerbehandlung |
 | 38 | [Statusabfrage der laufenden Lernumgebung aws-s2-01](#abb-38) | Terminalausgabe des Durchstichs |
@@ -3321,6 +3310,18 @@ Für diese Arbeit habe ich zwei KI-Werkzeuge eingesetzt:
 - **ChatGPT:** Textkorrektur und Formulierungshilfe.
 
 Die Läufe auf LernMAAS, KubeVirt und AWS habe ich selbst durchgeführt, und ich entscheide, welche Vorschläge ich übernehme. Jede übernommene Änderung prüfe ich anhand der Anforderungen und der Tests. Wo ein Nachweis von übermittelten oder gemeldeten Angaben spricht, stammen die Angaben von mir und die Aufbereitung vom Werkzeug.
+
+Damit nachvollziehbar bleibt, was mit und was ohne Werkzeug entstanden ist, ordne ich die Bausteine der Arbeit einzeln zu.
+
+**Anforderungen und Architektur.** Die Anforderungen, die Auswahl der Public Cloud, die Zielarchitektur und die Architekturentscheide habe ich getroffen. Claude habe ich dabei als Gesprächspartner für Alternativen verwendet und für die Formulierung der ADRs; die Entscheide und ihre Begründung sind meine.
+
+**Code und Tests.** Grosse Teile des Codes von Agent, Adaptern und Tests hat Claude Code nach meinen Vorgaben entworfen. Von mir stammen die Vorgaben zu Verhalten, Zustandsführung, Fehlerbehandlung und Abbaukontrolle, die Durchsicht der Vorschläge, die Ausführung der Tests auf dem Server und der Entscheid, was übernommen wird. Ohne Werkzeug hätte ich denselben Umfang in der verfügbaren Zeit nicht erreicht; dafür kenne ich jede Funktion, weil ich sie geprüft und auf der Plattform ausgeführt habe.
+
+**Laborarbeit und Läufe.** Die Verifikation der Plattform, die Netzwerkaufnahme, das AWS-Profil mit Budget, der Fernzugang und alle Läufe auf LernMAAS, KubeVirt und AWS sind ohne Werkzeug entstanden, ebenso die Schulung und ihre Durchführung.
+
+**Messungen und Auswertung.** Messkonzept, Messplan, Zählung der Bedienhandlungen und die Auswertung der Serien habe ich selbst gemacht. Claude Code hat meine Terminalausgaben, Exporte und Bildschirmfotos zu den Nachweisdateien aufbereitet und die Diagramme nach meinen Vorgaben gezeichnet; die Zahlen stammen aus meinen Läufen.
+
+**Dokumentation.** Gliederung, Inhalte und Aussagen der Dokumentation sind meine. Claude hat Abschnitte nach meinen Stichworten formuliert und überarbeitet und die Schulungsseite mit mir gebaut, ChatGPT hat Texte korrigiert. Was in der Dokumentation steht, habe ich gelesen und verantworte ich.
 
 ## Kontakt
 
