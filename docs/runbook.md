@@ -13,7 +13,7 @@ Der erprobte Betriebsweg führt per SSH auf den Clusterknoten `dl380-01`. Dort l
 | AWS-Zugang | AWS-Profil `diplomarbeit` mit den Zugangsdaten des Academy Learner Labs. Die Zugangsdaten sind temporär und müssen nach jedem Start der Lab-Sitzung im Profil erneuert werden. Region ist `us-east-1`. |
 | AWS-Konfiguration | Lokale Datei `~/.config/diplomarbeit/aws.yaml` ausserhalb des Repositorys mit erwartetem Konto, VPC, Subnetz und öffentlicher Adresse des Agentenhosts als `/32`. Ohne diese vier Angaben sind nur Bestandsabfragen möglich. |
 | Schlüssel | Nur wer sich per SSH in der Lernumgebung anmelden will, braucht den privaten Schlüssel zum öffentlichen Schlüssel aus der YAML-Definition. Für create, status, reset und delete ist er nicht nötig. |
-| Kostenkontrolle | Das AWS-Budget `diplomarbeit-gesamt` mit zwei Warnschwellen ist eingerichtet; der Kostenstand wird in der AWS-Konsole abgelesen, wie im Kapitel [Budgetwarnungen und Kostenstand](dokumentation.md#363-budgetwarnungen-und-kostenstand) beschrieben. |
+| Kostenkontrolle | Das AWS-Budget `diplomarbeit-gesamt` mit zwei Warnschwellen ist eingerichtet; Budget, Warnungen und Kostenstand sind nur in der AWS-Konsole sichtbar, wie im Kapitel [Budgetwarnungen und Kostenstand](dokumentation.md#363-budgetwarnungen-und-kostenstand) beschrieben. |
 
 Der Agent liest seine Einstellungen aus einer Konfigurationsdatei mit der Zustandsdatei und den Adaptern. Ohne `--config` wählt er anhand der Plattform eine Standardkonfiguration.
 

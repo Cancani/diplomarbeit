@@ -1165,11 +1165,12 @@ Ich habe das Budget `diplomarbeit-gesamt` eingerichtet. Der [CSV-Export](nachwei
 | --- | --- |
 | Budget | USD 50, Zeitraum 15.10.2026 bis 01.02.2027 gemäss Export |
 | Warnschwellen | 50 und 80 Prozent der tatsächlichen Kosten, entsprechend USD 25 und USD 40 |
-| Empfänger | Eigene E-Mail-Adresse; aktive Benachrichtigung bestätigt |
+| Empfänger | Eigene E-Mail-Adresse eingetragen, nicht verifiziert; Warnungen nur in der Konsole sichtbar |
 | Automatische Aktionen | Keine automatische Abschaltung eingerichtet |
 | Historische Kontokosten | USD 0,92 für 29.06. bis 15.10.2026; keine eindeutige Zuordnung zum einzelnen Smoke-Test |
+| Kostenstand am 13.12.2026 | USD 0,07 seit Budgetstart am 15.10.2026; zusammen mit den USD 0,92 davor rund USD 1 für das gesamte Projekt |
 
-Die Einrichtung und der aktive Empfänger sind bestätigt, eine tatsächlich ausgelöste Warnzustellung wurde nicht getestet. Budgetwarnungen sind keine harte Kostensperre. Laut Lab-Anleitung führt dagegen eine Überschreitung des Lab-Guthabens zur Deaktivierung des Kontos.
+Budget und Warnungen sind nur in der AWS-Konsole sichtbar, eine Warnzustellung per E-Mail wurde nicht getestet. Budgetwarnungen sind keine harte Kostensperre. Laut Lab-Anleitung führt dagegen eine Überschreitung des Lab-Guthabens zur Deaktivierung des Kontos.
 
 Die Konsole zeigt die beiden Warnschwellen des Budgets. Keine der beiden Schwellen ist bisher überschritten.
 
@@ -1180,7 +1181,7 @@ Die Konsole zeigt die beiden Warnschwellen des Budgets. Keine der beiden Schwell
 
 Direkt nach dem Smoke-Test zeigte das Lab noch USD 0 an. Laut Anleitung wird die Verbrauchsanzeige typischerweise erst nach acht bis zwölf Stunden aktualisiert. Für die Bewertung verwende ich deshalb die folgende Preisabschätzung und den separat bezeichneten historischen Kontokostenstand.
 
-Die gespeicherten Kostenfilter sind im CSV-Export nicht auswertbar. Die [Auswertungsnotiz](nachweise/aws-budget-20261015/auswertung.txt) hält den damaligen Erfassungsstand fest; die spätere Bestätigung des Empfängers ist in dieser Dokumentation und im Issue nachgeführt.
+Die gespeicherten Kostenfilter sind im CSV-Export nicht auswertbar. Die [Auswertungsnotiz](nachweise/aws-budget-20261015/auswertung.txt) hält den damaligen Erfassungsstand fest.
 
 #### 3.6.4 Preisabschätzung der Referenz-VM
 
@@ -3002,7 +3003,7 @@ An acht Stellen weicht die Umsetzung vom Wortlaut des Auftragsblatts ab oder kon
 
 #### Budget, Aufwand und Risiken
 
-Die Cloud-Kosten blieben innerhalb des Lab-Guthabens von USD 50. Bis zum 15.10.2026 wies das Konto USD 0,92 aus, die drei formalen AWS-Läufe kosteten nach Listenpreis zusammen rund USD 0,014, und das Budget `diplomarbeit-gesamt` hat keine der beiden Warnschwellen erreicht. Das private Limit von CHF 50 wurde nicht beansprucht, und der TBZ sind keine Kosten entstanden. Die Einrichtung des Budgets steht im Kapitel [Budgetwarnungen und Kostenstand](#363-budgetwarnungen-und-kostenstand).
+Die Cloud-Kosten blieben innerhalb des Lab-Guthabens von USD 50. Bis zum 15.10.2026 wies das Konto USD 0,92 aus, seit dem Budgetstart am 15.10.2026 kamen bis zum 13.12.2026 USD 0,07 dazu, zusammen rund USD 1 für das gesamte Projekt. Die drei formalen AWS-Läufe kosteten nach Listenpreis zusammen rund USD 0,014, und das Budget `diplomarbeit-gesamt` hat keine der beiden Warnschwellen erreicht. Das private Limit von CHF 50 wurde nicht beansprucht, und der TBZ sind keine Kosten entstanden. Die Einrichtung des Budgets steht im Kapitel [Budgetwarnungen und Kostenstand](#363-budgetwarnungen-und-kostenstand).
 
 Der Aufwand liegt nach der rückblickenden Schätzung in der [wirtschaftlichen Betrachtung](#29-wirtschaftliche-betrachtung) bei rund 200 Stunden und damit nahe an der geplanten Kapazität von 196 Stunden, allerdings anders verteilt: In den fünf Entwicklungswochen lag die Zeit über dem Planwert, in den übrigen Wochen darunter. Von den 111 geplanten Story Points sind nach der [Sprintbilanz](#sprintbilanz) 104 fachlich abgeschlossen, ein Punkt ist entfallen und 6 Punkte für den Abschluss der Dokumentation und das Kolloquium sind bis zur Abgabe und zum Kolloquium offen. Die drei Reviews fanden in den vorgesehenen Wochen statt, der Scope-Freeze galt ab dem 04.12.2026 wie geplant, und die Abgabe bleibt am 18.12.2026.
 
@@ -3241,13 +3242,13 @@ Die Rohprotokolle und verwendeten Eingaben bleiben in den ursprünglichen Laufor
 | [AWS-Reset und Wiederaufnahme](#aws-reset-und-wiederaufnahme), [Terminalauszüge](nachweise/aws-agent-reset.txt) | Reset, Fortsetzung nach Ctrl+C, Wiederholung derselben Operationskennung und Abbauprüfung anhand der IDs |
 | [Bereitschaftsprüfung auf beiden Plattformen](#bereitschaftsprufung-auf-beiden-plattformen) | Vier Fälle an je einer laufenden Maschine auf KubeVirt und AWS mit je einer Ergebnisdatei; Prüfwerkzeug und vollständige Ordner der Durchgänge ausserhalb des Repositorys |
 | [Bewertung der MCP-Anbindung](#58-bewertung-der-mcp-anbindung), [Ergebnis](messungen/laeufe/mcp-vergleich-20261207/ergebnis.json), [Messwerkzeug](messungen/laeufe/mcp-vergleich-20261207/mcp-vergleich.py) | Zehn lesende Abfragen pro Weg auf `dl380-01` mit allen Einzelwerten; eine Abfrage auf einem Host, kein Betrieb des Agenten mit direkten Aufrufen |
-| [AWS-Budget](#363-budgetwarnungen-und-kostenstand) | CSV-Export, Warnschwellen und bestätigter aktiver Empfänger; historische Erfassungsnotiz bleibt unverändert |
+| [AWS-Budget](#363-budgetwarnungen-und-kostenstand) | CSV-Export und Warnschwellen; historische Erfassungsnotiz bleibt unverändert |
 | [LernMAAS-Lernlauf](nachweise/lernlauf-lernmaas-00-20260916.txt), [mess01](messungen/messprotokoll-mess01.txt), [parallel01](messungen/messprotokoll-parallel01.txt) | Frühe Ablaufanalyse; Einordnung der unvollständigen Mess- und Abbaudaten in der [Ausgangsaufnahme](#35-ausgangsaufnahme-des-heutigen-verfahrens) |
 | [Erster KubeVirt-Versuch](nachweise/nachweis-testvm-20260914.txt), [damaliges Manifest](nachweise/testvm.yaml), [frühe Cloud-init-Vorlage](messungen/cloud-init-messlauf.yaml) | Historische Vorbereitung; das bearbeitete Manifest und die frühe Vorlage sind keine unveränderten Definitionen der späteren Serie |
 | [DL380](nachweise/recon-dl380-01-20260914.txt), [kvcontrol](nachweise/recon-kvcontrol-20260914.txt) | Systemaufnahme |
 | [Kubernetes](nachweise/recon-k8s-20260914.txt), [Details](nachweise/recon-detail-20260914.txt), [Cluster](nachweise/recon-cluster-20260914.txt) | Ausgangszustand der übernommenen Plattform |
 
-Die Bestätigung des aktiven Budgetempfängers ist kein Test einer tatsächlich ausgelösten Warnung. Die später bestätigte Bucket-Löschung wird von den im Smoke-Test gespeicherten API-Prüfungen unterschieden. Die historische Budgetnotiz enthält entsprechend noch den damaligen Stand der Prüfung.
+Eine tatsächlich ausgelöste Budgetwarnung wurde nicht getestet. Die später bestätigte Bucket-Löschung wird von den im Smoke-Test gespeicherten API-Prüfungen unterschieden. Die historische Budgetnotiz enthält entsprechend noch den damaligen Stand der Prüfung.
 
 ### Abbildungsverzeichnis
 
