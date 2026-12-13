@@ -39,8 +39,10 @@ theme:
         icon: material/weather-sunny
         name: Light Mode aktivieren
   font:
-    text: IBM Plex Sans
-    code: IBM Plex Mono
+    text: Source Sans 3
+    code: JetBrains Mono
+  logo: assets/favicon.png
+  favicon: assets/favicon.png
   icon:
     repo: fontawesome/brands/github
 
