@@ -323,7 +323,7 @@ Die folgende Tabelle fasst die Stationen der Arbeit vom Start bis zur Abgabe mit
 | 04.12.2026 | Scope-Freeze | Keine Änderung mehr an Agent und Adaptern; Kernumfang und Abgabetermin bleiben |
 | 06.12.2026 | Formale Serien auf KubeVirt und AWS, Wiederholung der LernMAAS-Basisserie | Sechs gültige Läufe als Nachweis; die Wiederholungsserie b05 bis b07 ist die Vergleichsbasis |
 | 07.12.2026 | Messung und Bewertung der MCP-Anbindung | Gewichte und Skala vor der Messung festgelegt; Ergebnis zugunsten des direkten Aufrufs akzeptiert |
-| 16.12.2026 | Drittes Review online | Vorgesehen: Beurteilung der Übertragbarkeit durch die Experten, Abschluss der Stories im Board |
+| 16.12.2026 | Drittes Review vor Ort | Vorgesehen: Beurteilung der Übertragbarkeit durch die Experten, Abschluss der Stories im Board |
 | 18.12.2026 | Abgabe | Vorgesehen: Dokumentation, Management Summary und Ehrenwort |
 
 #### Sprintbilanz
@@ -831,7 +831,7 @@ Die Schulung hat mir am meisten gebracht. Eine Lehrperson und die beiden Experte
 
 #### Sprint 3 Review mit den Experten
 
-**Termin:** Mittwoch, 16.12.2026, 15:00 Uhr, online, gemeinsam mit Kuno Vogt und Thanam Pangri.
+**Termin:** Mittwoch, 16.12.2026, 15:00 Uhr, vor Ort, gemeinsam mit Kuno Vogt und Thanam Pangri.
 
 <!-- NACH DEM REVIEW: Ablauf und Gesamturteil der Experten ergänzen, im Stil der ersten beiden Reviews.
 Vorgestellt werden die Ergebnisse von Sprint 3 (Messserien, Vergleich mit LernMAAS, Bewertung der MCP-Anbindung, wirtschaftliche Betrachtung, Schulung), die Retrospektive, die Zielerreichung nach der Projektbeschreibung und die Beurteilung der Übertragbarkeit. Die drei Fragen an die Experten: Einteilung der Übertragbarkeit, was der TBZ für die Entscheidungsgrundlage fehlt, was im Kolloquium zu vertiefen ist.
