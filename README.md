@@ -178,7 +178,7 @@ Die Bewertung der MCP-Anbindung nach fünf Kriterien ergab 2,4 Punkte für den d
 │   ├── validierung.py
 │   └── beispiele/              referenz.yaml, m239, m254, m426 und eine ungültige Definition
 ├── scripts/                    Modellprüfung, Messlauf, HTTP-Beobachter, Repository-Prüfung
-├── tests/                      Acht Testdateien je Baustein mit Fixtures für Adapter und Messlauf
+├── tests/                      Fünf Testdateien je Baustein mit Fixtures für Adapter und Prozessschutz
 ├── docs/
 │   ├── dokumentation.md        Hauptdokument
 │   ├── index.md

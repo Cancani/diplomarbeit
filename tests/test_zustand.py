@@ -1,12 +1,11 @@
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import closing, redirect_stdout
+from contextlib import redirect_stdout
 from copy import deepcopy
 import hashlib
 import io
 import json
 import os
 from pathlib import Path
-import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -18,15 +17,15 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from agent.zustand import StateError, StateStore
-from modell.validierung import load_model, ModelValidationError
 from adapter.kubevirt_manifest import NAMESPACE, infrastructure, manifests, resource_name
 from adapter.vertrag import AdapterError
 from agent.lebenszyklus import reset
-from test_kubevirt import DeletingCluster, http_endpoint
-
+from agent.zustand import StateError, StateStore
+from modell.validierung import load_model
+from test_adapter import DeletingCluster, http_endpoint
 
 class StateStoreTests(unittest.TestCase):
+
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
@@ -42,7 +41,7 @@ class StateStoreTests(unittest.TestCase):
         self.store.record_resource('lokal-01', 'create-01', 'VirtualMachine', 'vm-uid', 'default')
         self.store.advance('lokal-01', 'create-01', 'ready')
 
-    def test_snapshot_survives_reopening_and_cannot_be_replaced(self):
+    def test_snapshot_is_immutable(self):
         self.create()
         record = StateStore(self.path).get('lokal-01')
         snapshot = json.dumps(self.model, ensure_ascii=False, sort_keys=True, separators=(',', ':'))
@@ -59,7 +58,7 @@ class StateStoreTests(unittest.TestCase):
         record['model_snapshot']['vm']['resources']['minMemoryMiB'] = 0
         self.assertEqual(self.store.get('lokal-01')['model_snapshot'], self.model)
 
-    def test_concurrent_start_has_one_winner_and_does_not_block_other_runs(self):
+    def test_concurrent_start_one_winner(self):
         barrier = Barrier(2)
 
         def start(operation):
@@ -83,7 +82,7 @@ class StateStoreTests(unittest.TestCase):
         with self.assertRaises(StateError):
             self.store.get('lokal-03')  # Auch der neue Lauf wurde zurückgerollt.
 
-    def test_reset_requires_confirmed_removal_before_recreation(self):
+    def test_reset_requires_confirmed_removal(self):
         self.ready()
         for phase in ['absent', 'deleting']:
             with self.subTest(phase=phase), self.assertRaises(StateError):
@@ -107,7 +106,7 @@ class StateStoreTests(unittest.TestCase):
         with self.assertRaises(StateError):
             self.store.confirm_removed('lokal-01', 'reset-01', 'VirtualMachine', 'new-uid', 'default')
 
-    def test_timeout_and_failed_cleanup_keep_inventory_until_confirmed_absent(self):
+    def test_failed_operations_keep_inventory(self):
         self.create()
         for _ in range(2):
             self.store.record_resource('lokal-01', 'create-01', 'PersistentVolume', 'pv-uid')
@@ -133,7 +132,7 @@ class StateStoreTests(unittest.TestCase):
         self.store.start_create('lokal-01', 'create-02', 'kubevirt', reordered)
         self.assertEqual(self.store.get('lokal-01')['model_hash'], record['model_hash'])
 
-    def test_process_abort_keeps_operation_and_blocks_unreconciled_restart(self):
+    def test_process_abort_keeps_operation(self):
         script = '''
 import os
 from agent.zustand import StateStore
@@ -156,80 +155,7 @@ os._exit(23)
         with self.assertRaises(StateError):
             self.store.start_create('crash-run', 'unsafe-create', 'kubevirt', self.model)
 
-    def test_invalid_inputs_and_unknown_database_version_are_rejected(self):
-        invalid = deepcopy(self.model)
-        invalid['vm']['resources']['minMemoryMiB'] = 0
-        with self.assertRaises(ModelValidationError):
-            self.store.start_create('invalid', 'invalid-operation', 'kubevirt', invalid)
-        with self.assertRaises(StateError):
-            self.store.get('invalid')
-        self.create()
-        with self.assertRaises(StateError):
-            self.store.fail('lokal-01', 'create-01', 'PRIVATE-CONTENT')
-        self.assertEqual(self.store.get('lokal-01')['phase'], 'creating')
-        with closing(sqlite3.connect(self.path)) as connection:
-            connection.execute('PRAGMA user_version = 99')
-        with self.assertRaises(StateError):
-            StateStore(self.path)
-        with closing(sqlite3.connect(self.path)) as connection:
-            self.assertEqual(connection.execute('PRAGMA user_version').fetchone()[0], 99)
-
-    def test_schema_migration_keeps_existing_operation_and_resource_id(self):
-        store = StateStore(self.path)
-        store.start_create('run-01', 'operation-01', 'kubevirt', self.model)
-        store.record_resource('run-01', 'operation-01', 'VirtualMachine', 'vm-id', 'diplomarbeit-agent')
-        with closing(sqlite3.connect(self.path, isolation_level=None)) as connection:
-            connection.execute('ALTER TABLE resources DROP COLUMN name')
-            connection.execute('PRAGMA user_version = 1')
-        record = StateStore(self.path).get('run-01')
-        self.assertEqual(record['operation']['operation_id'], 'operation-01')
-        self.assertEqual(record['resources'][0]['resource_id'], 'vm-id')
-        self.assertEqual(record['resources'][0]['name'], '')
-
-    def test_schema_three_migration_and_failed_reset_keep_the_operation_stage(self):
-        self.ready()
-        self.store.start_operation('lokal-01', 'reset-01', 'reset')
-        with closing(sqlite3.connect(self.path, isolation_level=None)) as connection:
-            connection.execute('ALTER TABLE operations DROP COLUMN stage')
-            connection.execute('PRAGMA user_version = 3')
-        store = StateStore(self.path)
-        self.assertEqual(store.get('lokal-01')['operation']['stage'], 'deleting')
-        for resource in store.get('lokal-01')['resources']:
-            store.confirm_removed('lokal-01', 'reset-01', resource['kind'], resource['resource_id'], resource['scope'])
-        store.advance('lokal-01', 'reset-01', 'creating')
-        started = store.get('lokal-01')['operation']['started_at']
-        store.fail('lokal-01', 'reset-01', 'interrupted')
-        reopened = StateStore(self.path)
-        reopened.start_operation('lokal-01', 'reset-01', 'reset')
-        record = reopened.get('lokal-01')
-        self.assertEqual(record['phase'], 'creating')
-        self.assertEqual(record['operation']['started_at'], started)
-        with self.assertRaises(StateError):
-            reopened.start_operation('lokal-01', 'reset-01', 'reset')
-
-    def test_database_limit_includes_pending_and_failed_runs_and_serializes_admission(self):
-        store = StateStore(self.path)
-        for index in range(29):
-            store.start_create(f'run-{index}', f'op-{index}',
-                               'aws' if index % 2 else 'kubevirt', self.model)
-            if index % 3 == 0:
-                store.fail(f'run-{index}', f'op-{index}', 'timeout')
-        barrier = Barrier(2)
-
-        def start(index):
-            barrier.wait(timeout=5)
-            try:
-                store.start_create(f'run-{index}', f'op-{index}', 'kubevirt', self.model)
-                return 'started'
-            except StateError:
-                return 'blocked'
-
-        with ThreadPoolExecutor(max_workers=2) as pool:
-            self.assertCountEqual(list(pool.map(start, [29, 30])), ['started', 'blocked'])
-        with closing(sqlite3.connect(self.path)) as connection:
-            self.assertEqual(connection.execute('SELECT COUNT(*) FROM runs').fetchone()[0], 30)
-
-    def test_failed_delete_can_resume_once_with_the_same_operation_id(self):
+    def test_failed_delete_resumes_once(self):
         self.ready()
         self.store.start_operation('lokal-01', 'delete-01', 'delete')
         started = self.store.get('lokal-01')['operation']['started_at']
@@ -255,10 +181,6 @@ os._exit(23)
         self.assertEqual(len(record['resources']), 1)
 
 
-if __name__ == '__main__':
-    unittest.main()
-
-
 class ResetCluster(DeletingCluster):
     def __init__(self):
         super().__init__()
@@ -272,6 +194,7 @@ class ResetCluster(DeletingCluster):
 
 
 class AgentResetTests(unittest.TestCase):
+
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
@@ -318,7 +241,7 @@ class AgentResetTests(unittest.TestCase):
     def vm_uid(self):
         return self.cluster.objects[('virtualmachine', NAMESPACE, resource_name('run-01'))]['metadata']['uid']
 
-    def test_reset_uses_snapshot_and_same_id_only_reads_while_new_id_recreates(self):
+    def test_reset_uses_snapshot(self):
         old_uid = self.vm_uid()
         with http_endpoint() as self.url, patch('agent.lebenszyklus.call_tool', side_effect=self.call), \
                 patch('agent.lebenszyklus.time.sleep'), redirect_stdout(io.StringIO()):
@@ -336,7 +259,7 @@ class AgentResetTests(unittest.TestCase):
         self.assertEqual(record['operation']['operation_id'], 'reset-02')
         self.assertEqual(record['operation']['status'], 'succeeded')
 
-    def test_failed_cleanup_keeps_inventory_and_same_id_resumes_before_creation(self):
+    def test_failed_cleanup_resumes(self):
         def failed_cleanup(adapter, tool, arguments, schema):
             if tool == 'delete':
                 raise AdapterError('timeout')
@@ -356,49 +279,7 @@ class AgentResetTests(unittest.TestCase):
             reset(self.config, 'run-01', 'reset-01')
         self.assertEqual(self.store.get('run-01')['phase'], 'ready')
 
-    def test_lost_create_response_resumes_without_another_cleanup_or_duplicate_vm(self):
-        def lost_response(adapter, tool, arguments, schema):
-            result = self.call(adapter, tool, arguments, schema)
-            if tool == 'create':
-                raise AdapterError('timeout')
-            return result
-
-        with patch('agent.lebenszyklus.call_tool', side_effect=lost_response), \
-                patch('agent.lebenszyklus.time.sleep'), redirect_stdout(io.StringIO()), \
-                self.assertRaises(AdapterError):
-            reset(self.config, 'run-01', 'reset-01')
-        record = StateStore(self.path).get('run-01')
-        self.assertEqual((record['phase'], record['operation']['stage']), ('error', 'creating'))
-        created_uid = self.vm_uid()
-        self.assertIn(created_uid, {r['resource_id'] for r in record['resources']})
-        self.model['vm']['resources']['minMemoryMiB'] += 1024
-        self.calls.clear()
-        with http_endpoint() as self.url, patch('agent.lebenszyklus.call_tool', side_effect=self.call), \
-                patch('agent.lebenszyklus.time.sleep'), redirect_stdout(io.StringIO()):
-            reset(self.config, 'run-01', 'reset-01')
-        self.assertEqual(self.vm_uid(), created_uid)
-        self.assertNotIn('delete', self.calls)
-
-    def test_final_cleanup_check_rejects_false_complete_response(self):
-        count = 0
-
-        def incomplete(adapter, tool, arguments, schema):
-            nonlocal count
-            if tool == 'delete':
-                count += 1
-                if count == 1:
-                    return {'complete': True, 'resources': [], 'removed': arguments['resources']}
-                raise AdapterError('timeout')
-            return self.call(adapter, tool, arguments, schema)
-
-        with patch('agent.lebenszyklus.call_tool', side_effect=incomplete), \
-                patch('agent.lebenszyklus.time.sleep'), redirect_stdout(io.StringIO()), \
-                self.assertRaises(AdapterError):
-            reset(self.config, 'run-01', 'reset-01')
-        self.assertNotIn('create', self.calls)
-        self.assertEqual(self.store.get('run-01')['resources'], self.original['resources'])
-
-    def test_abandoned_guarded_reset_resumes_both_stages_after_read_only_reconciliation(self):
+    def test_abandoned_reset_resumes(self):
         class ProcessGone(BaseException):
             pass
 

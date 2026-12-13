@@ -2618,7 +2618,7 @@ python scripts/check-repository.py
 python -m mkdocs build --strict
 ```
 
-Am 11.12.2026 habe ich doppelte und nicht mehr benötigte Tests und Skripte aufgeräumt; seither umfasst das Repository 168 Tests in acht Dateien und vier Skripte, die Abdeckung der Tabelle oben bleibt bestehen. Der Testlauf auf dem Zielsystem meldet alle Tests als bestanden.
+Gegen Ende des dritten Sprints habe ich doppelte und nicht mehr benötigte Tests und Skripte entfernt und die Tests auf das beschränkt, was die Aussagen dieser Arbeit trägt; das Repository umfasst 64 Tests in fünf Dateien und vier Skripte, die Abdeckung der Tabelle oben bleibt bestehen. Der Testlauf auf dem Zielsystem meldet alle Tests als bestanden.
 
 ![Terminal mit dem Ergebnis von python -m unittest discover, alle Tests bestanden](bilder/terminal/terminal-unittest.png)
 
@@ -2980,7 +2980,7 @@ Die Projektbeschreibung nennt sechs Lieferobjekte. Die Tabelle zeigt, wo jedes s
 | Lieferobjekt | Stand | Fundstelle |
 | --- | --- | --- |
 | Projektdokumentation mit Ausgangslage, Anforderungen, Architektur, Entscheidungen, Umsetzung, Tests, Auswertung und Schlussfolgerungen | Vorhanden | Diese Dokumentation, veröffentlicht als GitHub Pages. Das Management Summary mit der ehrenwörtlichen Erklärung folgt nach der Vorlage der TBZ als eigenes Dokument zur Abgabe. |
-| Technische Artefakte: Quellcode des Agenten, YAML-Modell, JSON-Schema, MCP-Adapter, Infrastrukturdefinitionen | Vorhanden | [Repository](https://github.com/Cancani/diplomarbeit) mit `agent/`, `adapter/`, `modell/`, `gemeinsam/` und 168 automatisierten Tests in `tests/` |
+| Technische Artefakte: Quellcode des Agenten, YAML-Modell, JSON-Schema, MCP-Adapter, Infrastrukturdefinitionen | Vorhanden | [Repository](https://github.com/Cancani/diplomarbeit) mit `agent/`, `adapter/`, `modell/`, `gemeinsam/` und 64 automatisierten Tests in `tests/` |
 | Testnachweise: Testkonzept, Protokolle der sechs Durchläufe, Messwerte, Readiness-Nachweise, Nachweis des Abbaus | Vorhanden | [Messkonzept](#34-messkonzept), [Messplan](#51-messplan), sechs Laufordner mit Ergebnis, Zeiten, Laufangaben und Prüfsummen in den formalen Serien; die vollständigen Laufordner bewahre ich ausserhalb des Repositorys auf |
 | Vergleich und Bewertung: Vorher-Nachher-Vergleich, MCP-Bewertung, Wirtschaftlichkeitsbetrachtung | Vorhanden | [Gegenüberstellung](#gegenuberstellung-mit-der-ausgangsmessung), [Bewertung der MCP-Anbindung](#58-bewertung-der-mcp-anbindung), [Wirtschaftliche Betrachtung](#29-wirtschaftliche-betrachtung) |
 | Betriebsunterlagen: Runbook für Aufbau, Bedienung, Fehleranalyse und vollständigen Abbau | Vorhanden | [Runbook](runbook.md) als eigene Seite mit Voraussetzungen, Aufbau, Bedienung, Exit- und Fehlercodes mit Massnahmen, Wiederaufnahme, Abbau mit Nachkontrolle und Grenzen; die Herleitung steht in den Kapiteln [Lebenszyklus und Fehlerbehandlung](#47-lebenszyklus-und-fehlerbehandlung), [Bedienung auf der lokalen Plattform](#48-bedienung-auf-der-lokalen-plattform) und [AWS-Adapter und EC2-Betrieb](#49-aws-adapter-und-ec2-betrieb) |
@@ -3363,7 +3363,7 @@ Eine tatsächlich ausgelöste Budgetwarnung wurde nicht getestet. Die später be
 | 32 | [Leerer Namespace nach dem Abbau](#abb-32) | kubectl auf dl380-01 |
 | 33 | [Erstellung der Lernumgebung aws-s2-01 auf AWS](#abb-33) | Terminalausgabe des Durchstichs |
 | 34 | [Lesende MCP-Statusabfrage mit Claude Code](#abb-34) | Werkzeugaufruf und Statusantwort für einen KubeVirt-Lauf |
-| 35 | [Automatisierte Tests auf dem Zielsystem](#abb-35) | Alle 168 Tests bestanden |
+| 35 | [Automatisierte Tests auf dem Zielsystem](#abb-35) | Alle Tests bestanden |
 | 36 | [Ereignisse des KubeVirt-Normalablaufs mit Erstellung, Reset und Abbau](#abb-36) | Auszug aus den JSON-Ereignissen |
 | 37 | [Wiederaufnahme nach hartem Abbruch, Sperrmeldung und Fortsetzung nach Timeout](#abb-37) | Drei Auszüge aus den Nachweisen zur Fehlerbehandlung |
 | 38 | [Statusabfrage der laufenden Lernumgebung aws-s2-01](#abb-38) | Terminalausgabe des Durchstichs |

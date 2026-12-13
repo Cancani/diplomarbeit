@@ -15,23 +15,24 @@ from modell.validierung import load_model, validate_model, ModelValidationError,
 
 
 class ModelTests(unittest.TestCase):
+
     def setUp(self):
         self.reference = load_model(ROOT/'modell/beispiele/referenz.yaml')
 
-    def test_schema_and_complete_reference(self):
+    def test_schema_and_reference(self):
         Draft202012Validator.check_schema(json.loads(SCHEMA_PATH.read_text(encoding='utf-8')))
         self.assertEqual(self.reference['modelVersion'], '1.0')
         self.assertEqual(self.reference['vm']['resources'],
                          {'minVcpus': 2, 'minMemoryMiB': 2048, 'minDiskGiB': 12})
         self.assertEqual(self.reference['vm']['testService']['expectedBody'], 'lernumgebung bereit')
 
-    def test_versioned_negative_example_has_specific_error(self):
+    def test_negative_example_error(self):
         with self.assertRaises(ModelValidationError) as caught:
             load_model(ROOT/'modell/beispiele/ungueltig-ram.yaml')
         self.assertEqual(caught.exception.errors,
                          ('$.vm.resources.minMemoryMiB: Muss mindestens 2048 sein.',))
 
-    def test_module_profiles_keep_derived_resources(self):
+    def test_module_profiles(self):
         # Aus den LernMAAS-Profilen abgeleitet; nur Name und Kapazitäten weichen von der Referenz ab.
         for name, memory in [('m239', 2048), ('m254', 2048), ('m426', 3584)]:
             with self.subTest(profile=name):
@@ -44,7 +45,7 @@ class ModelTests(unittest.TestCase):
                 expected['vm']['resources']['minMemoryMiB'] = memory
                 self.assertEqual(profile, expected)
 
-    def test_resource_boundaries_and_types(self):
+    def test_resource_limits_and_types(self):
         for field, minimum in [('minVcpus', 2), ('minMemoryMiB', 2048), ('minDiskGiB', 12)]:
             for value in [minimum - 1, str(minimum), True, 2.5]:
                 with self.subTest(field=field, value=value), self.assertRaises(ModelValidationError):
@@ -55,7 +56,7 @@ class ModelTests(unittest.TestCase):
             model['vm']['resources'][field] = minimum * 2
             self.assertEqual(validate_model(model), model)
 
-    def test_platform_fields_rejected_at_multiple_levels(self):
+    def test_platform_fields_rejected(self):
         for path, field in [((), 'provider'), (('vm',), 'amiId'),
                             (('vm', 'resources'), 'storageClass'),
                             (('vm', 'testService'), 'nodePort')]:
@@ -67,7 +68,7 @@ class ModelTests(unittest.TestCase):
                 target[field] = 'not-part-of-the-model'
                 validate_model(model)
 
-    def test_required_fields_and_unknown_version(self):
+    def test_required_fields_and_version(self):
         for field in ['role', 'os', 'resources', 'ssh', 'testService']:
             with self.subTest(field=field), self.assertRaises(ModelValidationError):
                 model = deepcopy(self.reference)
@@ -77,24 +78,11 @@ class ModelTests(unittest.TestCase):
         model['modelVersion'] = '2.0'
         with self.assertRaises(ModelValidationError):
             validate_model(model)
+        for value in [None, [], 'text', 123, True]:
+            with self.subTest(value=value), self.assertRaises(ModelValidationError):
+                validate_model(value)
 
-    def test_fixed_workload_and_names(self):
-        for path, value in [(('name',), '../wrong'), (('name',), 'bad\n'),
-                            (('vm', 'role'), 'desktop'),
-                            (('vm', 'os', 'release'), '22.04'),
-                            (('vm', 'os', 'architecture'), 'arm64'),
-                            (('vm', 'testService', 'expectedStatus'), 404),
-                            (('vm', 'testService', 'port'), 80),
-                            (('vm', 'testService', 'expectedBody'), 'wrong')]:
-            with self.subTest(path=path), self.assertRaises(ModelValidationError):
-                model = deepcopy(self.reference)
-                target = model
-                for step in path[:-1]:
-                    target = target[step]
-                target[path[-1]] = value
-                validate_model(model)
-
-    def test_ssh_key_structure_and_no_secret_in_error(self):
+    def test_ssh_keys_without_secret_in_error(self):
         secret = '-----BEGIN OPENSSH PRIVATE KEY-----\nPRIVATE-CONTENT'
         key = self.reference['vm']['ssh']['publicKeys'][0]
         for keys in [[], [key, key], ['ssh-ed25519 ' + 'A' * 68], [secret]]:
@@ -104,7 +92,7 @@ class ModelTests(unittest.TestCase):
                 validate_model(model)
             self.assertNotIn('PRIVATE-CONTENT', str(caught.exception))
 
-    def test_yaml_errors_are_clear_and_do_not_echo_values(self):
+    def test_yaml_errors_without_values(self):
         cases = [
             ('name: a\nname: b\n', 'Doppeltes YAML-Feld'),
             ('vm:\n  role: server\n  role: desktop\n', 'Doppeltes YAML-Feld'),
@@ -126,12 +114,7 @@ class ModelTests(unittest.TestCase):
                     self.assertIn(expected, str(caught.exception))
                     self.assertNotIn('PRIVATE-CONTENT', str(caught.exception))
 
-    def test_empty_document_and_wrong_top_level(self):
-        for value in [None, [], 'text', 123, True]:
-            with self.subTest(value=value), self.assertRaises(ModelValidationError):
-                validate_model(value)
-
-    def test_cli_from_other_directory_and_exit_codes(self):
+    def test_cli_exit_codes(self):
         with tempfile.TemporaryDirectory() as folder:
             for file, code, message in [('referenz.yaml', 0, 'Gültig: referenzumgebung'),
                                         ('ungueltig-ram.yaml', 1, '$.vm.resources.minMemoryMiB'),

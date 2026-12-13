@@ -7,28 +7,34 @@ from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 errors = []
+
+
 def require(ok, message):
-    if not ok: errors.append(message)
+    if not ok:
+        errors.append(message)
+
 
 main = (ROOT/'docs/dokumentation.md').read_text(encoding='utf-8-sig')
 for path in [ROOT/'README.md', *ROOT.joinpath('docs').rglob('*.md')]:
     content = path.read_text(encoding='utf-8-sig')
-    # Inline local links, excluding fenced code and external URLs; anchors checked by MkDocs.
+    # Nur lokale Links ausserhalb von Codeblöcken; Anker prüft MkDocs im strikten Build.
     content = re.sub(r'```.*?```', '', content, flags=re.S)
     for target in re.findall(r'\]\(([^)]+)\)', content):
-        target = target.split(' "',1)[0]
+        target = target.split(' "', 1)[0]
         parsed = urlsplit(target)
-        if parsed.scheme or target.startswith(('#','/')): continue
+        if parsed.scheme or target.startswith(('#', '/')):
+            continue
         if parsed.path:
-            require((path.parent/unquote(parsed.path)).exists(), f'Broken link in {path.relative_to(ROOT)}: {target}')
-require('Platzhalter Abbildung' not in main, 'Obsolete figure placeholder')
-require(not re.search(r'(?m)^- \[[ xX]\]',main), 'Main document contains checkboxes')
-require(not re.search('[ß–—]',main), 'Main document contains excluded typography')
+            require((path.parent/unquote(parsed.path)).exists(), f'Toter Link in {path.relative_to(ROOT)}: {target}')
+require('Platzhalter Abbildung' not in main, 'Veralteter Platzhalter für eine Abbildung')
+require(not re.search(r'(?m)^- \[[ xX]\]', main), 'Hauptdokument enthält Checkboxen')
+require(not re.search('[ß–—]', main), 'Hauptdokument enthält Eszett oder Gedankenstriche')
 mermaids = re.findall(r'^```mermaid\n(.+?)^```', main, re.M | re.S)
-require(len(mermaids) >= 2, 'Mermaid diagrams missing')
-require('<svg' not in main, 'Inline SVG diagram found')
-require(not list(ROOT.joinpath('docs').rglob('*.svg')), 'Separate SVG diagram found')
-require((ROOT/'.github/pull_request_template.md').is_file(), 'PR template missing')
+require(len(mermaids) >= 2, 'Mermaid-Diagramme fehlen')
+require('<svg' not in main, 'Eingebettetes SVG gefunden')
+require(not list(ROOT.joinpath('docs').rglob('*.svg')), 'Separate SVG-Datei gefunden')
+require((ROOT/'.github/pull_request_template.md').is_file(), 'Pull-Request-Vorlage fehlt')
 if errors:
-    print('\n'.join(errors),file=sys.stderr);sys.exit(1)
+    print('\n'.join(errors), file=sys.stderr)
+    sys.exit(1)
 print('OK: lokale Links, Typografie und Mermaid-Blöcke geprüft.')

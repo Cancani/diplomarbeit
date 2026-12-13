@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only HTTP observer. Its duration is not the provisioning duration."""
+"""Lesender HTTP-Beobachter. Seine Laufzeit ist nicht die Dauer der Bereitstellung."""
 import argparse
 from datetime import datetime, timezone
 import json
@@ -28,7 +28,7 @@ def observe(url, run_id, output, expected='lernumgebung bereit', timeout=900, in
         raise ValueError('HTTP(S)-Endpunkt ohne Zugangsdaten erforderlich')
     Path(output).parent.mkdir(parents=True, exist_ok=True)
     opener = build_opener(NoRedirect())
-    # Exclusive mode protects evidence from an accidental second run.
+    # Exklusives Öffnen schützt den Beleg vor einem versehentlichen zweiten Lauf.
     with Path(output).open('x', encoding='utf-8') as log:
         start = time.monotonic()
         def record(**values):
@@ -43,7 +43,7 @@ def observe(url, run_id, output, expected='lernumgebung bereit', timeout=900, in
             try:
                 remaining = timeout-(began-start)
                 with opener.open(Request(url, headers={'Cache-Control':'no-cache'}), timeout=min(request_timeout, remaining)) as response:
-                    # Reference payload is tiny. Cap reads and reject oversized bodies.
+                    # Die Referenzantwort ist winzig. Lesen begrenzen, zu grosse Antworten ablehnen.
                     payload = response.read(4097)
                     text = payload.decode('utf-8', errors='replace')
                     content_ok = len(payload) <= 4096 and text.rstrip('\r\n') == expected
@@ -58,7 +58,7 @@ def observe(url, run_id, output, expected='lernumgebung bereit', timeout=900, in
             if ready and in_time:
                 record(event='ready_observed')
                 return 0
-            # Polling is scheduled start-to-start; slower requests cause later observations.
+            # Das Intervall gilt von Start zu Start; langsame Anfragen verschieben die nächste Beobachtung.
             pause = min(max(0, interval-(time.monotonic()-began)), max(0, timeout-(time.monotonic()-start)))
             if pause: time.sleep(pause)
         record(event='timeout')
