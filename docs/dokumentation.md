@@ -328,9 +328,9 @@ Die folgende Tabelle fasst die Stationen der Arbeit vom Start bis zur Abgabe mit
 
 #### Sprintbilanz
 
-Die Sprintbilanz stellt den geplanten Umfang je Sprint dem fachlichen Stand am 12.12.2026 gegenüber. Die Issues im Board werden nach dem dritten Review geschlossen, die Zwischenbilanz vor dem ersten Review steht im Kapitel zu Sprint 1.
+Die Sprintbilanz stellt den geplanten Umfang je Sprint dem fachlichen Ergebnis vor dem dritten Review gegenüber. Die Issues im Board werden nach dem dritten Review geschlossen, die Zwischenbilanz vor dem ersten Review steht im Kapitel zu Sprint 1.
 
-| Sprint | Geplant | Fachlich abgeschlossen | Verschoben oder entfallen | Offen am 12.12.2026 |
+| Sprint | Geplant | Fachlich abgeschlossen | Verschoben oder entfallen | Offen vor dem dritten Review |
 | --- | --- | --- | --- | --- |
 | Sprint 1 | 16 Stories, 38 SP | 15 Stories, 37 SP; US16 nach dem Review abgeschlossen | US05 entfallen, 1 SP | Keine |
 | Sprint 2 | 9 Stories, 35 SP | 9 Stories, 35 SP; dazu US25 mit 5 SP aus Sprint 3 vorgezogen | Keine | Keine |
@@ -366,7 +366,7 @@ Die Risikomatrix stellt die aktuelle Bewertung aller elf Risiken dar. R03 ist al
 
 ![Risikomatrix mit allen elf Risiken, R03 eingetreten, R04 seit der ersten Bewertung gesunken](bilder/projektmanagement/risikomatrix.png)
 
-<small id="abb-05"><em>Abbildung 5: Risikomatrix mit Stand der elf Risiken</em></small>
+<small id="abb-05"><em>Abbildung 5: Risikomatrix der elf Risiken</em></small>
 
 ### 2.9 Wirtschaftliche Betrachtung
 
@@ -1155,7 +1155,7 @@ Die Angaben zu den Lab-Bedingungen stammen aus der bereitgestellten Readme. Im p
 
 Beim ersten CLI-Aufruf wurde die Infrastrukturrolle des Webterminals verwendet. Ein eigenes Zugangsprofil und die Prüfung der Konto-ID stellten anschliessend den richtigen Zugang sicher. Temporäre Zugangsdaten und private SSH-Schlüssel sind ausserhalb der veröffentlichten Nachweise abgelegt.
 
-Das konkrete Ablaufdatum des Lab-Zugangs beziehungsweise Guthabens ist nicht bekannt. Sitzungstimer und Kostenbudget geben darüber keine Auskunft. Dieser Stand der Prüfung ist in US14 und US15 festgehalten. Beide Stories sind abgeschlossen.
+Das konkrete Ablaufdatum des Lab-Zugangs beziehungsweise Guthabens ist nicht bekannt. Sitzungstimer und Kostenbudget geben darüber keine Auskunft. Dieses Prüfergebnis ist in US14 und US15 festgehalten. Beide Stories sind abgeschlossen.
 
 #### 3.6.3 Budgetwarnungen und Kostenstand
 
@@ -2622,7 +2622,7 @@ Am 11.12.2026 habe ich doppelte und nicht mehr benötigte Tests und Skripte aufg
 
 ![Terminal mit dem Ergebnis von python -m unittest discover, alle Tests bestanden](bilder/terminal/terminal-unittest.png)
 
-<small id="abb-35"><em>Abbildung 35: Automatisierte Tests auf dem Zielsystem mit 168 Tests</em></small>
+<small id="abb-35"><em>Abbildung 35: Automatisierte Tests auf dem Zielsystem</em></small>
 
 Auf `dl380-01` habe ich eine Lernumgebung aus der Referenz-YAML erstellt, zurückgesetzt und wieder entfernt. Der Testdienst war nach der Erstellung und nach dem Reset erreichbar. Beim Reset entstand eine neue VM aus derselben Definition. Nach dem Abbau fand ich keine Ressourcen des Laufs mehr. Die Nachkontrolle bestätigte auch, dass die vier protokollierten Speichervolumes und ihre Verzeichnisse entfernt waren. Die Details stehen im [Laufauszug](messungen/laeufe/kv-normal-20261113-091803/normalablauf.txt).
 
@@ -3323,7 +3323,7 @@ Die Rohprotokolle und verwendeten Eingaben bleiben in den ursprünglichen Laufor
 | [DL380](nachweise/recon-dl380-01-20260914.txt), [kvcontrol](nachweise/recon-kvcontrol-20260914.txt) | Systemaufnahme |
 | [Kubernetes](nachweise/recon-k8s-20260914.txt), [Details](nachweise/recon-detail-20260914.txt), [Cluster](nachweise/recon-cluster-20260914.txt) | Ausgangszustand der übernommenen Plattform |
 
-Eine tatsächlich ausgelöste Budgetwarnung wurde nicht getestet. Die später bestätigte Bucket-Löschung wird von den im Smoke-Test gespeicherten API-Prüfungen unterschieden. Die historische Budgetnotiz enthält entsprechend noch den damaligen Stand der Prüfung.
+Eine tatsächlich ausgelöste Budgetwarnung wurde nicht getestet. Die später bestätigte Bucket-Löschung wird von den im Smoke-Test gespeicherten API-Prüfungen unterschieden. Die historische Budgetnotiz enthält entsprechend noch das damalige Prüfergebnis.
 
 ### Abbildungsverzeichnis
 
@@ -3333,7 +3333,7 @@ Eine tatsächlich ausgelöste Budgetwarnung wurde nicht getestet. Die später be
 | 2 | [Milestone-Übersicht der drei Sprints](#abb-02) | Sprintgliederung |
 | 3 | [Project Board mit Aufgaben im Backlog](#abb-03) | Aufgabenübersicht |
 | 4 | [Erfolgreicher Lauf des Dokumentationsworkflows mit den Jobs build und deploy](#abb-04) | Lauf nach dem Commit der Abbildungen |
-| 5 | [Risikomatrix mit Stand der elf Risiken](#abb-05) | Bewertung nach der Risikotabelle, R03 eingetreten, R04 seit der ersten Bewertung gesunken |
+| 5 | [Risikomatrix der elf Risiken](#abb-05) | Bewertung nach der Risikotabelle, R03 eingetreten, R04 seit der ersten Bewertung gesunken |
 | 6 | [Sprint 1 mit allen User Stories offen](#abb-06) | Planungsansicht |
 | 7 | [Zeitplan der User Stories für Sprint 1 mit anschliessendem Review](#abb-07) | Planung |
 | 8 | [Project Board mit Bearbeitungsstand und US16 in Bearbeitung](#abb-08) | Bearbeitungsstand vor dem Review |
