@@ -928,11 +928,11 @@ Die heutige Bereitstellung läuft über LernMAAS. Um den Vergleich fair zu halte
 
 | Komponente | Aufgabe |
 | --- | --- |
-| MAAS | Verwaltung der Maschinen, DHCP, PXE, Installation des Betriebssystems |
+| [MAAS](https://canonical.com/maas/docs/stable/) | Verwaltung der Maschinen, DHCP, PXE, Installation des Betriebssystems |
 | `config.yaml` | Zentrale Beschreibung aller Modulprofile, Grösse und Dienste der virtuellen Maschinen |
 | `createvms` | Legt Resource Pool und virtuelle Maschinen anhand eines Profils an |
 | `updateaz` | Erzeugt WireGuard-Schlüssel und legt sie in der Availability Zone ab |
-| cloud-init | Erstkonfiguration beim ersten Start, bindet Dienste und Modul-Repositories ein |
+| [cloud-init](https://docs.cloud-init.io/en/latest/) | Erstkonfiguration beim ersten Start, bindet Dienste und Modul-Repositories ein |
 | Modul-Repositories | Je Modul ein eigenes Repository mit Installationsskripten und Anleitung |
 | Reservationsliste | Tabelle, in der die Belegung der VPN-Umgebungen von Hand geführt wird |
 
@@ -1159,7 +1159,7 @@ Das konkrete Ablaufdatum des Lab-Zugangs beziehungsweise Guthabens ist nicht bek
 
 #### 3.6.3 Budgetwarnungen und Kostenstand
 
-Ich habe das Budget `diplomarbeit-gesamt` eingerichtet. Der [CSV-Export](nachweise/aws-budget-20261015/budgets.csv) bestätigt Betrag, Zeitraum und Status `HEALTHY`.
+Ich habe mit [AWS Budgets](https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html) das Budget `diplomarbeit-gesamt` eingerichtet. Der [CSV-Export](nachweise/aws-budget-20261015/budgets.csv) bestätigt Betrag, Zeitraum und Status `HEALTHY`.
 
 | Einstellung | Stand |
 | --- | --- |
@@ -1308,7 +1308,7 @@ Die Aufteilung in einen Adapter pro Plattform und das MCP-Protokoll zwischen Age
 
 ### 3.9 Architekturentscheide (ADRs)
 
-Wichtige technische Entscheide halte ich als Architectural Decision Records (ADRs) fest. Jeder ADR beschreibt den Kontext, die betrachteten Alternativen, den Entscheid und seine Konsequenzen. Das Format folgt einer verkürzten Variante des MADR-Schemas (Markdown Architectural Decision Records), wie ich es schon in der Semesterarbeit 5 verwendet habe. Die Entscheide liegen innerhalb der bewilligten technischen Entscheidungsbefugnisse. ADR-001 bis ADR-004 stammen aus der Erhebung und der Cloud-Auswahl in Sprint 1, ADR-005 bis ADR-008 betreffen den Aufbau des Agenten und sind während der Umsetzung gefallen.
+Wichtige technische Entscheide halte ich als Architectural Decision Records (ADRs) fest. Jeder ADR beschreibt den Kontext, die betrachteten Alternativen, den Entscheid und seine Konsequenzen. Das Format folgt einer verkürzten Variante des [MADR-Schemas](https://adr.github.io/madr/) (Markdown Architectural Decision Records), wie ich es schon in der [Semesterarbeit 5](https://cancani.com/gitops-platform-semesterarbeit5/dokumentation/) verwendet habe. Die Entscheide liegen innerhalb der bewilligten technischen Entscheidungsbefugnisse. ADR-001 bis ADR-004 stammen aus der Erhebung und der Cloud-Auswahl in Sprint 1, ADR-005 bis ADR-008 betreffen den Aufbau des Agenten und sind während der Umsetzung gefallen.
 
 **ADR-Übersicht**
 
@@ -1387,7 +1387,7 @@ Der Readiness-Check muss den Testdienst in der virtuellen Maschine automatisiert
 
 1. Service vom Typ NodePort
 2. Weiterleitung über `virtctl port-forward`
-3. Multus mit Netzwerkbrücke, die Maschine erhält eine Adresse im Labornetz
+3. [Multus](https://github.com/k8snetworkplumbingwg/multus-cni) mit Netzwerkbrücke, die Maschine erhält eine Adresse im Labornetz
 
 **Entscheid**
 
@@ -1395,7 +1395,7 @@ Der Testdienst wird über einen Service vom Typ NodePort erreichbar gemacht.
 
 **Begründung**
 
-NodePort ist ein Standardmittel von Kubernetes, braucht keine Änderung an der Plattform, ist aus dem Verwaltungsnetz direkt erreichbar und vom Adapter mit wenigen Zeilen erzeugbar. `virtctl port-forward` eignet sich für manuelle Arbeit, für einen automatisierten Check müsste der Agent aber einen Prozess offen halten. Multus mit Netzwerkbrücke liegt am nächsten an einer produktiven Lernumgebung, erfordert aber Eingriffe in die Netzwerkkonfiguration des Systems, das den Fernzugriff trägt. Dieser Weg ist für den Proof of Concept verworfen und wird im Ausblick als produktionsnaher Weg behandelt.
+[NodePort](https://kubernetes.io/docs/concepts/services-networking/service/) ist ein Standardmittel von Kubernetes, braucht keine Änderung an der Plattform, ist aus dem Verwaltungsnetz direkt erreichbar und vom Adapter mit wenigen Zeilen erzeugbar. `virtctl port-forward` eignet sich für manuelle Arbeit, für einen automatisierten Check müsste der Agent aber einen Prozess offen halten. Multus mit Netzwerkbrücke liegt am nächsten an einer produktiven Lernumgebung, erfordert aber Eingriffe in die Netzwerkkonfiguration des Systems, das den Fernzugriff trägt. Dieser Weg ist für den Proof of Concept verworfen und wird im Ausblick als produktionsnaher Weg behandelt.
 
 **Konsequenzen**
 
@@ -1441,7 +1441,7 @@ Virtuelle Maschinen verwenden `microk8s-hostpath`.
 
 **Begründung**
 
-`local-storage` legt keine Datenträger selbst an. Jede virtuelle Maschine würde damit ein von Hand erstelltes PersistentVolume benötigen. `microk8s-hostpath` ist die Standardklasse des Clusters und legt Datenträger bei Bedarf an. Ein verteilter Speicher wäre eine zusätzliche Komponente, die für den Einzelknotenbetrieb keinen Nutzen bringt. Die beobachtete Speicherklasse hat die Reclaim Policy Delete; ob der zugehörige PV tatsächlich entfernt wird, prüft der Adapter nach jedem Lauf.
+`local-storage` legt keine Datenträger selbst an. Jede virtuelle Maschine würde damit ein von Hand erstelltes PersistentVolume benötigen. `microk8s-hostpath` ist die [Standardklasse des Clusters](https://canonical.com/microk8s/docs/addon-hostpath-storage) und legt Datenträger bei Bedarf an. Ein verteilter Speicher wäre eine zusätzliche Komponente, die für den Einzelknotenbetrieb keinen Nutzen bringt. Die beobachtete Speicherklasse hat die Reclaim Policy Delete; ob der zugehörige PV tatsächlich entfernt wird, prüft der Adapter nach jedem Lauf.
 
 **Konsequenzen**
 
@@ -1482,7 +1482,7 @@ Der Antrag verlangt genau eine Public Cloud neben der lokalen Plattform und läs
 
 **Entscheid**
 
-AWS ist die zweite Zielplattform. Der Python-Adapter verwendet Boto3 für die EC2- und STS-Aufrufe.
+AWS ist die zweite Zielplattform. Der Python-Adapter verwendet Boto3 für die [EC2](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html)- und [STS](https://docs.aws.amazon.com/STS/latest/APIReference/API_GetCallerIdentity.html)-Aufrufe.
 
 **Begründung**
 
@@ -1525,7 +1525,7 @@ Die Aufgabe verlangt einen Agenten, der eine Lernumgebung aus einer plattformneu
 **Betrachtete Optionen**
 
 1. Eigener regelbasierter Agent in Python mit je einem Adapter pro Plattform
-2. Terraform oder OpenTofu mit je einem Provider für Kubernetes und AWS, ergänzt um Skripte für Prüfung und Reset
+2. [Terraform](https://developer.hashicorp.com/terraform/docs) oder [OpenTofu](https://opentofu.org/docs/) mit je einem Provider für Kubernetes und AWS, ergänzt um Skripte für Prüfung und Reset
 3. Übernahme oder Erweiterung von lerncloud
 
 **Entscheid**
@@ -1573,8 +1573,8 @@ Die Projektbeschreibung sagt, die Adapter übersetzen die Definition in Aufrufe 
 
 **Betrachtete Optionen**
 
-1. `microk8s kubectl` als Unterprozess mit Argumentliste, Objekte als JSON über stdin, Ausgabe als JSON
-2. Kubernetes-Client-Bibliothek für Python mit eigener kubeconfig
+1. [`microk8s kubectl`](https://kubernetes.io/docs/reference/kubectl/) als Unterprozess mit Argumentliste, Objekte als JSON über stdin, Ausgabe als JSON
+2. [Kubernetes-Client-Bibliothek für Python](https://github.com/kubernetes-client/python) mit eigener kubeconfig
 3. Direkte HTTP-Aufrufe gegen die Kubernetes-API
 
 **Entscheid**
@@ -1631,7 +1631,7 @@ Der Zustand liegt in einer SQLite-Datei.
 
 **Begründung**
 
-SQLite ist eine Datenbank in einer einzelnen Datei, braucht keinen eigenen Server und gehört zur Python-Standardbibliothek. Sie bietet Transaktionen, eindeutige Indizes und `PRAGMA user_version` für Migrationen, womit konkurrierende Starts und zulässige Übergänge geprüft werden können. Einzelne JSON-Dateien hätten diese Prüfungen im Agenten selbst nachbauen müssen und bieten keine atomaren Änderungen über mehrere Einträge. Ein Datenbankserver wäre eine zusätzliche Komponente für einen Agenten, der lokal auf dem Knoten läuft.
+SQLite ist eine Datenbank in einer einzelnen Datei, braucht keinen eigenen Server und gehört mit dem Modul [sqlite3](https://docs.python.org/3/library/sqlite3.html) zur Python-Standardbibliothek. Sie bietet Transaktionen, eindeutige Indizes und `PRAGMA user_version` für Migrationen, womit konkurrierende Starts und zulässige Übergänge geprüft werden können. Einzelne JSON-Dateien hätten diese Prüfungen im Agenten selbst nachbauen müssen und bieten keine atomaren Änderungen über mehrere Einträge. Ein Datenbankserver wäre eine zusätzliche Komponente für einen Agenten, der lokal auf dem Knoten läuft.
 
 **Konsequenzen**
 
@@ -1724,7 +1724,7 @@ Das Modell besteht aus folgenden Dateien:
 
 | Datei | Aufgabe |
 | --- | --- |
-| `modell/lernumgebung-v1.schema.json` | JSON-Schema nach Draft 2020-12 für Modellversion 1.0 |
+| `modell/lernumgebung-v1.schema.json` | JSON-Schema nach [Draft 2020-12](https://json-schema.org/draft/2020-12) für Modellversion 1.0 |
 | `modell/beispiele/referenz.yaml` | Vollständige fachliche Definition der reduzierten Referenzumgebung |
 | `modell/beispiele/ungueltig-ram.yaml` | Bewusst ungültige Variante mit 1024 statt mindestens 2048 MiB RAM |
 | `modell/beispiele/m239.yaml`, `m254.yaml`, `m426.yaml` | Aus den drei LernMAAS-Profilen abgeleitete Definitionen |
@@ -1797,7 +1797,7 @@ Der AWS-Adapter weist m426 ab, weil der festgelegte Instanztyp `t3.small` nur 20
 
 #### Lokale Validierung
 
-Für die Modellprüfung sind PyYAML 6.0.3 und jsonschema 4.26.0 in `requirements.txt` festgeschrieben. Die Validierung verwendet ein lokales Schema und benötigt nach der Installation keinen Netzwerkzugriff. Die explizite Auswahl von `Draft202012Validator` und die zusätzliche Formatprüfung folgen der [jsonschema-Dokumentation](https://python-jsonschema.readthedocs.io/en/stable/validate/).
+Für die Modellprüfung sind [PyYAML](https://pyyaml.org/wiki/PyYAMLDocumentation) 6.0.3 und jsonschema 4.26.0 in `requirements.txt` festgeschrieben. Die Validierung verwendet ein lokales Schema und benötigt nach der Installation keinen Netzwerkzugriff. Die explizite Auswahl von `Draft202012Validator` und die zusätzliche Formatprüfung folgen der [jsonschema-Dokumentation](https://python-jsonschema.readthedocs.io/en/stable/validate/).
 
 Im aktivierten Python-Umfeld, aus dem Repository-Verzeichnis:
 
@@ -2024,7 +2024,7 @@ Die Quota schützt den lokalen Namespace auch bei konkurrierenden API-Aufrufen, 
 
 ### 4.5 MCP-Vertrag und Adapterkommunikation
 
-Agent und Adapter sind getrennte Programme. Der Agent startet den konfigurierten Adapter als lokalen Unterprozess und spricht mit ihm über MCP mit stdio, also über Standardein- und Standardausgabe des Prozesses. Für jeden Werkzeugaufruf werden Verbindung und Prozess im SDK-Kontext verwaltet. stdout ist dem Protokoll vorbehalten, Diagnosen werden davon getrennt ausgegeben, sonst würden sie die Protokollnachrichten stören. Der KubeVirt-Adapter führt die Kubernetes-Aufrufe über kubectl aus, der AWS-Adapter ruft EC2 und STS über Boto3 auf, und für beide verwendet der Agent denselben MCP-Client.
+Agent und Adapter sind getrennte Programme. Der Agent startet den konfigurierten Adapter als lokalen Unterprozess und spricht mit ihm über [MCP mit stdio](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports), also über Standardein- und Standardausgabe des Prozesses. Für jeden Werkzeugaufruf werden Verbindung und Prozess im SDK-Kontext verwaltet. stdout ist dem Protokoll vorbehalten, Diagnosen werden davon getrennt ausgegeben, sonst würden sie die Protokollnachrichten stören. Der KubeVirt-Adapter führt die Kubernetes-Aufrufe über kubectl aus, der AWS-Adapter ruft EC2 und STS über Boto3 auf, und für beide verwendet der Agent denselben MCP-Client.
 
 Die direkten Abhängigkeiten stehen festgeschrieben in `requirements.txt`: PyYAML 6.0.3, jsonschema 4.26.0, MCP-Python-SDK 2.3.0, AnyIO 4.15.1, httpx2 2.16.0 und Boto3 1.43.123. Grundlage der Client- und Server-Anbindung ist das [MCP-Python-SDK](https://github.com/modelcontextprotocol/python-sdk/tree/v2.3.0). Client und Server handeln beim Verbindungsaufbau die Protokollversion aus, der lokale Durchstich verwendete `2026-07-28`. Im eigenen Client ist keine Protokollversion fest eingetragen.
 
@@ -2071,12 +2071,12 @@ Der KubeVirt-Adapter verwendet die vorhandene MicroK8s-Installation über `micro
 
 #### Umsetzung des Modells
 
-`adapter/kubevirt_manifest.py` übersetzt Modellversion 1.0 in eine VM mit DataVolume und einen NodePort-Service. Die wesentlichen Zuordnungen sind:
+`adapter/kubevirt_manifest.py` übersetzt Modellversion 1.0 in eine [VM](https://kubevirt.io/user-guide/user_workloads/lifecycle/) mit [DataVolume](https://kubevirt.io/user-guide/storage/containerized_data_importer/) und einen NodePort-Service. Die wesentlichen Zuordnungen sind:
 
 | Fachliche Angabe | KubeVirt-Umsetzung |
 | --- | --- |
 | CPU, RAM und Datenträger | CPU-Kerne, Gastspeicher und Speicheranforderung des DataVolume |
-| Ubuntu 24.04, x86_64 | Festgelegtes Canonical-Cloud-Abbild für Noble auf amd64 |
+| Ubuntu 24.04, x86_64 | Festgelegtes [Canonical-Cloud-Abbild für Noble](https://cloud-images.ubuntu.com/noble/) auf amd64 |
 | Benutzer und öffentlicher SSH-Schlüssel | cloud-init mit gesperrter Passwortanmeldung |
 | HTTP-Testdienst | systemd-Dienst mit Python-HTTP-Server und erwartetem Inhalt auf Gastport 8080 |
 | HTTP und SSH | NodePort-Service mit dynamisch vergebenen Ports |
@@ -2156,7 +2156,7 @@ Die Prozesssperre und die Sitzungsprüfung schützen nur die lokalen Agenten- un
 
 ### 4.8 Bedienung auf der lokalen Plattform
 
-Der erprobte Betriebsweg führt per SSH auf den lokalen Clusterknoten `dl380-01`. Dort laufen Agent, MCP-Adapter und Speicherprüfung, denn die Speicherprüfung braucht Zugriff auf das lokale Datenverzeichnis. Voraussetzung sind Python 3.12 mit venv-Unterstützung, Git, der berechtigte MicroK8s-Zugriff sowie KubeVirt, CDI und die Speicherklasse `microk8s-hostpath`. Für den Betrieb fasst das [Runbook](runbook.md) die Voraussetzungen, die Bedienung beider Plattformen, alle Exit- und Fehlercodes mit Massnahmen, die Wiederaufnahme und den Abbau mit Nachkontrolle auf einer eigenen Seite zusammen.
+Der erprobte Betriebsweg führt per SSH auf den lokalen Clusterknoten `dl380-01`. Dort laufen Agent, MCP-Adapter und Speicherprüfung, denn die Speicherprüfung braucht Zugriff auf das lokale Datenverzeichnis. Voraussetzung sind Python 3.12 mit [venv](https://docs.python.org/3/library/venv.html)-Unterstützung, Git, der berechtigte MicroK8s-Zugriff sowie KubeVirt, CDI und die Speicherklasse `microk8s-hostpath`. Für den Betrieb fasst das [Runbook](runbook.md) die Voraussetzungen, die Bedienung beider Plattformen, alle Exit- und Fehlercodes mit Massnahmen, die Wiederaufnahme und den Abbau mit Nachkontrolle auf einer eigenen Seite zusammen.
 
 Eine neue Arbeitskopie wird so eingerichtet:
 
@@ -2309,7 +2309,7 @@ Die unterstützten Anforderungen sind durch `t3.small` begrenzt. Mehr als zwei v
 
 Vor dem ersten Plattformaufruf sichert der Agent das Modell und den Auftrag. Der Adapter prüft dann die Subnetzzuordnung zur konfigurierten VPC, legt eine deterministisch benannte Security Group an und setzt in einem weiteren Schritt die beiden Eingangsregeln für HTTP und SSH in einem Aufruf. Danach startet er genau eine Instanz mit öffentlicher IPv4, Systemdatenträger und Netzwerkschnittstelle. Der Start verlangt IMDSv2 und verwendet die CPU-Credit-Einstellung `standard`.
 
-Ein aus Lauf- und Operationskennung berechneter `ClientToken` kennzeichnet den EC2-Start, damit ein wiederholter Aufruf keine zweite Instanz erzeugt. Vorhandene Ressourcen werden auf Modell, Auftrag und Startkonfiguration geprüft, und ein bereits sichtbarer passender Instanzbestand wird wiederverwendet. Diesen Wiederholungsfall prüfen die automatisierten Tests über die SDK-Schnittstelle, der Live-Nachweis in der [Funktionsprüfung des AWS-Agenten](#56-funktionsprufung-des-aws-agenten) umfasst einen regulären Start. Alle Ressourcen tragen fünf Tags:
+Ein aus Lauf- und Operationskennung berechneter [`ClientToken`](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/Run_Instance_Idempotency.html) kennzeichnet den EC2-Start, damit ein wiederholter Aufruf keine zweite Instanz erzeugt. Vorhandene Ressourcen werden auf Modell, Auftrag und Startkonfiguration geprüft, und ein bereits sichtbarer passender Instanzbestand wird wiederverwendet. Diesen Wiederholungsfall prüfen die automatisierten Tests über die SDK-Schnittstelle, der Live-Nachweis in der [Funktionsprüfung des AWS-Agenten](#56-funktionsprufung-des-aws-agenten) umfasst einen regulären Start. Alle Ressourcen tragen fünf Tags:
 
 | Kennzeichnung | Zuordnung |
 | --- | --- |
@@ -2607,7 +2607,7 @@ Die Funktionsprüfung verbindet automatisierte Tests mit Aufrufen auf der lokale
 | Reset und Abbau | Bestätigter Abbau vor Neuerstellung, gleiche und neue Operationskennungen, verlorene Antworten, historische UIDs und Prüfung des Speicherabschlusses |
 | Hilfswerkzeuge | HTTP-Beobachter und Messwerkzeug der formalen Serien |
 
-Die vollständige automatisierte Prüfung läuft unter Python 3.12 ohne Clusterzugriff. Sie ist auch auf dem lokalen Zielsystem erfolgreich ausgeführt worden. Die [Tests im Repository](https://github.com/Cancani/diplomarbeit/tree/main/tests) und der [Dokumentationsworkflow](https://github.com/Cancani/diplomarbeit/actions/workflows/docs.yaml) machen die Codeprüfung wiederholbar. Einen Infrastrukturaufbau belegt ein erfolgreicher Testlauf nicht.
+Die vollständige automatisierte Prüfung läuft mit [unittest](https://docs.python.org/3/library/unittest.html) unter Python 3.12 ohne Clusterzugriff. Sie ist auch auf dem lokalen Zielsystem erfolgreich ausgeführt worden. Die [Tests im Repository](https://github.com/Cancani/diplomarbeit/tree/main/tests) und der [Dokumentationsworkflow](https://github.com/Cancani/diplomarbeit/actions/workflows/docs.yaml) machen die Codeprüfung wiederholbar. Einen Infrastrukturaufbau belegt ein erfolgreicher Testlauf nicht.
 
 Für die lokale Prüfung aus dem Repository-Verzeichnis:
 
@@ -2622,7 +2622,7 @@ Am 11.12.2026 habe ich doppelte und nicht mehr benötigte Tests und Skripte aufg
 
 ![Terminal mit dem Ergebnis von python -m unittest discover, alle Tests bestanden](bilder/terminal/terminal-unittest.png)
 
-<small id="abb-35"><em>Abbildung 35: Automatisierte Tests auf dem Zielsystem, Stand 12.12.2026 mit 168 Tests</em></small>
+<small id="abb-35"><em>Abbildung 35: Automatisierte Tests auf dem Zielsystem mit 168 Tests</em></small>
 
 Auf `dl380-01` habe ich eine Lernumgebung aus der Referenz-YAML erstellt, zurückgesetzt und wieder entfernt. Der Testdienst war nach der Erstellung und nach dem Reset erreichbar. Beim Reset entstand eine neue VM aus derselben Definition. Nach dem Abbau fand ich keine Ressourcen des Laufs mehr. Die Nachkontrolle bestätigte auch, dass die vier protokollierten Speichervolumes und ihre Verzeichnisse entfernt waren. Die Details stehen im [Laufauszug](messungen/laeufe/kv-normal-20261113-091803/normalablauf.txt).
 
@@ -2691,7 +2691,7 @@ Die Terminalausgaben des separaten Statusaufrufs sowie des Abbaus mit anschliess
 
 <small id="abb-39"><em>Abbildung 39: Abbau von aws-s2-01 und Statusabfrage nach dem Abbau</em></small>
 
-Nach delete habe ich den Bestand zusätzlich direkt mit der AWS CLI abgefragt. Die Abfragen verwendeten das Profil `diplomarbeit` und die Region `us-east-1` und waren unabhängig von den Agent-Tags.
+Nach delete habe ich den Bestand zusätzlich direkt mit der [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/cli-chap-welcome.html) abgefragt. Die Abfragen verwendeten das Profil `diplomarbeit` und die Region `us-east-1` und waren unabhängig von den Agent-Tags.
 
 | Direkte AWS-Abfrage | Umfang | Ergebnis |
 | --- | --- | --- |
@@ -2736,7 +2736,7 @@ Am 10.12.2026 habe ich denselben Ablauf mit der Laufkennung `aws-demo-01` wieder
 <small id="abb-46"><em>Abbildung 46: Instanz aws-demo-01 nach dem Abbau im Zustand terminated</em></small>
 
 
-Die AWS-Tests prüfen die erwarteten Boto3-Aufrufe mit `botocore.stub.Stubber`. Dazu gehören Profil und Region, Ressourceninventar, der Start mit ClientToken und den auf die Agentenadresse eingeschränkten Regeln für HTTP und SSH sowie die Löschreihenfolge und Besitzprüfung. Die Aufrufe gegen das echte Learner Lab sind in den Laufnachweisen dokumentiert.
+Die AWS-Tests prüfen die erwarteten Boto3-Aufrufe mit [`botocore.stub.Stubber`](https://docs.aws.amazon.com/botocore/latest/reference/stubber.html). Dazu gehören Profil und Region, Ressourceninventar, der Start mit ClientToken und den auf die Agentenadresse eingeschränkten Regeln für HTTP und SSH sowie die Löschreihenfolge und Besitzprüfung. Die Aufrufe gegen das echte Learner Lab sind in den Laufnachweisen dokumentiert.
 
 | Umfang des Nachweises | Einordnung |
 | --- | --- |
@@ -3200,31 +3200,106 @@ Zur Arbeit mit KI-Werkzeugen nehme ich mit, dass sie Entwürfe für Code, Tests 
 
 ### Quellenverzeichnis
 
-| Quelle | Verwendung und Stand |
-| --- | --- |
-| Bewilligte Projektbeschreibung, Efekan Demirci, 10.09.2026 | Verbindlicher Umfang, Ziele, Lieferobjekte und Budget; als separate Originaldatei bereitgestellt |
-| TBZ, Experteninformation 2026 | Hinweise zur Begleitung und Abgabe; konkrete Termine und gültiges Merkblatt mit der Schule abgleichen |
-| Bewertungsblatt Semesterarbeit 5 | Rückmeldungen zu Demo, Testerklärung und Nachweisführung |
-| [LernMAAS](https://github.com/mc-b/lernmaas) | Profilstruktur und Hilfsskripte; Repository-Commit, installiertes `createvms` und Konfigurationsdatei gesichert, siehe [Laufnachweis](#lernmaas-vorversuch) |
-| [Lerncloud](https://github.com/mc-b/lerncloud) | Bestehende Erstkonfiguration und Dienste |
-| [Kubernetes: Persistent Volumes](https://kubernetes.io/docs/concepts/storage/persistent-volumes/) | Clusterweiter PV und Reclaim-Verhalten |
-| [MCP: Transports, Version 2025-06-18](https://modelcontextprotocol.io/specification/2025-06-18/basic/transports) | Transportgrundlage des Architekturentwurfs |
-| [MCP-Python-SDK 2.3.0](https://github.com/modelcontextprotocol/python-sdk/tree/v2.3.0) | Implementierte Client-/Server-Anbindung, stdio und strukturierte Werkzeugantworten |
-| [MicroK8s-Hostpath-Provisioner](https://github.com/canonical/hostpath-provisioner/blob/master/hostpath-provisioner.go) | Bildung lokaler Datenpfade und Bereinigung durch den Provisioner |
-| [CDI: Scratch-Speicherklasse](https://github.com/kubevirt/containerized-data-importer/blob/main/pkg/controller/util.go) | Auswahl der Scratch-Klasse und Rückgriff auf die Klasse des Ziel-PVC |
-| [jsonschema: Schema Validation](https://python-jsonschema.readthedocs.io/en/stable/validate/) | Draft202012Validator und explizite Formatprüfung; verwendete Bibliotheksversion 4.26.0 |
-| [AWS Academy Learner Lab](https://awsacademy.instructure.com/courses/182558/modules/items/18005637), Readme Stand 24.06.2025 | Konkrete Lab-Bedingungen zu Regionen, Ressourcen, Sitzungen und Budget, siehe [Auswahl der Public-Cloud-Plattform](#36-auswahl-der-public-cloud-plattform) |
-| Eigene Board- und Milestone-Screenshots sowie Meetingübersicht | Statusspalten, Sprintzuordnung und Issue-Zahlen für das Kapitel Projektmanagement; Reviewtermine aus der Meetingübersicht |
-| Eigene Netzwerkaufnahme, Efekan Demirci | Zuordnung der Geräte, Adressvergabe, aktuelles VLAN und reserviertes Ausweichnetz; Zusammenfassung unter [Zugang und Netzwerk](#312-zugang-und-netzwerk) |
-| [Netplan: YAML-Konfiguration](https://netplan.readthedocs.io/en/stable/netplan-yaml/) | DHCP-Client-Kennung beim networkd-Backend |
-| [AWS T3](https://aws.amazon.com/ec2/instance-types/t3/), [gp3](https://docs.aws.amazon.com/prescriptive-guidance/latest/optimize-costs-microsoft-workloads/ebs-migrate-gp2-gp3.html), [EBS-Abrechnung](https://aws.amazon.com/ebs/pricing/), [öffentliche IPv4](https://aws.amazon.com/vpc/pricing/) | Veröffentlichte Rechenansätze der Preisabschätzung |
-| [SNB-Datenportal](https://data.snb.ch/en) | USD-Monatsmittel August 2026, CHF 0,8078 je USD; historische Umrechnungsbasis |
-| [AWS: GetResources](https://docs.aws.amazon.com/resourcegroupstagging/latest/APIReference/API_GetResources.html) | Grenze der Tagging-Abfragen |
-| [Boto3 EC2 RunInstances](https://docs.aws.amazon.com/boto3/latest/reference/services/ec2/client/run_instances.html) | SDK-Aufruf, ClientToken, Cloud-init und Tags beim Instanzstart |
-| [Boto3 DeleteSecurityGroup](https://docs.aws.amazon.com/boto3/latest/reference/services/ec2/client/delete_security_group.html) | Abbauabhängigkeit zwischen Security Group und Netzwerkschnittstellen |
-| [Scrum Guide](https://scrumguides.org/scrum-guide.html) | Abgrenzung des angepassten Vorgehens |
+Alle Quellen habe ich im Verlauf der drei Sprints für die Recherche, für Entscheide oder als Referenz für Umsetzungsdetails verwendet. Der Abruf ist auf den Monat genau angegeben und bezieht sich auf den Sprint, in dem ich die Quelle zuerst herangezogen habe. Bei Quellen, die ich im Text bisher nicht verlinkt hatte, steht der Monat, in dem ich sie für dieses Verzeichnis nachgeprüft habe. Alle Adressen habe ich im Dezember 2026 nochmals aufgerufen. Interne Unterlagen ohne öffentliche Adresse nenne ich mit ihrem Ablageort. Der Einsatz von Werkzeugen ist nicht Teil dieses Verzeichnisses, er ist unter [Hilfsmittel](#hilfsmittel) beschrieben.
 
-Interne Betriebsunterlagen und die Reservationsliste sind in der IST-Analyse benannt. Die Rohprotokolle sind eigene Erhebungen.
+**Vorgaben und Unterlagen der TBZ.** Diese Unterlagen legen Umfang, Form und Bewertung der Arbeit fest.
+
+| Quelle | URL oder Ablage | Verwendung | Abruf |
+| --- | --- | --- | --- |
+| Bewilligte Projektbeschreibung «Agentenbasierte Hybrid-Cloud-Bereitstellung von Lernumgebungen mit Kubernetes, KubeVirt und MCP», Efekan Demirci, unterzeichnet am 10.09.2026 | Originaldatei, als separate Abgabe bereitgestellt | Verbindlicher Umfang, Teilziele, Erfolgskriterien, Lieferobjekte, Risiken und Budget | September 2026 |
+| TBZ, Diplomprüfung Merkblatt A, Lehrgang dipl. Informatiker/in HF, Ausgabe Juni 2026 | TBZ, Unterlagen zur Diplomprüfung | Ablaufplan, Anforderungen an Dokumentation, Quellenangaben, Management Summary und ehrenwörtliche Erklärung | September 2026 |
+| TBZ, Informationsveranstaltung Firmenexperten der Diplomprüfungen 2026 | TBZ, Unterlagen zur Diplomprüfung | Hinweise zur Begleitung, zu den Reviews und zur Bewertung | September 2026 |
+| TBZ, Vorlage Management Summary zur Diplomarbeit, Ausgabe Dezember 2025 | TBZ, Unterlagen zur Diplomprüfung | Aufbau des Management Summary und der ehrenwörtlichen Erklärung | Dezember 2026 |
+| Bewertungsblatt Semesterarbeit 5 | Persönliche Unterlage | Rückmeldungen zu Demo, Testerklärung und Nachweisführung | September 2026 |
+| Efekan Demirci, Dokumentation der Semesterarbeit 5 «GitOps Plattform» | <https://cancani.com/gitops-platform-semesterarbeit5/dokumentation/> | Vorbild für Aufbau, Schreibstil, ADR-Format und Quellenverzeichnis | September 2026 |
+
+**Plattformen und Betriebssystem.** Dokumentation und Quelltext der lokalen Plattform, des Betriebssystems der virtuellen Maschinen und des heutigen Verfahrens.
+
+| Quelle | URL oder Ablage | Verwendung | Abruf |
+| --- | --- | --- | --- |
+| Kubernetes Documentation: Persistent Volumes | <https://kubernetes.io/docs/concepts/storage/persistent-volumes/> | Clusterweiter PV, Bindung an das PVC und Reclaim Policy `Delete` | September 2026 |
+| Kubernetes Documentation: Service | <https://kubernetes.io/docs/concepts/services-networking/service/> | Service vom Typ NodePort für die Erreichbarkeit des Testdiensts, siehe [ADR-002](#adr-002-nodeport-fur-die-erreichbarkeit-des-testdienstes) | Dezember 2026 |
+| Kubernetes Documentation: Command line tool (kubectl) | <https://kubernetes.io/docs/reference/kubectl/> | Aufrufe des KubeVirt-Adapters über `microk8s kubectl`, siehe [ADR-006](#adr-006-kubectl-als-unterprozess-statt-kubernetes-api-bibliothek) | Dezember 2026 |
+| Canonical, MicroK8s Documentation: Addon Hostpath Storage | <https://canonical.com/microk8s/docs/addon-hostpath-storage> | Speicherklasse `microk8s-hostpath`, Bindung der Datenträger an den Knoten und Datenpfad, siehe [ADR-003](#adr-003-microk8s-hostpath-als-speicherklasse) | Dezember 2026 |
+| Canonical, Hostpath Provisioner, Quelltext `hostpath-provisioner.go` | <https://github.com/canonical/hostpath-provisioner/blob/master/hostpath-provisioner.go> | Bildung der lokalen Datenpfade und Bereinigung beim Löschen, Grundlage der Speicherprüfung des Adapters | Oktober 2026 |
+| KubeVirt User Guide: Lifecycle | <https://kubevirt.io/user-guide/user_workloads/lifecycle/> | VirtualMachine und VirtualMachineInstance, Start und Stopp | Dezember 2026 |
+| KubeVirt User Guide: virtctl | <https://kubevirt.io/user-guide/user_workloads/virtctl_client_tool/> | Kommandozeilenwerkzeug der Plattform; `virtctl port-forward` als verworfene Alternative in ADR-002 | Dezember 2026 |
+| KubeVirt User Guide: Containerized Data Importer | <https://kubevirt.io/user-guide/storage/containerized_data_importer/> | DataVolume als Datenträger der VM und Import des Cloud-Abbilds | Dezember 2026 |
+| KubeVirt, Containerized Data Importer, Quelltext `pkg/controller/util.go` | <https://github.com/kubevirt/containerized-data-importer/blob/main/pkg/controller/util.go> | Anlage der Scratch-PVC und Rückgriff auf die Speicherklasse des Ziel-PVC | Oktober 2026 |
+| Multus CNI | <https://github.com/k8snetworkplumbingwg/multus-cni> | Verworfene Alternative mit Netzwerkbrücke in ADR-002, im Ausblick als produktionsnaher Weg genannt | Dezember 2026 |
+| cloud-init Documentation | <https://docs.cloud-init.io/en/latest/> | Erstkonfiguration mit Benutzer, SSH-Schlüssel, gesperrter Passwortanmeldung und Dienststart auf allen drei Plattformen | Dezember 2026 |
+| Canonical, Ubuntu Cloud Images: Noble (24.04 LTS) | <https://cloud-images.ubuntu.com/noble/> | Cloud-Abbild der KubeVirt-Maschinen, Build 20260911 | Dezember 2026 |
+| Netplan Documentation: YAML configuration | <https://netplan.readthedocs.io/en/stable/netplan-yaml/> | DHCP-Client-Kennung beim networkd-Backend und statische Adressen der Steuerknoten | Oktober 2026 |
+| Canonical, MAAS Documentation | <https://canonical.com/maas/docs/stable/> | Begriffe und Ablauf der Bereitstellung mit MAAS: Resource Pool, Maschinenzustände, Deploy | Dezember 2026 |
+| mc-b, LernMAAS | <https://github.com/mc-b/lernmaas> | Profilstruktur, `config.yaml` und Hilfsskripte; Repository-Commit, installiertes `createvms` und Konfigurationsdatei sind gesichert, siehe [LernMAAS-Vorversuch](#lernmaas-vorversuch) | September 2026 |
+| mc-b, LernCloud | <https://github.com/mc-b/lerncloud> | Bestehende Erstkonfiguration und Dienste; verworfene Alternative in [ADR-005](#adr-005-eigener-regelbasierter-agent-statt-terraform-opentofu-oder-lerncloud) | September 2026 |
+
+**AWS.** Herstellerdokumentation, Preisangaben und Lab-Bedingungen der zweiten Zielplattform.
+
+| Quelle | URL oder Ablage | Verwendung | Abruf |
+| --- | --- | --- | --- |
+| Amazon EC2 User Guide: What is Amazon EC2? | <https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html> | Instanzen, AMI, Security Groups, EBS-Volumes und Tags als Bausteine des AWS-Adapters | Oktober 2026 |
+| Amazon EC2 API Reference: Ensuring idempotency in Amazon EC2 API requests | <https://docs.aws.amazon.com/AWSEC2/latest/APIReference/Run_Instance_Idempotency.html> | `ClientToken` beim Instanzstart, damit ein wiederholter Aufruf keine zweite Instanz erzeugt | Dezember 2026 |
+| Boto3 Documentation: EC2 `run_instances` | <https://docs.aws.amazon.com/boto3/latest/reference/services/ec2/client/run_instances.html> | SDK-Aufruf mit `ClientToken`, `UserData` für cloud-init und `TagSpecifications` | November 2026 |
+| Boto3 Documentation: EC2 `delete_security_group` | <https://docs.aws.amazon.com/boto3/latest/reference/services/ec2/client/delete_security_group.html> | Abbaureihenfolge: Security Group erst nach Instanz und Netzwerkschnittstelle | November 2026 |
+| Botocore Documentation: Stubber Reference | <https://docs.aws.amazon.com/botocore/latest/reference/stubber.html> | `botocore.stub.Stubber` für die AWS-Tests ohne Plattformzugriff | Dezember 2026 |
+| AWS Security Token Service API Reference: GetCallerIdentity | <https://docs.aws.amazon.com/STS/latest/APIReference/API_GetCallerIdentity.html> | Prüfung des erwarteten Kontos durch den AWS-Adapter | Dezember 2026 |
+| Resource Groups Tagging API Reference: GetResources | <https://docs.aws.amazon.com/resourcegroupstagging/latest/APIReference/API_GetResources.html> | Grenze der Tag-Abfragen, deshalb Inventar aus den gemeldeten IDs | September 2026 |
+| AWS Cost Management User Guide: Managing your costs with AWS Budgets | <https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html> | Budget `diplomarbeit-gesamt` mit zwei Warnschwellen | Oktober 2026 |
+| AWS Command Line Interface User Guide, Version 2 | <https://docs.aws.amazon.com/cli/latest/userguide/cli-chap-welcome.html> | Direkte Nachkontrolle des Bestands nach dem Abbau, unabhängig vom Agenten | November 2026 |
+| Amazon EC2 T3 Instances | <https://aws.amazon.com/ec2/instance-types/t3/> | Instanztyp `t3.small` mit 2 vCPU und 2 GiB sowie Stundenpreis in `us-east-1` | Oktober 2026 |
+| AWS Prescriptive Guidance: Migrate Amazon EBS volumes from gp2 to gp3 | <https://docs.aws.amazon.com/prescriptive-guidance/latest/optimize-costs-microsoft-workloads/ebs-migrate-gp2-gp3.html> | Preis je GiB-Monat für `gp3` | Oktober 2026 |
+| Amazon EBS Pricing | <https://aws.amazon.com/ebs/pricing/> | Abrechnung der Volumes nach Nutzungszeitraum | Oktober 2026 |
+| Amazon VPC Pricing | <https://aws.amazon.com/vpc/pricing/> | Stundenpreis einer öffentlichen IPv4-Adresse | Oktober 2026 |
+| AWS Academy | <https://aws.amazon.com/training/awsacademy/> | Öffentliche Beschreibung des Learner Lab | Dezember 2026 |
+| AWS Academy Learner Lab, Readme vom 24.06.2025 | <https://awsacademy.instructure.com/courses/182558/modules/items/18005637>, Zugang nur mit Lab-Konto | Lab-Bedingungen zu Regionen, Instanztypen, Speicher, Sitzungen und Guthaben, siehe [Auswahl der Public-Cloud-Plattform](#36-auswahl-der-public-cloud-plattform) | Oktober 2026 |
+| Schweizerische Nationalbank, SNB data portal | <https://data.snb.ch/en> | Monatsmittel August 2026, CHF 0,8078 je USD, als historische Umrechnungsbasis | Oktober 2026 |
+
+**MCP und Python.** Protokollspezifikation, SDK und Bibliotheken, aus denen Agent und Adapter bestehen, sowie die geprüften Alternativen.
+
+| Quelle | URL oder Ablage | Verwendung | Abruf |
+| --- | --- | --- | --- |
+| Model Context Protocol, Specification 2025-06-18: Transports | <https://modelcontextprotocol.io/specification/2025-06-18/basic/transports> | Transportgrundlage des Architekturentwurfs: stdio, stdout nur für Protokollnachrichten | September 2026 |
+| Model Context Protocol, Specification 2026-07-28: Transports | <https://modelcontextprotocol.io/specification/2026-07-28/basic/transports> | Im Durchstich ausgehandelte Protokollversion, stdio-Bindung unverändert | Dezember 2026 |
+| MCP Python SDK, Version 2.3.0 | <https://github.com/modelcontextprotocol/python-sdk/tree/v2.3.0> | Client- und Server-Anbindung, stdio-Transport und strukturierte Werkzeugantworten | Oktober 2026 |
+| PyYAML 6.0.3, Documentation | <https://pyyaml.org/wiki/PyYAMLDocumentation> | YAML-Lader für Modell und Konfiguration, Grundlage der strikten Prüfung mehrdeutiger Eingaben | September 2026 |
+| jsonschema 4.26.0: Schema Validation | <https://python-jsonschema.readthedocs.io/en/stable/validate/> | `Draft202012Validator` und explizite Formatprüfung | September 2026 |
+| JSON Schema, Draft 2020-12 | <https://json-schema.org/draft/2020-12> | Schemasprache von `lernumgebung-v1.schema.json` | September 2026 |
+| AnyIO 4.15.1, Documentation | <https://anyio.readthedocs.io/en/stable/> | Asynchrone Laufzeitbibliothek des MCP-SDK, in `requirements.txt` festgeschrieben | Oktober 2026 |
+| Python Documentation: sqlite3 | <https://docs.python.org/3/library/sqlite3.html> | Zustandsspeicher des Agenten mit Transaktionen und `PRAGMA user_version`, siehe [ADR-007](#adr-007-sqlite-als-zustandsspeicher-des-agenten) | Oktober 2026 |
+| Python Documentation: unittest | <https://docs.python.org/3/library/unittest.html> | Testrahmen der automatisierten Tests, `python -m unittest discover` | Oktober 2026 |
+| Python Documentation: venv | <https://docs.python.org/3/library/venv.html> | Virtuelles Umfeld auf dem Clusterknoten | November 2026 |
+| Kubernetes Python Client | <https://github.com/kubernetes-client/python> | Verworfene Alternative zum Aufruf von `microk8s kubectl` in ADR-006 | Dezember 2026 |
+| Terraform Documentation | <https://developer.hashicorp.com/terraform/docs> | Verworfene Alternative zum eigenen Agenten in ADR-005, Vergleich im Ausblick | Dezember 2026 |
+| OpenTofu Documentation | <https://opentofu.org/docs/> | Verworfene Alternative zum eigenen Agenten in ADR-005 | Dezember 2026 |
+
+**Vorgehen und Dokumentationswerkzeuge.** Methodische Grundlage des Vorgehens und die Werkzeuge, mit denen Backlog und Dokumentation geführt werden.
+
+| Quelle | URL oder Ablage | Verwendung | Abruf |
+| --- | --- | --- | --- |
+| Ken Schwaber, Jeff Sutherland: The 2020 Scrum Guide | <https://scrumguides.org/scrum-guide.html> | Backlog, Review und Retrospektive; Abgrenzung des angepassten Vorgehens im Einzelprojekt | September 2026 |
+| MADR, Markdown Architectural Decision Records, Version 4.0.0 | <https://adr.github.io/madr/> | Verkürzte Vorlage der acht Architekturentscheide | Dezember 2026 |
+| MkDocs 1.6.1 | <https://www.mkdocs.org/> | Erzeugung der Dokumentationsseite, `mkdocs build --strict` im Workflow | September 2026 |
+| Material for MkDocs 9.7.7 | <https://squidfunk.github.io/mkdocs-material/> | Darstellung, Navigation und Einbindung von Mermaid | September 2026 |
+| Mermaid | <https://mermaid.js.org/> | Fluss-, Gantt- und Sequenzdiagramme im Text | September 2026 |
+| GitHub Docs: About Projects | <https://docs.github.com/en/issues/planning-and-tracking-with-projects/learning-about-projects/about-projects> | Project Board, Milestones und Issues als Backlog | September 2026 |
+| GitHub Docs: GitHub Actions | <https://docs.github.com/en/actions> | Dokumentationsworkflow mit Repository-Prüfung, Tests und Build | September 2026 |
+| GitHub Docs: GitHub Pages | <https://docs.github.com/en/pages> | Veröffentlichung der Dokumentation | September 2026 |
+
+**Eigene Erhebungen und interne Unterlagen.** Aufnahmen, Auswertungen und Unterlagen, die nicht veröffentlicht sind oder nur in dieser Arbeit vorliegen.
+
+| Quelle | URL oder Ablage | Verwendung | Abruf |
+| --- | --- | --- | --- |
+| Eigene Netzwerkaufnahme, Efekan Demirci | Zusammenfassung unter [Zugang und Netzwerk](#312-zugang-und-netzwerk) | Zuordnung der Geräte, Adressvergabe, aktuelles VLAN und reserviertes Ausweichnetz | Oktober 2026 |
+| Systemaufnahmen von `dl380-01`, `kvcontrol` und Cluster | [Nachweise und Aussagegrenzen](#nachweise-und-aussagegrenzen) | Ausgangszustand der übernommenen Plattform | September 2026 |
+| MAAS-Ereignistabellen der fünf Rack-Controller | [Auswertung](nachweise/maas-deployments-20261211.md) | Zahl der Bereitstellungen je Semester für die wirtschaftliche Betrachtung | Dezember 2026 |
+| Interne Unterlagen zum TBZ-Cloud-Zugang und Reservationsliste | TBZ, intern, nicht veröffentlicht | IST-Analyse der heutigen Bereitstellung, in eigenen Worten eingeordnet | September 2026 |
+| Offerten für die Nachfolgehardware, November 2026 | TBZ, intern, nicht veröffentlicht | Zielumgebung der Übertragbarkeit, ohne Beträge und Lieferanten | Dezember 2026 |
+| Eigene Board- und Milestone-Screenshots, Meetingübersicht | Abbildungen im Kapitel Projektmanagement | Statusspalten, Sprintzuordnung, Issue-Zahlen und Reviewtermine | September bis Dezember 2026 |
+| Rückmeldungen der Experten und Teilnehmenden zur Schulung | [Schulung und Feedbackrückfluss](#schulung-und-feedbackruckfluss) | Schulungsfeedback und daraus abgeleitete Änderungen | Dezember 2026 |
+| Rohprotokolle und Laufordner der Messserien | [Nachweise und Aussagegrenzen](#nachweise-und-aussagegrenzen) | Messwerte, Zeiten und Prüfsummen aller Serien | September bis Dezember 2026 |
+
+Die Rohprotokolle sind eigene Erhebungen. Zugangsdaten, private VPN-Konfigurationen, Beträge und Lieferanten werden nicht veröffentlicht.
 
 ### Nachweise und Aussagegrenzen
 
@@ -3257,7 +3332,7 @@ Eine tatsächlich ausgelöste Budgetwarnung wurde nicht getestet. Die später be
 | 1 | [Projektorganisation und Berichtswege](#abb-01) | Vorhanden |
 | 2 | [Milestone-Übersicht der drei Sprints](#abb-02) | Sprintgliederung |
 | 3 | [Project Board mit Aufgaben im Backlog](#abb-03) | Aufgabenübersicht |
-| 4 | [Erfolgreicher Lauf des Dokumentationsworkflows mit den Jobs build und deploy](#abb-04) | Lauf vom 10.12.2026 nach dem Commit der Abbildungen |
+| 4 | [Erfolgreicher Lauf des Dokumentationsworkflows mit den Jobs build und deploy](#abb-04) | Lauf nach dem Commit der Abbildungen |
 | 5 | [Risikomatrix mit Stand der elf Risiken](#abb-05) | Bewertung nach der Risikotabelle, R03 eingetreten, R04 seit der ersten Bewertung gesunken |
 | 6 | [Sprint 1 mit allen User Stories offen](#abb-06) | Planungsansicht |
 | 7 | [Zeitplan der User Stories für Sprint 1 mit anschliessendem Review](#abb-07) | Planung |
@@ -3267,10 +3342,10 @@ Eine tatsächlich ausgelöste Budgetwarnung wurde nicht getestet. Die später be
 | 11 | [Milestone Sprint 2 mit offenen und vorgezogenen Stories](#abb-11) | Grundlage für die Sprintplanung |
 | 12 | [Ursprüngliche Zeitplanung für Sprint 2 und Review](#abb-12) | Plantermine der verbleibenden Aufgaben |
 | 13 | [Starfish-Retrospektive zu Sprint 2](#abb-13) | Rückschau und Anpassungen für Sprint 3 |
-| 14 | [Befehlsbaukasten der Schulungsseite](#abb-14) | Öffentliche Seite, Stand 10.12.2026 |
-| 15 | [Abschnitt Ausgangslage der Schulungsseite nach dem Schulungsfeedback](#abb-15) | Öffentliche Seite, Stand 10.12.2026 |
-| 16 | [Milestone Sprint 3 mit allen 14 Einträgen offen](#abb-16) | Alle Einträge offen, Stand 10.12.2026 |
-| 17 | [Warnschwellen des Budgets in der AWS-Konsole](#abb-17) | Konsolenansicht vom 10.12.2026, beide Schwellen nicht überschritten |
+| 14 | [Befehlsbaukasten der Schulungsseite](#abb-14) | Öffentliche Seite |
+| 15 | [Abschnitt Ausgangslage der Schulungsseite nach dem Schulungsfeedback](#abb-15) | Öffentliche Seite |
+| 16 | [Milestone Sprint 3 mit allen 14 Einträgen offen](#abb-16) | Alle Einträge offen |
+| 17 | [Warnschwellen des Budgets in der AWS-Konsole](#abb-17) | Konsolenansicht, beide Schwellen nicht überschritten |
 | 18 | [Systemkontext der Bereitstellungslösung](#abb-18) | KubeVirt und AWS umgesetzt |
 | 19 | [Verteilung von Agent, Adaptern und Zustandsdatei auf die beteiligten Systeme](#abb-19) | Laborserver, Bedienperson und AWS |
 | 20 | [Aufbau von CLI, Agent und Adaptern](#abb-20) | CLI, SQLite und beide MCP-Adapter implementiert |
@@ -3279,27 +3354,27 @@ Eine tatsächlich ausgelöste Budgetwarnung wurde nicht getestet. Die später be
 | 23 | [Zustandsübergänge im Normalablauf](#abb-23) | Phasen des Lebenszyklus |
 | 24 | [Zustandsübergänge bei Fehler und Wiederaufnahme](#abb-24) | Rückwege aus der Phase error |
 | 25 | [Hilfe der Kommandozeile mit Befehlen, Begriffen und Beispielen](#abb-25) | Ausgabe von python -m agent --help |
-| 26 | [Erstellung der Lernumgebung demo-01 auf KubeVirt](#abb-26) | Terminalfenster vom 10.12.2026 |
-| 27 | [Statusübersicht ohne Laufkennung mit der vorhandenen Lernumgebung](#abb-27) | Terminalfenster vom 10.12.2026 |
-| 28 | [Einzelabfrage der laufenden Lernumgebung demo-01](#abb-28) | Terminalfenster vom 10.12.2026 |
-| 29 | [Reset der Lernumgebung demo-01 mit Abbau und Neuerstellung](#abb-29) | Terminalfenster vom 10.12.2026 |
-| 30 | [Abbau der Lernumgebung demo-01](#abb-30) | Terminalfenster vom 10.12.2026 |
-| 31 | [Bestand im Namespace bei laufender Lernumgebung](#abb-31) | kubectl auf dl380-01, 10.12.2026 |
-| 32 | [Leerer Namespace nach dem Abbau](#abb-32) | kubectl auf dl380-01, 10.12.2026 |
+| 26 | [Erstellung der Lernumgebung demo-01 auf KubeVirt](#abb-26) | Terminalfenster |
+| 27 | [Statusübersicht ohne Laufkennung mit der vorhandenen Lernumgebung](#abb-27) | Terminalfenster |
+| 28 | [Einzelabfrage der laufenden Lernumgebung demo-01](#abb-28) | Terminalfenster |
+| 29 | [Reset der Lernumgebung demo-01 mit Abbau und Neuerstellung](#abb-29) | Terminalfenster |
+| 30 | [Abbau der Lernumgebung demo-01](#abb-30) | Terminalfenster |
+| 31 | [Bestand im Namespace bei laufender Lernumgebung](#abb-31) | kubectl auf dl380-01 |
+| 32 | [Leerer Namespace nach dem Abbau](#abb-32) | kubectl auf dl380-01 |
 | 33 | [Erstellung der Lernumgebung aws-s2-01 auf AWS](#abb-33) | Terminalausgabe des Durchstichs |
 | 34 | [Lesende MCP-Statusabfrage mit Claude Code](#abb-34) | Werkzeugaufruf und Statusantwort für einen KubeVirt-Lauf |
-| 35 | [Automatisierte Tests auf dem Zielsystem](#abb-35) | Alle 168 Tests bestanden, Stand 12.12.2026 nach dem Aufräumen vom 11.12.2026 |
+| 35 | [Automatisierte Tests auf dem Zielsystem](#abb-35) | Alle 168 Tests bestanden |
 | 36 | [Ereignisse des KubeVirt-Normalablaufs mit Erstellung, Reset und Abbau](#abb-36) | Auszug aus den JSON-Ereignissen |
 | 37 | [Wiederaufnahme nach hartem Abbruch, Sperrmeldung und Fortsetzung nach Timeout](#abb-37) | Drei Auszüge aus den Nachweisen zur Fehlerbehandlung |
 | 38 | [Statusabfrage der laufenden Lernumgebung aws-s2-01](#abb-38) | Terminalausgabe des Durchstichs |
 | 39 | [Abbau von aws-s2-01 und Statusabfrage nach dem Abbau](#abb-39) | Terminalausgabe des Durchstichs |
 | 40 | [Direkte Nachkontrolle mit der AWS CLI nach dem Abbau](#abb-40) | Fünf leere Listen in us-east-1 |
-| 41 | [Erstellung der Lernumgebung aws-demo-01 auf AWS](#abb-41) | Terminalfenster vom 10.12.2026 |
-| 42 | [Laufende Instanz aws-demo-01 in der EC2-Konsole](#abb-42) | Konsolenansicht vom 10.12.2026 |
-| 43 | [Vom Agenten gesetzte Tags der Instanz](#abb-43) | Konsolenansicht vom 10.12.2026 |
-| 44 | [Security Group des Laufs mit den zwei Eingangsregeln](#abb-44) | Konsolenansicht vom 10.12.2026 |
-| 45 | [Abbau der Lernumgebung aws-demo-01](#abb-45) | Terminalfenster vom 10.12.2026 |
-| 46 | [Instanz aws-demo-01 nach dem Abbau im Zustand terminated](#abb-46) | Konsolenansicht vom 10.12.2026 |
+| 41 | [Erstellung der Lernumgebung aws-demo-01 auf AWS](#abb-41) | Terminalfenster |
+| 42 | [Laufende Instanz aws-demo-01 in der EC2-Konsole](#abb-42) | Konsolenansicht |
+| 43 | [Vom Agenten gesetzte Tags der Instanz](#abb-43) | Konsolenansicht |
+| 44 | [Security Group des Laufs mit den zwei Eingangsregeln](#abb-44) | Konsolenansicht |
+| 45 | [Abbau der Lernumgebung aws-demo-01](#abb-45) | Terminalfenster |
+| 46 | [Instanz aws-demo-01 nach dem Abbau im Zustand terminated](#abb-46) | Konsolenansicht |
 | 47 | [Zeitverlauf der Phasen im ersten Lauf der KubeVirt- und der AWS-Serie](#abb-47) | Formale Serien vom 06.12.2026 |
 | 48 | [Mediane von Aufbau und Abbau im Vergleich von LernMAAS und Agent](#abb-48) | LernMAAS b05 bis b07 und formale Serien |
 
