@@ -3387,15 +3387,13 @@ Für diese Arbeit habe ich zwei KI-Werkzeuge eingesetzt:
 
 Die Läufe auf LernMAAS, KubeVirt und AWS habe ich selbst durchgeführt, und ich entscheide, welche Vorschläge ich übernehme. Jede übernommene Änderung prüfe ich anhand der Anforderungen und der Tests. Wo ein Nachweis von übermittelten oder gemeldeten Angaben spricht, stammen die Angaben von mir und die Aufbereitung vom Werkzeug.
 
-Damit nachvollziehbar bleibt, was mit und was ohne Werkzeug entstanden ist, ordne ich die Bausteine der Arbeit einzeln zu.
-
 **Anforderungen und Architektur.** Die Anforderungen, die Auswahl der Public Cloud, die Zielarchitektur und die Architekturentscheide habe ich getroffen. Claude habe ich dabei als Gesprächspartner für Alternativen verwendet und für die Formulierung der ADRs; die Entscheide und ihre Begründung sind meine.
 
-**Code und Tests.** Grosse Teile des Codes von Agent, Adaptern und Tests hat Claude Code nach meinen Vorgaben entworfen. Von mir stammen die Vorgaben zu Verhalten, Zustandsführung, Fehlerbehandlung und Abbaukontrolle, die Durchsicht der Vorschläge, die Ausführung der Tests auf dem Server und der Entscheid, was übernommen wird. Ohne Werkzeug hätte ich denselben Umfang in der verfügbaren Zeit nicht erreicht; dafür kenne ich jede Funktion, weil ich sie geprüft und auf der Plattform ausgeführt habe.
+**Code und Tests.** Grosse Teile des Codes von Agent, Adaptern und Tests hat Claude Code nach meinen Vorgaben entworfen. Von mir stammen die Vorgaben zu Verhalten, Zustandsführung, Fehlerbehandlung und Abbaukontrolle, die Durchsicht der Vorschläge, die Ausführung der Tests auf dem Server und der Entscheid, was übernommen wird.
 
 **Laborarbeit und Läufe.** Die Verifikation der Plattform, die Netzwerkaufnahme, das AWS-Profil mit Budget, der Fernzugang und alle Läufe auf LernMAAS, KubeVirt und AWS sind ohne Werkzeug entstanden, ebenso die Schulung und ihre Durchführung.
 
-**Messungen und Auswertung.** Messkonzept, Messplan, Zählung der Bedienhandlungen und die Auswertung der Serien habe ich selbst gemacht. Claude Code hat meine Terminalausgaben, Exporte und Bildschirmfotos zu den Nachweisdateien aufbereitet und die Diagramme nach meinen Vorgaben gezeichnet; die Zahlen stammen aus meinen Läufen.
+**Messungen und Auswertung.** Messkonzept, Messplan, Zählung der Bedienhandlungen und die Auswertung der Serien habe ich selbst gemacht. Claude Code hat meine Terminalausgaben, Exporte und Bildschirmfotos zu den Nachweisdateien aufbereitet und die Diagramme nach meinen Vorgaben gezeichnet.
 
 **Dokumentation.** Gliederung, Inhalte und Aussagen der Dokumentation sind meine. Claude hat Abschnitte nach meinen Stichworten formuliert und überarbeitet und die Schulungsseite mit mir gebaut, ChatGPT hat Texte korrigiert. Was in der Dokumentation steht, habe ich gelesen und verantworte ich.
 
@@ -3403,3 +3401,5 @@ Damit nachvollziehbar bleibt, was mit und was ohne Werkzeug entstanden ist, ordn
 
 Efekan Demirci, ITCNE24, TBZ Höhere Fachschule
 efekan.demirci@tbz.ch
+
+#
