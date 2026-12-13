@@ -328,7 +328,7 @@ Die folgende Tabelle fasst die Stationen der Arbeit vom Start bis zur Abgabe mit
 
 #### Sprintbilanz
 
-Die Sprintbilanz stellt den geplanten Umfang je Sprint dem fachlichen Ergebnis vor dem dritten Review gegenüber. Die Issues im Board werden nach dem dritten Review geschlossen, die Zwischenbilanz vor dem ersten Review steht im Kapitel zu Sprint 1.
+Die Sprintbilanz stellt den geplanten Umfang je Sprint dem fachlichen Ergebnis vor dem dritten Review gegenüber. Die Issues im Board schliesse ich mit dem fachlichen Abschluss, die letzten nach dem dritten Review und der Abgabe; die Zwischenbilanz vor dem ersten Review steht im Kapitel zu Sprint 1.
 
 | Sprint | Geplant | Fachlich abgeschlossen | Verschoben oder entfallen | Offen vor dem dritten Review |
 | --- | --- | --- | --- | --- |
@@ -809,17 +809,47 @@ Der ergänzte Abschnitt «Ausgangslage» steht am Anfang der Schulungsseite. Er 
 
 US35 ist damit von einer optionalen Einführung zu einer verbindlichen Schulung mit Feedbackauswertung geworden. Die ursprüngliche Schätzung von 3 SP für US35 bleibt als Planstand bestehen; den ergänzten Aufwand habe ich nicht neu bewertet.
 
-##### Stand vor dem dritten Review
+#### Sprint 3 Retrospektive
 
-Der Milestone enthält die 13 Stories des Sprints und das Review als eigenen Eintrag. Die Ansicht zeigt alle 14 Einträge offen; der Abschluss der Stories wird nach dem dritten Review nachgeführt.
+![Starfish-Retrospektive zu Sprint 3](bilder/projektmanagement/sprint3-retrospektive.png)
 
-![Milestone Sprint 3 mit allen 14 Einträgen offen](bilder/projektmanagement/sprint3-milestone.png)
+<small id="abb-16"><em>Abbildung 16: Starfish-Retrospektive zu Sprint 3</em></small>
 
-<small id="abb-16"><em>Abbildung 16: Milestone Sprint 3 mit allen 14 Einträgen offen</em></small>
+##### Was gut funktioniert hat
+
+Das gemeinsame Messprotokoll für KubeVirt und AWS, das ich mir in der zweiten Retrospektive vorgenommen hatte, hat sich bewährt. Die formalen Serien auf beiden Plattformen und die Wiederholung der LernMAAS-Basisserie liefen an einem Wochenende durch, und die Auswertung stand ohne Nacharbeit in den Terminalausgaben bereit. Der Scope-Freeze hat gehalten: Nach der letzten Funktionsänderung am Agenten kamen nur noch Messwerkzeug, Dokumentation und Aufräumen dazu. Die Schulung mit einer Lehrperson und beiden Experten hat mir Rückmeldungen zur Bedienung gebracht, die ich aus den Reviews allein nicht erhalten hätte.
+
+##### Was schwierig war
+
+Der Sprint war mit fünf Wochen der längste und mit Messserien, Schulung, Bewertung und Abschluss der Dokumentation zugleich der dichteste. Die Testsammlung war mit 168 Tests grösser geworden, als der Nachweis braucht; ich habe sie vor der Abgabe auf 64 Tests gekürzt. Weil ich meine Arbeitsstunden nicht erfasst habe, musste ich den Aufwand für die wirtschaftliche Betrachtung rückblickend schätzen. Die befristeten Zugangsdaten des Learner Labs liefen mehrfach ab und haben Messungen und Nachkontrollen auf AWS unterbrochen.
+
+##### Was ich mitnehme
+
+Sprint 3 war der Sprint mit dem wenigsten Code und der meisten Arbeit. Messen, schulen und schreiben hat mehr Zeit gebraucht als bauen. Das plane ich beim nächsten Projekt von Anfang an so ein.
+
+Die Schulung hat mir am meisten gebracht. Eine Lehrperson und die beiden Experten haben in 45 Minuten mehr Schwachstellen in der Bedienung gefunden als ich in den Wochen davor selbst. Beim nächsten Mal hole ich solche Rückmeldungen früher ein, nicht erst im letzten Sprint.
 
 #### Sprint 3 Review mit den Experten
 
 **Termin:** Mittwoch, 16.12.2026, 15:00 Uhr, online, gemeinsam mit Kuno Vogt und Thanam Pangri.
+
+<!-- NACH DEM REVIEW: Ablauf und Gesamturteil der Experten ergänzen, im Stil der ersten beiden Reviews.
+Vorgestellt werden die Ergebnisse von Sprint 3 (Messserien, Vergleich mit LernMAAS, Bewertung der MCP-Anbindung, wirtschaftliche Betrachtung, Schulung), die Retrospektive, die Zielerreichung nach der Projektbeschreibung und die Beurteilung der Übertragbarkeit. Die drei Fragen an die Experten: Einteilung der Übertragbarkeit, was der TBZ für die Entscheidungsgrundlage fehlt, was im Kolloquium zu vertiefen ist.
+
+Im dritten Review stellte ich ... vor. Die Experten beurteilten ...
+
+##### Rückmeldungen und Vereinbarungen
+
+| Thema | Ergebnis der Besprechung |
+| --- | --- |
+| Übertragbarkeit | ... |
+| Entscheidungsgrundlage für die TBZ | ... |
+| Kolloquium | ... |
+| Abschluss der Stories | ... |
+| Abgabe | ... |
+
+Danach nachführen: Zeile 16.12. in der Verlaufstabelle, Beurteilung durch die Experten in der Übertragbarkeit, Milestone-Endstand oben, Sprintbilanz, Abnahmematrix, Fragenkatalog.
+-->
 
 ## 3 Analyse und Konzept
 
@@ -3113,6 +3143,8 @@ Der PoC zeigt, dass eine Lernumgebung aus einer Definition auf zwei Plattformen 
 
 Diese Beurteilung wird den Experten am dritten Review vorgestellt. Ihre Rückmeldungen und die offenen Entscheide werden hier und im Reviewabschnitt zu Sprint 3 festgehalten.
 
+<!-- NACH DEM REVIEW: Urteil der Experten zur Übertragbarkeit (welche Bestandteile sie als übernehmbar einstufen, was der TBZ für den Entscheid fehlt, welche Rollen zuerst zu klären sind) in zwei bis drei Absätzen festhalten; den Satz oben dann in die Vergangenheit setzen. -->
+
 ### 6.4 Ausblick
 
 Die Projektbeschreibung nennt als Ausblick weitere Lernumgebungen, eine zweite Public-Cloud-Plattform, einen Mehrknoten-Cluster, eine benutzerfreundliche Bedienoberfläche und die optionale sprachmodellgestützte Eingabe. Dazu kommen die offenen Punkte aus der Übertragbarkeit, die Befunde aus den Versuchen und die zurückgestellten Vorschläge aus der Schulung. Ich ordne sie nach dem, was zuerst entschieden werden muss, weil eine technische Erweiterung erst nach dem Entscheid über Betrieb und Plattform Sinn hat.
@@ -3344,7 +3376,7 @@ Eine tatsächlich ausgelöste Budgetwarnung wurde nicht getestet. Die später be
 | 13 | [Starfish-Retrospektive zu Sprint 2](#abb-13) | Rückschau und Anpassungen für Sprint 3 |
 | 14 | [Befehlsbaukasten der Schulungsseite](#abb-14) | Öffentliche Seite |
 | 15 | [Abschnitt Ausgangslage der Schulungsseite nach dem Schulungsfeedback](#abb-15) | Öffentliche Seite |
-| 16 | [Milestone Sprint 3 mit allen 14 Einträgen offen](#abb-16) | Alle Einträge offen |
+| 16 | [Starfish-Retrospektive zu Sprint 3](#abb-16) | Keep, More, Less, Stop, Start |
 | 17 | [Warnschwellen des Budgets in der AWS-Konsole](#abb-17) | Konsolenansicht, beide Schwellen nicht überschritten |
 | 18 | [Systemkontext der Bereitstellungslösung](#abb-18) | KubeVirt und AWS umgesetzt |
 | 19 | [Verteilung von Agent, Adaptern und Zustandsdatei auf die beteiligten Systeme](#abb-19) | Laborserver, Bedienperson und AWS |
