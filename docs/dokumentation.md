@@ -8,7 +8,6 @@
 | Schulexperte | Thanam Pangri, HF-Lehrgangsleitung |
 | Bewilligter Zeitraum | 11.09.2026 bis 18.12.2026 |
 | Arbeitsplanung | 14.09.2026 bis 18.12.2026 |
-| Version | 0.25 |
 | Grundlage | Bewilligte Projektbeschreibung vom 10.09.2026; schulische Vorgaben gemäss gültigem Merkblatt |
 
 ---
@@ -17,7 +16,7 @@
 
 In dieser Diplomarbeit habe ich einen Agenten gebaut, der eine Lernumgebung aus einer Konfiguration auf zwei Plattformen bereitstellt: lokal auf Kubernetes mit KubeVirt und in der Public Cloud auf AWS. Der Agent prüft die Konfiguration als YAML-Datei gegen ein JSON-Schema, speichert die Definition und die IDs aller erzeugten Ressourcen in SQLite und spricht die beiden Plattformen über je einen Adapter an, der über das Model Context Protocol (MCP) angebunden ist. Vier Befehle decken den ganzen Lebenszyklus ab. `create` erstellt die Maschine und wartet, bis der HTTP-Testdienst antwortet, `status` zeigt den tatsächlichen Zustand, `reset` baut die Umgebung aus der gespeicherten Definition neu, und `delete` entfernt alle Ressourcen und prüft danach auf der Plattform, dass nichts stehen geblieben ist.
 
-Auf beiden Plattformen bestanden je drei aufeinanderfolgende formale Läufe mit create, reset und delete ohne korrigierenden Eingriff. Bis zur ersten erfolgreichen HTTP-Antwort dauerte es im Median rund 106 Sekunden auf KubeVirt und rund 61 Sekunden auf AWS. Mit dem heutigen Verfahren auf LernMAAS waren es von drei Basisläufen rund 532 Sekunden, davon rund 17 Sekunden für das manuelle Deployment in der Oberfläche. Zusätzlich habe ich geprüft, wie sich der Agent nach Fehlern verhält: ein hart beendeter Agentenprozess und eine verzögerte Adapterantwort auf KubeVirt, ein mit Ctrl+C abgebrochener Reset auf AWS, der mit derselben Operationskennung fortgesetzt wurde. Mehrere Lernumgebungen lassen sich als Gruppe und mit `--parallel` gleichzeitig erstellen, zurücksetzen und abbauen, und ein unterbrochener Gruppenauftrag wird mit der gemeinsamen Operationskennung fortgesetzt.
+Auf beiden Plattformen bestanden je drei aufeinanderfolgende formale Läufe mit create, reset und delete ohne korrigierenden Eingriff. Bis zur ersten erfolgreichen HTTP-Antwort dauerte es im Median rund 106 Sekunden auf KubeVirt und rund 61 Sekunden auf AWS. Mit dem heutigen Verfahren auf LernMAAS waren es von drei Basisläufen rund 532 Sekunden, davon rund 17 Sekunden für das manuelle Deployment in der Oberfläche. Zusätzlich habe ich geprüft, wie sich der Agent nach Fehlern verhält: ein hart beendeter Agentenprozess und eine verzögerte Adapterantwort auf KubeVirt, ein mit Ctrl+C abgebrochener Reset auf AWS, der mit derselben Operationskennung fortgesetzt wurde. Mehrere Lernumgebungen lassen sich als Gruppe verwalten: Mit `--parallel` entstehen sie gleichzeitig, Reset und Abbau laufen nacheinander, und ein unterbrochener Gruppenauftrag wird mit der gemeinsamen Operationskennung fortgesetzt.
 
 Die [Bewertung der MCP-Anbindung](#58-bewertung-der-mcp-anbindung) nach fünf Kriterien ergab 2,4 Punkte für den direkten Aufruf der Adapter und 2,2 Punkte für MCP: Für die Verbindung zwischen Agent und Adaptern auf demselben Host bringt MCP mehr Aufwand als Nutzen, sein Vorteil liegt beim Zugriff fremder Clients. Das Kapitel [Zielerreichung, Fazit und Ausblick](#6-zielerreichung-fazit-und-ausblick) prüft die Ziele gegen die Projektbeschreibung und ordnet diese Ergebnisse und die Grenzen des Vergleichs ein.
 
@@ -93,7 +92,16 @@ Die Dokumentation richtet sich an die beiden Experten, den Informatikdienst und 
 
 ### 1.8 Themenfeldabdeckung
 
-Die Arbeit behandelt Cloud Engineering und Automatisierung anhand von VM-Bereitstellung, Modellvalidierung, Zustandsführung und Plattformadaptern. Die Betriebsbetrachtung bezieht sich auf die verwendete Laborhardware und das AWS Learner Lab.
+Die Arbeit deckt die vier Themenfelder der bewilligten Projektbeschreibung ab. Die Tabelle zeigt, wo sie behandelt werden.
+
+| Themenfeld | Abdeckung in dieser Arbeit |
+| --- | --- |
+| Cloud Engineering | Ausgangslage der Infrastruktur, Auswahl der Public Cloud, Zielarchitektur, ADR-004, AWS-Adapter, wirtschaftliche Betrachtung, Übertragbarkeit |
+| DevOps und Automatisierung | Agent und Kommandozeile, persistenter Zustand, Lebenszyklus und Fehlerbehandlung, Funktionsprüfungen, formale Serien, Dokumentationsworkflow mit CI |
+| Cloud-native Virtualisierung | Vorgefundener Zustand auf dl380-01, Referenz-Lernumgebung auf KubeVirt, KubeVirt-Adapter, Bedienung auf der lokalen Plattform, ADR-001 bis ADR-003 |
+| Schnittstellen- und Architekturdesign | Zielarchitektur, plattformneutrales Fachmodell, MCP-Vertrag, Bewertung der MCP-Anbindung, ADR-005 bis ADR-008 |
+
+Die Betriebsbetrachtung bezieht sich auf die verwendete Laborhardware und das AWS Learner Lab.
 
 ## 2 Projektmanagement
 
@@ -158,7 +166,7 @@ Die GitHub-Milestones bündeln die User Stories nach Sprint. Die Bearbeitungsst�
 | M4 | Drittes Review | 16.12.2026 | Sechs erfolgreiche PoC-Läufe und Bewertung dokumentiert |
 | M5 | Abgabe | 18.12.2026 | Dokumentation, Management Summary, Ehrenwort und vereinbarte Abgabeunterlagen fertig |
 | M6 | Kolloquium | 06.01.2027 | Präsentation, kurze Demo |
-| M7 | Mündliche Prüfnung | 13.01.2027 | Mündliche Prüfung zum Lehrgang |
+| M7 | Mündliche Prüfung | 13.01.2027 | Mündliche Prüfung zum Lehrgang |
 
 Die Aufgaben mit ihren Start- und Enddaten stehen im [GitHub-Zeitplan](https://github.com/users/Cancani/projects/7/views/2), die Sprintplanungen in den Kapiteln zu [Sprint 1](#210-sprint-1), [Sprint 2](#211-sprint-2) und [Sprint 3](#212-sprint-3).
 
@@ -371,7 +379,7 @@ Die Risikomatrix stellt die aktuelle Bewertung aller elf Risiken dar. R03 ist al
 
 ### 2.9 Wirtschaftliche Betrachtung
 
-Die wirtschaftliche Betrachtung stellt den Entwicklungsaufwand des Agenten der Zeitersparnis je Bereitstellung gegenüber und leitet daraus ab, nach wie vielen Semestern sich die Entwicklung amortisiert. Gemessene Entwicklungsstunden liegen nicht vor. Der Aufwand beruht deshalb auf meiner rückblickenden Schätzung einer typischen Projektwoche, die Zeitersparnis stammt aus den Messserien, und die Zahl der Bereitstellungen stammt aus den Ereignistabellen der LernMAAS-Anlage. Alle Eingangsgrössen stehen in der folgenden Tabelle und lassen sich einzeln ersetzen.
+Die wirtschaftliche Betrachtung stellt den Entwicklungsaufwand des Agenten der kürzeren Durchlaufzeit gegenüber, die der neue Bereitstellungsweg aus KubeVirt und Agent gegenüber LernMAAS erreicht. Die Zeitdifferenz stammt vor allem aus der Plattform; der Agent macht diesen Weg für Lehrpersonen bedienbar. Die Rechnung zeigt deshalb, ob sich der Entwicklungsaufwand lohnt, wenn die TBZ ohnehin auf eine KubeVirt-Plattform wechselt. Gemessene Entwicklungsstunden liegen nicht vor. Der Aufwand beruht deshalb auf meiner rückblickenden Schätzung einer typischen Projektwoche, die Zeitersparnis stammt aus den Messserien, und die Zahl der Bereitstellungen stammt aus den Ereignistabellen der LernMAAS-Anlage. Alle Eingangsgrössen stehen in der folgenden Tabelle und lassen sich einzeln ersetzen.
 
 | Grösse | Wert | Herkunft |
 | --- | --- | --- |
@@ -395,9 +403,9 @@ Die Entwicklung von Agent, KubeVirt-Adapter, AWS-Adapter und MCP-Anbindung fand 
 | Entwicklungsaufwand der vier Bausteine | rund 100 h, entsprechend CHF 10 000 |
 | Ersparnis je Maschine | 409 s, entsprechend 0,114 h oder rund CHF 11 |
 | Ersparnis je Semester bei 200 Maschinen | 22,7 h, entsprechend rund CHF 2 270 |
-| Amortisation | rund 4,4 Semester |
+| Rechnerische Amortisation, Obergrenze | rund 4,4 Semester |
 
-Mit dem AWS-Median von rund 61 s beträgt die Ersparnis 455 s je Maschine, 25,3 h je Semester und die Amortisation rund 4,0 Semester. Bei 100 Maschinen je Semester verdoppelt sich die Dauer auf rund 9 Semester. Rechnet man den Abbau ein, der mit dem Agenten auf KubeVirt im Median rund 47 s dauert und auf LernMAAS rund 17 s, sinkt die Ersparnis je Maschine auf rund 380 s und die Amortisation steigt auf rund 4,7 Semester. Alle Varianten liegen innerhalb der angenommenen Nutzungsdauer von sechs Semestern.
+Mit dem AWS-Median von rund 61 s beträgt die Ersparnis 455 s je Maschine, 25,3 h je Semester und die Amortisation rund 4,0 Semester. Bei 100 Maschinen je Semester verdoppelt sich die Dauer auf rund 9 Semester. Rechnet man den Abbau ein, der mit dem Agenten auf KubeVirt im Median rund 47 s dauert und auf LernMAAS rund 17 s, sinkt die Ersparnis je Maschine auf rund 380 s und die Amortisation steigt auf rund 4,7 Semester. Alle Varianten liegen rechnerisch innerhalb der angenommenen Nutzungsdauer von sechs Semestern. Sie bewerten Wartezeit wie Arbeitszeit, und die Ersparnis stammt vor allem aus der Plattform; die folgende Einordnung zeigt, warum die Werte eine Obergrenze sind.
 
 **Einordnung**
 
@@ -822,7 +830,7 @@ Das gemeinsame Messprotokoll für KubeVirt und AWS, das ich mir in der zweiten R
 
 ##### Was schwierig war
 
-Der Sprint war mit fünf Wochen der längste und mit Messserien, Schulung, Bewertung und Abschluss der Dokumentation zugleich der dichteste. Die Testsammlung war mit 168 Tests grösser geworden, als der Nachweis braucht; ich habe sie vor der Abgabe auf 64 Tests gekürzt. Weil ich meine Arbeitsstunden nicht erfasst habe, musste ich den Aufwand für die wirtschaftliche Betrachtung rückblickend schätzen. Die befristeten Zugangsdaten des Learner Labs liefen mehrfach ab und haben Messungen und Nachkontrollen auf AWS unterbrochen.
+Der Sprint war mit fünf Wochen der längste und mit Messserien, Schulung, Bewertung und Abschluss der Dokumentation zugleich der dichteste. Weil ich meine Arbeitsstunden nicht erfasst habe, musste ich den Aufwand für die wirtschaftliche Betrachtung rückblickend schätzen. Die befristeten Zugangsdaten des Learner Labs liefen mehrfach ab und haben Messungen und Nachkontrollen auf AWS unterbrochen.
 
 ##### Was ich mitnehme
 
@@ -876,26 +884,9 @@ Beide Systeme liefen bei der Erhebung unter Ubuntu 24.04.4 LTS. Der praktische E
 
 #### 3.1.2 Zugang und Netzwerk
 
-Die Geräte stehen im HF-Labor AU70-U069a und sind am Switch `nau-as-u70-01` im VLAN 21 angeschlossen. Das Netz lautet `10.0.21.0/24`, das Gateway `10.0.21.1`. Routing und DHCP liegen auf `nau-as-e014-01` im Serverraum; der Internetzugang führt über die dortige Firewall zum Init7-Anschluss.
+Die Geräte stehen im HF-Labor in einem eigenen VLAN der TBZ-Cloud am Init7-Anschluss, das ich konfiguriert habe. Die beiden Steuerknoten `dl380-01` und `kvcontrol` haben feste Adressen, die vier Terra-Rechner DHCP-Reservationen. Die Terra-Rechner sind im Netzwerkanhang als Worker bezeichnet; für diese Arbeit habe ich ihre Adressierung erfasst, eine Einbindung in den KubeVirt-Zielcluster wurde nicht gemacht.
 
-| Gerät | LAN-Adresse | Adressvergabe | Verwendung im PoC |
-| --- | --- | --- | --- |
-| `dl380-01` | `10.0.21.197` | Statisch in Netplan, zusätzlich DHCP-reserviert | Lokale Zielplattform |
-| `kvcontrol` | `10.0.21.219` | Statisch in Netplan, zusätzlich DHCP-reserviert | Eigenständiges Zweitsystem |
-| `terra-01` | `10.0.21.224` | DHCP mit Reservation | Zusätzlicher Testrechner, Reserve |
-| `terra-02` | `10.0.21.225` | DHCP mit Reservation | Zusätzlicher Testrechner, Reserve |
-| `terra-03` | `10.0.21.228` | DHCP mit Reservation | Zusätzlicher Testrechner, Reserve |
-| `terra-04` | `10.0.21.231` | DHCP mit Reservation | Zusätzlicher Testrechner, Reserve |
-
-Die vier zusätzlichen Terra-Rechner sind im Netzwerkanhang als Worker bezeichnet. Für diese Arbeit habe ich ihre Adressierung erfasst; eine Einbindung in den KubeVirt-Zielcluster wurde nicht verifiziert.
-
-Die DHCP-Reservationen berücksichtigen die Client-ID der Geräte. Die beiden Steuerknoten verwenden zusätzlich statische Adressen, damit ihre lokale Konfiguration nicht von einer abweichenden DHCP-Zuordnung abhängt. DHCP kann ebenfalls stabile Adressen liefern, wenn Client-Kennung und Reservation übereinstimmen. Netplan unterscheidet beim networkd-Backend zwischen der MAC-Adresse und einer aus IAID und DUID gebildeten Kennung; siehe [Netplan-Referenz](https://netplan.readthedocs.io/en/stable/netplan-yaml/).
-
-Der Fernzugriff erfolgt über WireGuard und danach SSH mit Schlüssel. `dl380-01` ist unter `10.1.24.5`, `kvcontrol` unter `10.1.24.8` erreichbar. Die Geräte bauen die Tunnel selbst auf. Dafür benötigen sie weiterhin eine funktionierende lokale Verbindung und Route zum WireGuard-Gateway. Eine Änderung der LAN-Adresse oder ein Neustart kann deshalb auch den Fernzugriff betreffen (R11).
-
-Im VLAN 21 stehen ausserdem mobile HF-Labore mit MAAS beziehungsweise OpenShift. Bei aktiviertem Netzwerkboot besteht dadurch das Risiko einer unbeabsichtigten PXE-Installation. Als separates Netz ist VLAN 22 mit `10.0.22.0/24`, Gateway `10.0.22.1`, eigenem DHCP-Pool und den Switch-Ports 0/44 bis 0/48 vorgesehen. Es ist reserviert, wird aber noch nicht genutzt.
-
-Die Versuche bleiben im bestehenden VLAN 21. Ein späterer Umzug nach VLAN 22 würde eine gesicherte Konfiguration, angepasste Adressen und eine erneute Prüfung von MicroK8s und Fernzugriff erfordern.
+Der Fernzugriff erfolgt über WireGuard und danach SSH mit Schlüssel. Die Geräte bauen die Tunnel selbst auf. Dafür benötigen sie weiterhin eine funktionierende lokale Verbindung und Route zum WireGuard-Gateway. Eine Änderung der LAN-Adresse oder ein Neustart kann deshalb auch den Fernzugriff betreffen (R11).
 
 #### 3.1.3 Vorgefundener Zustand auf dl380-01
 
@@ -923,7 +914,7 @@ Auf `kvcontrol` läuft ein eigenständiges MicroK8s derselben Version. KubeVirt 
 
 #### 3.1.5 Einordnung der übernommenen Vorarbeit
 
-Der Kubernetes-Cluster und die KubeVirt-Installation auf beiden Systemen waren bei Projektbeginn bereits vorhanden und sind nicht Eigenleistung dieser Arbeit. Die Einrichtung erfolgte bereits vor dem bewilligten Projektbeginn und ist im Cluster nachvollziehbar.
+Der Kubernetes-Cluster und die KubeVirt-Installation auf beiden Systemen waren bei Projektbeginn bereits vorhanden und sind nicht Eigenleistung dieser Arbeit. Eingerichtet hat sie Marcel Bernet vor dem bewilligten Projektbeginn.
 
 Die Eigenleistung dieser Arbeit beginnt oberhalb dieser Plattform und umfasst:
 
@@ -941,7 +932,7 @@ Aus dem vorgefundenen Zustand ergaben sich drei Entscheide, die vor der Umsetzun
 
 #### 3.1.7 Umgebung der Ausgangsmessung
 
-LernMAAS läuft auf einer von `dl380-01` getrennten Anlage. Die Betriebsbeschreibung umfasst fünf Racks mit jeweils einem MAAS-Controller und sechs Virtualisierungshosts. Für die Versuche wurde Rack 5 mit Controller `cloud-au-30` und Netz `10.0.45.0/24` verwendet. Die drei Basisläufe liefen auf `cloud-au-32`, MAAS-Pod 7.
+LernMAAS läuft auf einer von `dl380-01` getrennten Anlage. Die Betriebsbeschreibung umfasst fünf Racks mit jeweils einem MAAS-Controller und sechs Virtualisierungshosts. Für die Versuche wurde Rack 5 mit Controller `cloud-au-30` verwendet. Die drei Basisläufe liefen auf `cloud-au-32`, MAAS-Pod 7.
 
 Die vier VPN-Umgebungen eines Racks werden in MAAS als Availability Zones geführt. Sie sind keine eigenen MAAS-Subnetze; die VPN-Trennung erfolgt am Gateway. Für die Versuche waren deshalb neben dem freien Maschinenbestand auch die richtige Zone und der erreichbare Endpunkt zu prüfen.
 
@@ -1015,7 +1006,7 @@ Im Parallelversuch entstanden nach einem I/O-Fehler nur Teile der angeforderten 
 
 #### 3.2.5 Ablauf und Zählung der manuellen Schritte
 
-Im Lernlauf auf `cloud-au-30` habe ich in der Zone `10-1-45-0` eine VM mit dem Profil m254 erstellt und wieder entfernt. Ich hielt fest, welche Schritte ich bedienen musste und welche automatisch abliefen. Der Versuch diente dazu, den Ablauf zu verstehen. Die Beobachtungen stehen im [Lernlaufprotokoll](nachweise/lernlauf-lernmaas-00-20260916.txt).
+Im Lernlauf auf `cloud-au-30` habe ich in der Zone des Racks 5 eine VM mit dem Profil m254 erstellt und wieder entfernt. Ich hielt fest, welche Schritte ich bedienen musste und welche automatisch abliefen. Der Versuch diente dazu, den Ablauf zu verstehen. Die Beobachtungen stehen im [Lernlaufprotokoll](nachweise/lernlauf-lernmaas-00-20260916.txt).
 
 | Nr | Schritt | Art |
 | --- | --- | --- |
@@ -1041,7 +1032,7 @@ Im Lernlauf vergingen 569 Sekunden vom Start von `createvms` bis zum MAAS-Zustan
 
 Das Commissioning läuft nach `createvms` selbsttätig an und dauerte 157 Sekunden. Der Zustand `Ready` wird also nicht unmittelbar erreicht, und die Bereitstellung kann erst danach ausgelöst werden.
 
-Die Adresse der Maschine wechselt. Während des Commissionings lautete sie `10.0.45.250`, nach der Bereitstellung `10.0.45.56`. Eine automatisierte Prüfung darf die Adresse deshalb nicht annehmen, sondern muss sie aus der Plattform auslesen.
+Die Adresse der Maschine wechselt. Während des Commissionings hatte sie eine andere Adresse als nach der Bereitstellung. Eine automatisierte Prüfung darf die Adresse deshalb nicht annehmen, sondern muss sie aus der Plattform auslesen.
 
 Ich habe die Erstkonfiguration im Deployment-Dialog von Hand in das Cloud-init-Textfeld eingefügt. Im beobachteten Ablauf wurde dieser Inhalt separat vom Modulprofil eingegeben. Ein Fehler in der Eingabe kann sich erst beim Start der VM oder bei der Dienstprüfung zeigen.
 
@@ -1731,7 +1722,7 @@ Dieses Kapitel beschreibt, was gebaut wurde, in der Reihenfolge, in der es entst
 
 ### 4.1 Referenz-Lernumgebung auf KubeVirt
 
-Als erste Umsetzung habe ich die Referenz-VM auf der vorhandenen KubeVirt-Plattform von Hand bereitgestellt, bevor eine Zeile Agentencode existierte. Das [Referenzkonfiguration](messungen/laeufe/kv-ref-20260922-01/manifest.yaml) enthält einen eigenen Namespace, die VM mit DataVolume und einen NodePort-Service für SSH und HTTP, cloud-init hinterlegt den öffentlichen Schlüssel und startet den Testdienst.
+Als erste Umsetzung habe ich die Referenz-VM auf der vorhandenen KubeVirt-Plattform von Hand bereitgestellt, bevor eine Zeile Agentencode existierte. Die [Referenzkonfiguration](messungen/laeufe/kv-ref-20260922-01/manifest.yaml) enthält einen eigenen Namespace, die VM mit DataVolume und einen NodePort-Service für SSH und HTTP, cloud-init hinterlegt den öffentlichen Schlüssel und startet den Testdienst.
 
 Der Lauf hat zwei Dinge gezeigt. Erstens funktioniert die Referenz: Ich erreichte die VM über HTTP und SSH. Zweitens reicht die Löschung des Namespace als Abbau nicht aus: Der PV blieb danach zunächst im Zustand `Released`, und erst die Nachkontrolle bestätigte, dass PV und Datenverzeichnis entfernt waren. Der automatisierte Abbau prüft deshalb bis heute beide Endzustände.
 
@@ -2486,7 +2477,7 @@ Der Lauf `kv-ref-20260922-01` auf `dl380-01` bestätigte die manuelle Erstellung
 
 Die Nachkontrolle bezog sich auf den vorher gesicherten PV `pvc-af106e61-e080-46c8-8b38-4ba46f59b092` und seinen HostPath. Der bestehende PV `rwm-volume` blieb erhalten. Der Speicherabschluss wurde rund 163 Sekunden nach Abbaustart festgestellt. Als Endkriterium hätte die Namespace-Löschung also nicht genügt.
 
-Das HTTP-Polling begann erst nach dem Erstellungsaufruf und lief selbst rund 234 Sekunden. Als beobachtete Aufbaudauer gelten deshalb die rund 303 Sekunden ab Startmarker, weil erst dieser Wert den ganzen Ablauf abdeckt. Bedienzeit, Handlungszahl, Zugriff vom Laptop und Reset wurden in diesem Referenzlauf nicht gemessen.
+Das HTTP-Polling begann erst nach dem Erstellungsaufruf und lief selbst rund 234 Sekunden. Als beobachtete Aufbaudauer gelten deshalb die rund 303 Sekunden ab Startmarker, weil erst dieser Wert den ganzen Ablauf abdeckt. Bedienzeit, Handlungszahl, Zugriff vom Laptop und Reset wurden in diesem Referenzlauf nicht gemessen. Der Lauf lief noch mit Software-Emulation; seine Dauer ist mit den formalen Serien nicht vergleichbar.
 
 Belege: [HTTP](messungen/laeufe/kv-ref-20260922-01/http-create.jsonl), [SSH](messungen/laeufe/kv-ref-20260922-01/ssh-pruefung.txt), [Ressourceninventar](messungen/laeufe/kv-ref-20260922-01/inventar-vor-abbau.json), [PV-Zuordnung](messungen/laeufe/kv-ref-20260922-01/pv-vor-abbau.json), [Abbau](messungen/laeufe/kv-ref-20260922-01/abbau.txt) und [Storage-Nachkontrolle](messungen/laeufe/kv-ref-20260922-01/storage-nachkontrolle.txt).
 
@@ -2527,11 +2518,11 @@ Die erste Serie vom 07.10.2026 ergab 568, 693 und 919 Sekunden bis zur HTTP-Bere
 
 Referenzprofil, Cloud-init, Erstellungsskript, öffentlicher Schlüssel und Beobachter sind in den drei Laufordnern identisch und gegenüber der ersten Serie unverändert, ebenso Name, Architektur und Abbildsätze. Das veränderliche Feld `last_deployed` zählt nicht zur Abbildversion. Cache und Hintergrundlast wurden nicht separat gemessen.
 
-| Lauf | VM-Name | Maschinen-ID | Pool-ID | Deployment-IP |
-| --- | --- | --- | ---: | --- |
-| b05 | `daref-01-da20260930b05` | `xecnft` | 21 | `10.0.45.59` |
-| b06 | `daref-01-da20260930b06` | `pbed3a` | 22 | `10.0.45.55` |
-| b07 | `daref-01-da20260930b07` | `pgkw88` | 23 | `10.0.45.60` |
+| Lauf | VM-Name | Maschinen-ID | Pool-ID |
+| --- | --- | --- | ---: |
+| b05 | `daref-01-da20260930b05` | `xecnft` | 21 |
+| b06 | `daref-01-da20260930b06` | `pbed3a` | 22 |
+| b07 | `daref-01-da20260930b07` | `pgkw88` | 23 |
 
 Die Laufkennungen tragen weiterhin das Datum der Vorbereitung.
 
@@ -2624,8 +2615,8 @@ Die Funktionsprüfung verbindet automatisierte Tests mit Aufrufen auf der lokale
 | --- | --- |
 | Modell und Konfiguration | Pflichtfelder, Datentypen, unbekannte Felder, YAML-Mehrdeutigkeiten, öffentliche Schlüssel, Pfadauflösung und verständliche Fehler |
 | CLI und Ausgabe | Hilfe mit Beispielbefehlen, Argumente, Exitcodes, UTF-8, Aufruf aus einem anderen Arbeitsverzeichnis, lesende und nach Namen geordnete Statusübersicht ohne Laufkennung, Gruppenbefehle mit gemeinsamer Operationskennung, Hinweis beim Grundnamen einer Gruppe, lesbare Zustandsanzeige mit getrennter Zählung von VMs und zugehörigen Ressourcen sowie explizite vollständige JSON-Ausgabe |
-| SQLite | Unveränderter Snapshot, Migrationen, konkurrierende Starts, zulässige Übergänge, Kapazitätsreservierung und Inventarerhalt |
-| MCP und Prozessschutz | Tatsächlicher stdio-Transport mit Test-Provider, strukturierte Antworten, Fehler, Handshake-Timeout, harter Agentenabbruch, verbliebener Adapter, veraltete Sitzung und erforderliche Sitzungsbestätigung |
+| SQLite | Unveränderter Snapshot, konkurrierende Starts, zulässige Übergänge, Kapazitätsreservierung und Inventarerhalt |
+| MCP und Prozessschutz | Tatsächlicher stdio-Transport mit Test-Provider, strukturierte Antworten, Fehler, harter Agentenabbruch, verbliebener Adapter, veraltete Sitzung und erforderliche Sitzungsbestätigung |
 | Erstellung und Bereitschaft | Einzelne Erstellungsschritte, Inventarsicherung, Wiederholung ohne Dubletten und HTTP-Prüfung auf Status, Inhalt, Weiterleitung, Grösse und Zeit |
 | Reset und Abbau | Bestätigter Abbau vor Neuerstellung, gleiche und neue Operationskennungen, verlorene Antworten, historische UIDs und Prüfung des Speicherabschlusses |
 | Hilfswerkzeuge | HTTP-Beobachter und Messwerkzeug der formalen Serien |
@@ -2641,7 +2632,7 @@ python scripts/check-repository.py
 python -m mkdocs build --strict
 ```
 
-Gegen Ende des dritten Sprints habe ich doppelte und nicht mehr benötigte Tests und Skripte entfernt und die Tests auf das beschränkt, was die Aussagen dieser Arbeit trägt; das Repository umfasst 64 Tests in fünf Dateien und vier Skripte, die Abdeckung der Tabelle oben bleibt bestehen. Der Testlauf auf dem Zielsystem meldet alle Tests als bestanden.
+Das Repository umfasst 64 Tests in fünf Dateien und vier Skripte. Der Testlauf auf dem Zielsystem meldet alle Tests als bestanden.
 
 ![Terminal mit dem Ergebnis von python -m unittest discover, alle Tests bestanden](bilder/terminal/terminal-unittest.png)
 
@@ -2655,7 +2646,9 @@ Der Auszug aus den JSON-Ereignissen dieses Laufs zeigt die drei Befehle mit ihre
 
 <small id="abb-36"><em>Abbildung 36: Ereignisse des KubeVirt-Normalablaufs mit Erstellung, Reset und Abbau</em></small>
 
-Auf KubeVirt lassen sich mehrere Lernumgebungen gleichzeitig erstellen. Ich habe zwei VMs parallel erstellt, die Testdienste geprüft und den Abbau beider VMs per Statusabfrage bestätigt. In einem weiteren Versuch habe ich 20 Lernumgebungen mit vier gleichzeitigen Starts erstellt, den Status aller 20 geprüft und sie über den Agenten wieder vollständig abgebaut. Abbau und Reset mehrerer Lernumgebungen laufen nacheinander.
+Dieser Normalablauf lief noch mit Software-Emulation; die Dauern sind mit den formalen Serien nicht vergleichbar.
+
+Auf KubeVirt lassen sich mehrere Lernumgebungen gleichzeitig erstellen. Ich habe zwei VMs parallel erstellt, die Testdienste geprüft und den Abbau beider VMs per Statusabfrage bestätigt. Abbau und Reset mehrerer Lernumgebungen laufen nacheinander.
 
 Den Abbruch einer Gruppe habe ich mit drei Lernumgebungen und zwei gleichzeitigen Starts geprüft. Nach Ctrl+C standen die beiden begonnenen Lernumgebungen im Zustand `error`, die dritte war noch nicht begonnen. Derselbe Befehl mit der gemeinsamen Operationskennung stellte alle drei bereit. Jede hatte genau eine VM und eine eigene Adresse. Anschliessend habe ich die Gruppe mit `reset --count` zurückgesetzt und mit `delete --count` abgebaut. Der Plattformstatus zeigte danach keine VM mehr.
 
@@ -2829,7 +2822,7 @@ Die formalen Serien sind der Nachweis für die Ziele Z3 und Z4: je drei aufeinan
 
 Beide Serien verwendeten `modell/beispiele/referenz.yaml` mit 2 vCPU, 2048 MiB Arbeitsspeicher und 12 GiB Datenträger sowie den Commit `78d8ecd`. Die Systemuhr des Hosts war vor jedem Lauf synchronisiert. Der Name der KubeVirt-Serie trägt das Datum 05.12., die Läufe fanden am 06.12.2026 statt.
 
-Bis zum 18.11.2026 lief KubeVirt auf dl380-01 mit Software-Emulation (useEmulation: true) obwohl der Host KVM unterstützt (Abschnitt 3.1.3). In der Nacht auf den 18.11.2026 habe ich die Emulation deaktiviert. Der anschliessende Testlauf kvm-test-01 lief nachweislich mit -accel kvm und brauchte 106,479 s bis zur Bereitschaft. Der Referenzlauf vom 22.09. und der Normalablauf vom 13.11. liefen noch emuliert und brauchten für den Aufbau rund 303 und 324 s, die formalen Läufe vom 06.12. mit KVM 104 bis 109 s. Die früheren Läufe belegen deshalb nur die Funktion. Gegenüberstellung und Wirtschaftlichkeit rechnen mit dem Betrieb unter KVM.
+Bis zum 18.11.2026 lief KubeVirt auf dl380-01 mit Software-Emulation (`useEmulation: true`, im Inventar des Referenzlaufs als `--allow-emulation` sichtbar), obwohl der Host KVM unterstützt, wie die [Erhebung vom 14.09.](#313-vorgefundener-zustand-auf-dl380-01) zeigt. In der Nacht auf den 18.11.2026 habe ich die Emulation deaktiviert. Der anschliessende Testlauf kvm-test-01 lief mit `-accel kvm` und brauchte 106,479 s bis zur Bereitschaft. Der Referenzlauf vom 22.09. und der Normalablauf vom 13.11. liefen noch emuliert und brauchten für den Aufbau rund 303 und 324 s, die formalen Läufe vom 06.12. mit KVM 104 bis 109 s. Die früheren Läufe belegen deshalb nur die Funktion. Gegenüberstellung und Wirtschaftlichkeit rechnen mit dem Betrieb unter KVM.
 
 **Zeitmessung und Ergebnisse**
 
@@ -3091,11 +3084,11 @@ Zum Zeitpunkt der Abgabe ist für keine einzige Betriebsaufgabe bestimmt, wer si
 
 #### Netzwerk und Zugriff
 
-Die Versuche liefen im VLAN 21 des HF-Labors, VLAN 22 ist für die Diplomarbeit reserviert und noch nicht genutzt. Der Fernzugriff erfolgt über WireGuard und SSH mit Schlüssel, der Testdienst ist über NodePort aus dem Verwaltungsnetz erreichbar. Das reicht für den automatisierten Nachweis, aber nicht für eine Klasse, die von ihren Laptops auf die Lernumgebungen zugreift. Im Vorhaben zum Ersatz der TBZ-Cloud ist vorgesehen, das HF-Labor in getrennte VLANs zu gliedern, die Netzwerkdokumentation nachzuführen, das Netzwerk mit externer Unterstützung neu zu gestalten und je Cloud-Umgebung eine eigene öffentliche IPv4-Adresse zu verwenden, damit Port-Weiterleitungen entfallen.
+Die Versuche liefen im eigenen VLAN der TBZ-Cloud im HF-Labor. Der Fernzugriff erfolgt über WireGuard und SSH mit Schlüssel, der Testdienst ist über NodePort aus dem Verwaltungsnetz erreichbar. Das reicht für den automatisierten Nachweis, aber nicht für eine Klasse, die von ihren Laptops auf die Lernumgebungen zugreift. Im Vorhaben zum Ersatz der TBZ-Cloud ist vorgesehen, das HF-Labor in getrennte VLANs zu gliedern, die Netzwerkdokumentation nachzuführen, das Netzwerk mit externer Unterstützung neu zu gestalten und je Cloud-Umgebung eine eigene öffentliche IPv4-Adresse zu verwenden, damit Port-Weiterleitungen entfallen.
 
 Für einen produktiven Betrieb sind offen:
 
-- Der Umzug nach VLAN 22 oder in das neu gestaltete Netz mit angepassten Adressen und erneuter Prüfung von MicroK8s und Fernzugriff.
+- Der Umzug in das neu gestaltete Netz mit angepassten Adressen und erneuter Prüfung von MicroK8s und Fernzugriff.
 - Die Erreichbarkeit der Lernumgebungen für Lernende. Der produktionsnahe Weg über Multus mit einer Adresse im Labornetz wurde im PoC bewusst nicht umgesetzt, weil er Eingriffe in die Netzwerkkonfiguration des Systems verlangt, das den Fernzugriff trägt.
 - Die Abgrenzung zwischen Netzwerkbetrieb durch den Informatikdienst und Plattformbetrieb, einschliesslich der Eskalation bei Störungen.
 
@@ -3149,7 +3142,7 @@ Die Projektbeschreibung nennt als Ausblick weitere Lernumgebungen, eine zweite P
 Die folgenden Entscheide liegen bei der TBZ.
 
 1. **Verwendung der Ergebnisse und Zuständigkeiten.** Der Entwurf der [Zuständigkeiten](#zustandigkeiten) nach RASCI weist zum Zeitpunkt der Abgabe für keine Betriebsaufgabe eine Durchführung oder Verantwortung aus. Der erste Schritt ist der Entscheid, ob der Agent überhaupt weiterverfolgt wird, und wenn ja, wer ihn bedient, wer den Support leistet und wer den Code pflegt.
-2. **Zielnetz.** Offen ist, ob die Plattform nach VLAN 22 oder in das neu gestaltete Netz des HF-Labors umzieht und wie Lernende ihre Umgebungen erreichen. Der produktionsnahe Weg über Multus mit einer Adresse im Labornetz war im Proof of Concept bewusst ausgeschlossen und setzt Eingriffe in die Netzwerkkonfiguration voraus, die im Kapitel [Netzwerk und Zugriff](#netzwerk-und-zugriff) beschrieben sind.
+2. **Zielnetz.** Offen ist, ob die Plattform in das neu gestaltete Netz des HF-Labors umzieht und wie Lernende ihre Umgebungen erreichen. Der produktionsnahe Weg über Multus mit einer Adresse im Labornetz war im Proof of Concept bewusst ausgeschlossen und setzt Eingriffe in die Netzwerkkonfiguration voraus, die im Kapitel [Netzwerk und Zugriff](#netzwerk-und-zugriff) beschrieben sind.
 3. **Speicher.** Mit zwei Servern braucht es entweder einen verteilten Speicher oder eine feste Zuordnung jeder Lernumgebung zu einem Knoten. Beides verändert den Speicherabschluss des KubeVirt-Adapters und muss neu geprüft werden, wie das Kapitel [Speicher](#speicher) ausführt.
 4. **Cloud-Konto.** Für einen Betrieb auf AWS ist ein reguläres Konto mit dauerhaften, rotierbaren Zugangsdaten anstelle des Learner Labs nötig, oder die TBZ verzichtet im Betrieb auf die Cloud-Plattform und behält sie als Ausweichplattform für Spitzen oder Fernunterricht. Kostenrahmen und Instanztypen sind in der wirtschaftlichen Betrachtung abgeschätzt.
 
@@ -3428,5 +3421,3 @@ Die Läufe auf LernMAAS, KubeVirt und AWS habe ich selbst durchgeführt, und ich
 
 Efekan Demirci, ITCNE24, TBZ Höhere Fachschule
 efekan.demirci@tbz.ch
-
-#

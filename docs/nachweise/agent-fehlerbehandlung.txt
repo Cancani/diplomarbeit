@@ -1,7 +1,7 @@
 Funktionsnachweis: Prozessschutz und Wiederaufnahme auf KubeVirt
 
-Grundlage sind die vom Diplomanden übermittelten Terminalausgaben auf dem
-lokalen Zielsystem zum Code-Stand 4aaa29b. Dies sind Entwicklungsprüfungen,
+Grundlage sind meine Terminalausgaben auf dem lokalen Zielsystem zum
+Code-Stand 4aaa29b, gekürzt und aufbereitet. Dies sind Entwicklungsprüfungen,
 keine formale Messserie und keine Expertenabnahme.
 
 Die JSON-Zeilen sind auf entscheidende Felder gekürzt. Ressourcenlisten,

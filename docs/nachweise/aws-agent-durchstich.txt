@@ -1,7 +1,7 @@
 AWS-Agentenlauf aws-s2-01
 
 Herkunft
-Auszüge aus den vom Diplomanden übermittelten Terminalausgaben auf dl380-01.
+Auszüge aus meinen Terminalausgaben auf dl380-01, gekürzt und aufbereitet.
 Der Lauf verwendet modell/beispiele/referenz.yaml und das Profil diplomarbeit
 in us-east-1. Die öffentliche HTTP-Adresse ist durch <oeffentliche-ipv4>
 ersetzt. Wiederholte unveränderte Abbaumeldungen sind gekürzt.

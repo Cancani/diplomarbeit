@@ -1,6 +1,6 @@
 AWS-Reset und Wiederaufnahme im Learner Lab
 
-Auszüge aus den übermittelten Terminalausgaben von dl380-01.
+Auszüge aus meinen Terminalausgaben von dl380-01, gekürzt und aufbereitet.
 AWS-Profil diplomarbeit, Region us-east-1, Modell modell/beispiele/referenz.yaml.
 Die JSON-Statuszeilen sind auf Auftragskennung, UTC-Zeitstempel, Modell-Hash,
 Ressourcen-IDs und Bereitschaft reduziert. Öffentliche Adressen sind ausgelassen.
