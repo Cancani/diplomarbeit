@@ -90,3 +90,8 @@ extra:
   generator: false
 
 copyright: Efekan Demirci, ITCNE24, TBZ Höhere Fachschule
+
+validation:
+  links:
+    anchors: warn
+    unrecognized_links: warn
