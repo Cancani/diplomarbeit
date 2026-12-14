@@ -10,6 +10,7 @@ Der erprobte Betriebsweg führt per SSH auf den Clusterknoten `dl380-01`. Dort l
 | --- | --- |
 | Zugang | WireGuard-Verbindung ins TBZ-Netz, danach SSH mit Schlüssel auf `dl380-01` (`10.1.24.5`). Der Benutzer braucht die berechtigte lokale Umgebung für `microk8s kubectl`; die Agent-Konfiguration enthält keine Clusterzugangsdaten. |
 | Software auf dem Knoten | Python 3.12 mit venv-Unterstützung, Git, MicroK8s mit KubeVirt, CDI und der Speicherklasse `microk8s-hostpath`. Der Namespace `diplomarbeit-agent` und die Quota `vm-limit` sind Agent-Infrastruktur und bleiben bestehen. |
+| Internetzugang | Der Knoten braucht ausgehenden Zugang zu `cloud-images.ubuntu.com`. Jedes create auf KubeVirt lädt das Ubuntu-Abbild von dort. |
 | AWS-Zugang | AWS-Profil `diplomarbeit` mit den Zugangsdaten des Academy Learner Labs. Die Zugangsdaten sind temporär und müssen nach jedem Start der Lab-Sitzung im Profil erneuert werden. Region ist `us-east-1`. |
 | AWS-Konfiguration | Lokale Datei `~/.config/diplomarbeit/aws.yaml` ausserhalb des Repositorys mit erwartetem Konto, VPC, Subnetz und öffentlicher Adresse des Agentenhosts als `/32`. Ohne diese vier Angaben sind nur Bestandsabfragen möglich. |
 | Schlüssel | Nur wer sich per SSH in der Lernumgebung anmelden will, braucht den privaten Schlüssel zum öffentlichen Schlüssel aus der YAML-Definition. Für create, status, reset und delete ist er nicht nötig. |

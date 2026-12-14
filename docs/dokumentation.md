@@ -3165,6 +3165,7 @@ Diese Punkte sind kleine bis mittlere Änderungen am Code, die nach dem Scope-Fr
 - Eine Diagnoseausgabe für den Befund `resource_conflict`: Der Adapter soll Ausnahme und Ort auf stderr ausgeben, damit sich der Fall aus der [Funktionsprüfung des AWS-Agenten](#aws-reset-und-wiederaufnahme) mit einem weiteren Gruppenlauf reproduzieren und einordnen lässt. Die Änderung ist klein. Ohne sie lässt sich die Aussage «ohne manuelle Korrektur» für Gruppen auf AWS nicht vollständig prüfen.
 - Eine Modellversion 2.0, die Dienste wie NFS, Samba, Docker und Kubernetes sowie die Modul-Repositories der LernMAAS-Profile abbildet. Erst damit lassen sich die weiteren Lernumgebungen aus der Projektbeschreibung beschreiben; dazu gehört der zurückgestellte Vorschlag aus der Schulung, die Definitionen der Module zentral bereitzustellen.
 - Grössere Instanztypen auf AWS für die Profile über 2 GiB Arbeitsspeicher, mit dem Kostenrahmen aus der wirtschaftlichen Betrachtung, sowie ein paralleler Abbau von Gruppen, der heute nacheinander läuft.
+- Ein einmal importiertes Abbild, das für jede neue Maschine geklont wird, statt des Downloads bei jedem create. Der Aufbau auf KubeVirt hängt dann nicht mehr vom Internetzugang ab.
 - Die übrigen zurückgestellten Vorschläge aus dem [Schulungsfeedback](#schulung-und-feedbackruckfluss): eine benannte Option für die Definition auf der Kommandozeile, eine Logdatei für unterbrochene Aufträge und der Betriebsort der Schulungsseite.
 
 **Langfristige Erweiterungen aus der Projektbeschreibung**
