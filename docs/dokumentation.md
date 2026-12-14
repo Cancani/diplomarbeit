@@ -1339,7 +1339,7 @@ Die Aufteilung in einen Adapter pro Plattform und das MCP-Protokoll zwischen Age
 
 ### 3.9 Architekturentscheide (ADRs)
 
-Wichtige technische Entscheide halte ich als Architectural Decision Records (ADRs) fest. Jeder ADR beschreibt den Kontext, die betrachteten Alternativen, den Entscheid und seine Konsequenzen. Das Format folgt einer verkürzten Variante des [MADR-Schemas](https://adr.github.io/madr/) (Markdown Architectural Decision Records), wie ich es schon in der [Semesterarbeit 5](https://cancani.com/gitops-platform-semesterarbeit5/dokumentation/) verwendet habe. Die Entscheide liegen innerhalb der bewilligten technischen Entscheidungsbefugnisse. ADR-001 bis ADR-004 stammen aus der Erhebung und der Cloud-Auswahl in Sprint 1, ADR-005 bis ADR-008 betreffen den Aufbau des Agenten und sind während der Umsetzung gefallen.
+Wichtige technische Entscheide halte ich als Architectural Decision Records (ADRs) fest. Jeder ADR beschreibt den Kontext, die betrachteten Alternativen, den Entscheid und seine Konsequenzen.
 
 **ADR-Übersicht**
 
@@ -1397,9 +1397,6 @@ Auf dl380-01 steht die benötigte Plattform bereit, und der erste VM-Versuch wur
 
 - Die übrigen Terra-Rechner bleiben adressiert und für einen späteren Mehrknotenversuch verfügbar
 
-**Links**
-
-- [Freigegebene Hardware](#311-freigegebene-hardware), [Vorgefundener Zustand auf dl380-01](#313-vorgefundener-zustand-auf-dl380-01), [Zweitsystem kvcontrol](#314-zweitsystem-kvcontrol)
 
 #### ADR-002: NodePort für die Erreichbarkeit des Testdienstes
 
@@ -1489,10 +1486,6 @@ Virtuelle Maschinen verwenden `microk8s-hostpath`.
 
 - In einem Mehrknotenbetrieb wäre lokaler Speicher weiterhin möglich, würde aber Platzierung und Ausfallsicherheit begrenzen
 
-**Links**
-
-- [Abbau und Speicherabschluss](#abbau-und-speicherabschluss), [Speicher](#speicher) in der Übertragbarkeit
-
 #### ADR-004: AWS als zweite Zielplattform
 
 **Kontext und Problemstellung**
@@ -1517,7 +1510,7 @@ AWS ist die zweite Zielplattform. Der Python-Adapter verwendet Boto3 für die [E
 
 **Begründung**
 
-Der Zugang über das Academy Learner Lab ist vorhanden, und ich kenne die Plattform aus dem Lehrgang. EC2 bietet die benötigten Aufrufe. Der Smoke-Test belegt die praktische Eignung für die Referenzkonfiguration: Die Referenz-VM konnte erstellt, über SSH und HTTP erreicht und mit ihren abhängigen Ressourcen entfernt werden. Der bewilligte Antrag nennt einen Student-Account; tatsächlich wird das Learner Lab als Ausbildungszugang mit temporären Zugangsdaten und eingeschränkten Diensten verwendet.
+Der Zugang über das Academy Learner Lab ist vorhanden, und ich kenne die Plattform aus dem Lehrgang. EC2 bietet die benötigten Aufrufe. Der Smoke-Test belegt die praktische Eignung für die Referenzkonfiguration: Die Referenz-VM konnte erstellt, über SSH und HTTP erreicht und mit ihren abhängigen Ressourcen entfernt werden.
 
 **Konsequenzen**
 
@@ -1576,7 +1569,7 @@ Terraform und OpenTofu decken Erstellen und Zerstören deklarativ ab und beherrs
 
 *Negativ*
 
-- Erstellen und Zerstören sind selbst geschrieben, wofür Terraform eine fertige Lösung gewesen wäre, rund 100 Stunden Entwicklung in fünf Wochen
+- Erstellen und Zerstören sind selbst geschrieben, wofür Terraform eine fertige Lösung gewesen wäre
 - Kein Zustandsabgleich im Sinn von `terraform plan`, der Agent kennt nur die Ressourcen seines Inventars
 - Ein Vergleich mit einer Terraform-Umsetzung derselben Referenz liegt nicht vor und gehört in den Ausblick
 
@@ -1722,7 +1715,6 @@ Die Projektbeschreibung setzt MCP als Protokoll und verlangt die Bewertung. Ohne
 
 - Zusätzliche Prozess- und Protokollgrenze; die lesende Abfrage dauert über MCP im Median rund 1,3 Sekunden länger als direkt
 - Freie Fehlertexte der Plattform werden an der Grenze auf Fehlercodes reduziert
-- Die Bewertung ergab 2,2 Punkte für MCP gegen 2,4 Punkte für den direkten Aufruf: für die Verbindung auf einem Host zeigt der PoC keinen Vorteil, der den Mehraufwand ausgleicht
 
 *Neutral*
 
@@ -1739,7 +1731,7 @@ Dieses Kapitel beschreibt, was gebaut wurde, in der Reihenfolge, in der es entst
 
 ### 4.1 Referenz-Lernumgebung auf KubeVirt
 
-Als erste Umsetzung habe ich die Referenz-VM auf der vorhandenen KubeVirt-Plattform von Hand bereitgestellt, bevor eine Zeile Agentencode existierte. Das [Referenzmanifest](messungen/laeufe/kv-ref-20260922-01/manifest.yaml) enthält einen eigenen Namespace, die VM mit DataVolume und einen NodePort-Service für SSH und HTTP, cloud-init hinterlegt den öffentlichen Schlüssel und startet den Testdienst.
+Als erste Umsetzung habe ich die Referenz-VM auf der vorhandenen KubeVirt-Plattform von Hand bereitgestellt, bevor eine Zeile Agentencode existierte. Das [Referenzkonfiguration](messungen/laeufe/kv-ref-20260922-01/manifest.yaml) enthält einen eigenen Namespace, die VM mit DataVolume und einen NodePort-Service für SSH und HTTP, cloud-init hinterlegt den öffentlichen Schlüssel und startet den Testdienst.
 
 Der Lauf hat zwei Dinge gezeigt. Erstens funktioniert die Referenz: Ich erreichte die VM über HTTP und SSH. Zweitens reicht die Löschung des Namespace als Abbau nicht aus: Der PV blieb danach zunächst im Zustand `Released`, und erst die Nachkontrolle bestätigte, dass PV und Datenverzeichnis entfernt waren. Der automatisierte Abbau prüft deshalb bis heute beide Endzustände.
 
