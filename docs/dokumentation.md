@@ -3110,7 +3110,7 @@ Offen für einen Betrieb sind:
 
 #### Betriebsprozesse
 
-Monitoring, Updates von MicroK8s, KubeVirt und den Python-Abhängigkeiten, Support, Störungsbearbeitung und Kosten haben im PoC keine Lösung und im Entwurf der Zuständigkeiten keine Rolle. Die Statusabfrage des Agenten und der lesende MCP-Server zeigen den Zustand einzelner Läufe, ein Monitoring der Plattform sind sie nicht. Wer den Code später pflegt, ist nicht bestimmt, und die Pflege wird durch die Komplexität einzelner Funktionen und den fehlenden Linter in der Pipeline erschwert, beides Punkte aus dem Expertenreview vom 01.12.2026.
+Monitoring, Updates von MicroK8s, KubeVirt und den Python-Abhängigkeiten, Support, Störungsbearbeitung und Kosten haben im PoC keine Lösung und im Entwurf der Zuständigkeiten keine Rolle. Die Statusabfrage des Agenten und der lesende MCP-Server zeigen den Zustand einzelner Läufe, ein Monitoring der Plattform sind sie nicht. Wer den Code später pflegt, ist nicht bestimmt, und die Pflege wird durch die Komplexität einzelner Funktionen und den fehlenden Linter in der Pipeline erschwert.
 
 #### Grenzen des Einzel-VM-Versuchs
 
