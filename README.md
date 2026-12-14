@@ -150,10 +150,10 @@ Auf beiden Plattformen bestanden je drei aufeinanderfolgende Läufe mit create, 
 
 | Phase | LernMAAS | Agent auf KubeVirt | Agent auf AWS |
 | --- | ---: | ---: | ---: |
-| Aufbau bis HTTP-Bereitschaft | 532 s | 106 s | 61 s |
+| Aufbau bis HTTP-Bereitschaft | 532 s (515 s ohne manuelles Deployment) | 106 s | 61 s |
 | Endgültiger Abbau mit Nachkontrolle | 17 s | 47 s | 228 s |
 
-Der Aufbau war mit dem Agenten auf beiden Plattformen kürzer als mit LernMAAS, der Abbau dauerte länger, weil der Agent auf den Endzustand aller Ressourcen wartet. Die Verfahren liefen auf unterschiedlicher Infrastruktur; die Werte beschreiben den beobachteten Ablauf und sind kein reiner Leistungsvergleich der Plattformen.
+Der Aufbau war mit dem Agenten auf beiden Plattformen kürzer als mit LernMAAS, der Abbau dauerte länger, weil der Agent auf den Endzustand aller Ressourcen wartet. Im LernMAAS-Aufbau stecken rund 17 Sekunden, in denen das Deployment in der Oberfläche von Hand ausgelöst wird; das Diagramm zeigt den Wert ohne diesen Bedienabschnitt. Die Verfahren liefen auf unterschiedlicher Infrastruktur; die Werte beschreiben den beobachteten Ablauf und sind kein reiner Leistungsvergleich der Plattformen.
 
 ![Balkendiagramm der Mediane für Aufbau und Abbau mit LernMAAS, Agent auf KubeVirt und Agent auf AWS](docs/bilder/diagramme/diagramm-mediane.png)
 
