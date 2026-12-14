@@ -135,7 +135,7 @@ Mit Kuno Vogt bespreche ich den Projektstand im wöchentlichen 1:1. Für Fragen 
 
 ### 2.3 Termine und Meilensteine
 
-Der bewilligte Projektzeitraum beginnt am 11.09.2026. Die operative Wochenplanung beginnt am Montag, 14.09.2026, und umfasst 14 Wochen bis zur Abgabe am 18.12.2026. Für die drei Reviews liegen konkrete Termine vor. Der Kolloquiumstermin ist noch mit der Schule zu bestätigen.
+Der bewilligte Projektzeitraum beginnt am 11.09.2026. Die operative Wochenplanung beginnt am Montag, 14.09.2026, und umfasst 14 Wochen bis zur Abgabe am 18.12.2026. Für die drei Reviews liegen konkrete Termine vor.
 
 Die GitHub-Milestones bündeln die User Stories nach Sprint. Die Bearbeitungsstände werden in den jeweiligen Sprintkapiteln erläutert.
 
@@ -157,15 +157,16 @@ Die GitHub-Milestones bündeln die User Stories nach Sprint. Die Bearbeitungsst�
 | M3 | Scope-Freeze | 04.12.2026 | Kernfunktionen stehen; danach Fehlerkorrekturen, Messungen und Abschluss |
 | M4 | Drittes Review | 16.12.2026 | Sechs erfolgreiche PoC-Läufe und Bewertung dokumentiert |
 | M5 | Abgabe | 18.12.2026 | Dokumentation, Management Summary, Ehrenwort und vereinbarte Abgabeunterlagen fertig |
-| M6 | Kolloquium | Mit Schule bestätigen | Präsentation, kurze Demo und vorbereitete Ersatznachweise verfügbar |
+| M6 | Kolloquium | 06.01.2027 | Präsentation, kurze Demo |
+| M7 | Mündliche Prüfnung | 13.01.2027 | Mündliche Prüfung zum Lehrgang |
 
-Die Reviewtermine sind fest vereinbart, alle Uhrzeiten gelten für Zürich. Die Aufgaben mit ihren Start- und Enddaten stehen im [GitHub-Zeitplan](https://github.com/users/Cancani/projects/7/views/2), die Sprintplanungen in den Kapiteln zu [Sprint 1](#210-sprint-1), [Sprint 2](#211-sprint-2) und [Sprint 3](#212-sprint-3).
+Die Aufgaben mit ihren Start- und Enddaten stehen im [GitHub-Zeitplan](https://github.com/users/Cancani/projects/7/views/2), die Sprintplanungen in den Kapiteln zu [Sprint 1](#210-sprint-1), [Sprint 2](#211-sprint-2) und [Sprint 3](#212-sprint-3).
 
 | Review | Termin | Durchführung |
 | --- | --- | --- |
 | 1 | Freitag, 23.10.2026, 11:30 bis 12:00 Uhr | Vor Ort, durchgeführt |
 | 2 | Mittwoch, 18.11.2026, 16:00 bis 17:00 Uhr | Online, durchgeführt |
-| 3 | Mittwoch, 16.12.2026, 15:00 Uhr | Online |
+| 3 | Mittwoch, 16.12.2026, 15:00 Uhr | vor Ort |
 
 Die Sprintzeiträume geben die ursprüngliche Planung wieder. Das erste Review fand nach dem Ende von Sprint 1 statt.
 
@@ -296,7 +297,7 @@ Ich bearbeite Aufgaben anhand der Akzeptanzkriterien im Issue. Zu einer technisc
 
 Der [Dokumentationsworkflow](https://github.com/Cancani/diplomarbeit/blob/main/.github/workflows/docs.yaml) prüft Repository-Konsistenz, Tests und den MkDocs-Build. GitHub Pages veröffentlicht die Dokumentation nach erfolgreicher Prüfung.
 
-Der Lauf vom 10.12.2026 nach dem Commit mit den eingefügten Abbildungen war erfolgreich. Die Übersicht zeigt die beiden Jobs build und deploy mit Status und Dauer.
+Die Übersicht zeigt die beiden Jobs build und deploy mit Status und Dauer.
 
 ![GitHub Actions mit dem erfolgreichen Lauf des Workflows docs.yaml, Jobs build und deploy grün](bilder/screenshots/docs-workflow-lauf.png)
 
@@ -360,7 +361,7 @@ Die Werte sind Planungseinschätzungen. Der Ersatzhost wurde in der Arbeit nicht
 
 R04 führt das signierte Auftragsblatt ohne Zahlenwert als mittleres Risiko. In der ersten Bewertung dieser Dokumentation hatte ich es mit dem Wert 8 eingestuft. Vor Sprint 1 konnte ich den Zugang zu den Zielsystemen verifizieren, der Fernzugang, der Clusterzugang und das AWS-Konto standen bereit. Das Risiko ist damit entschärft und bleibt mit tiefem Wert in der Tabelle, weil es im Auftragsblatt enthalten ist.
 
-R03 ist eingetreten. Der Umfang hat die verfügbare Zeit überschritten, und die vorgesehene Behandlung wurde angewendet. Der Scope-Freeze gilt seit dem 04.12.2026. Seither sind Agent, Adapter, Modell und Prozessschutz unverändert, die letzte Funktionsänderung ist vom 29.11.2026. Danach kamen nur das Messwerkzeug für die formalen Serien mit seinen Tests und am 11.12.2026 das Aufräumen nicht mehr benötigter Skripte und Tests dazu. Die Vorschläge aus dem Schulungsfeedback, die eine Änderung am Agenten bedeuten würden, sind zurückgestellt. Gekürzt wurden das Wochenjournal US05 und der Netzwerkweg über Multus mit einer Adresse im Labornetz, der für den Proof of Concept verworfen ist und im Ausblick als produktionsnaher Weg behandelt wird. Der Kernumfang und die Abgabe am 18.12.2026 bleiben bestehen.
+R03 ist eingetreten. Der Umfang hat die verfügbare Zeit überschritten, und die vorgesehene Behandlung wurde angewendet. Der Scope-Freeze gilt seit dem 04.12.2026. Seither sind Agent, Adapter, Modell und Prozessschutz unverändert, die letzte Funktionsänderung ist vom 29.11.2026. Die Vorschläge aus dem Schulungsfeedback, die eine Änderung am Agenten bedeuten würden, sind zurückgestellt. Der Kernumfang und die Abgabe am 18.12.2026 bleiben bestehen.
 
 Die Risikomatrix stellt die aktuelle Bewertung aller elf Risiken dar. R03 ist als eingetreten markiert, der Pfeil bei R04 führt von der ersten Bewertung mit dem Wert 8 zum heutigen Wert 3.
 
