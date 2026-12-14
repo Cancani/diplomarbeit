@@ -3223,8 +3223,6 @@ Zur Arbeit mit KI-Werkzeugen nehme ich mit, dass sie Entwürfe für Code, Tests 
 | Readiness | Geprüfte Nutzbarkeit: VM läuft, HTTP-Status und Antwortinhalt entsprechen der Definition |
 | Reset | Vollständiger Abbau und Neuerstellung aus derselben gespeicherten Definition |
 | Story Point | Relative Schätzgrösse für Aufwand, Komplexität und Unsicherheit |
-| Teardown | Abbau aller laufbezogenen Ressourcen bis zum festgelegten Endzustand |
-| Velocity | In einem Sprint tatsächlich abgeschlossene Story Points; keine feste Umrechnung in Stunden |
 
 ### Quellenverzeichnis
 
@@ -3355,56 +3353,56 @@ Eine tatsächlich ausgelöste Budgetwarnung wurde nicht getestet. Die später be
 
 ### Abbildungsverzeichnis
 
-| Nr. | Abbildung | Stand |
-| --- | --- | --- |
-| 1 | [Projektorganisation und Berichtswege](#abb-01) | Vorhanden |
-| 2 | [Milestone-Übersicht der drei Sprints](#abb-02) | Sprintgliederung |
-| 3 | [Project Board mit Aufgaben im Backlog](#abb-03) | Aufgabenübersicht |
-| 4 | [Erfolgreicher Lauf des Dokumentationsworkflows mit den Jobs build und deploy](#abb-04) | Lauf nach dem Commit der Abbildungen |
-| 5 | [Risikomatrix der elf Risiken](#abb-05) | Bewertung nach der Risikotabelle, R03 eingetreten, R04 seit der ersten Bewertung gesunken |
-| 6 | [Sprint 1 mit allen User Stories offen](#abb-06) | Planungsansicht |
-| 7 | [Zeitplan der User Stories für Sprint 1 mit anschliessendem Review](#abb-07) | Planung |
-| 8 | [Project Board mit Bearbeitungsstand und US16 in Bearbeitung](#abb-08) | Bearbeitungsstand vor dem Review |
-| 9 | [Milestone Sprint 1 mit offener US16](#abb-09) | Bearbeitungsstand vor dem Review |
-| 10 | [Starfish-Retrospektive zu Sprint 1](#abb-10) | Eigene Rückschau und Verbesserungen |
-| 11 | [Milestone Sprint 2 mit offenen und vorgezogenen Stories](#abb-11) | Grundlage für die Sprintplanung |
-| 12 | [Ursprüngliche Zeitplanung für Sprint 2 und Review](#abb-12) | Plantermine der verbleibenden Aufgaben |
-| 13 | [Starfish-Retrospektive zu Sprint 2](#abb-13) | Rückschau und Anpassungen für Sprint 3 |
-| 14 | [Befehlsbaukasten der Schulungsseite](#abb-14) | Öffentliche Seite |
-| 15 | [Abschnitt Ausgangslage der Schulungsseite nach dem Schulungsfeedback](#abb-15) | Öffentliche Seite |
-| 16 | [Starfish-Retrospektive zu Sprint 3](#abb-16) | Keep, More, Less, Stop, Start |
-| 17 | [Warnschwellen des Budgets in der AWS-Konsole](#abb-17) | Konsolenansicht, beide Schwellen nicht überschritten |
-| 18 | [Systemkontext der Bereitstellungslösung](#abb-18) | KubeVirt und AWS umgesetzt |
-| 19 | [Verteilung von Agent, Adaptern und Zustandsdatei auf die beteiligten Systeme](#abb-19) | Laborserver, Bedienperson und AWS |
-| 20 | [Aufbau von CLI, Agent und Adaptern](#abb-20) | CLI, SQLite und beide MCP-Adapter implementiert |
-| 21 | [Modellprüfung einer gültigen und einer ungültigen Definition](#abb-21) | Terminalausgabe mit Exitcodes |
-| 22 | [Weg eines Erstellungsbefehls von der Eingabe bis zur Bereitschaftsmeldung](#abb-22) | Sequenz über Agent, MCP-Adapter und Plattform |
-| 23 | [Zustandsübergänge im Normalablauf](#abb-23) | Phasen des Lebenszyklus |
-| 24 | [Zustandsübergänge bei Fehler und Wiederaufnahme](#abb-24) | Rückwege aus der Phase error |
-| 25 | [Hilfe der Kommandozeile mit Befehlen, Begriffen und Beispielen](#abb-25) | Ausgabe von python -m agent --help |
-| 26 | [Erstellung der Lernumgebung demo-01 auf KubeVirt](#abb-26) | Terminalfenster |
-| 27 | [Statusübersicht ohne Laufkennung mit der vorhandenen Lernumgebung](#abb-27) | Terminalfenster |
-| 28 | [Einzelabfrage der laufenden Lernumgebung demo-01](#abb-28) | Terminalfenster |
-| 29 | [Reset der Lernumgebung demo-01 mit Abbau und Neuerstellung](#abb-29) | Terminalfenster |
-| 30 | [Abbau der Lernumgebung demo-01](#abb-30) | Terminalfenster |
-| 31 | [Bestand im Namespace bei laufender Lernumgebung](#abb-31) | kubectl auf dl380-01 |
-| 32 | [Leerer Namespace nach dem Abbau](#abb-32) | kubectl auf dl380-01 |
-| 33 | [Erstellung der Lernumgebung aws-s2-01 auf AWS](#abb-33) | Terminalausgabe des Durchstichs |
-| 34 | [Lesende MCP-Statusabfrage mit Claude Code](#abb-34) | Werkzeugaufruf und Statusantwort für einen KubeVirt-Lauf |
-| 35 | [Automatisierte Tests auf dem Zielsystem](#abb-35) | Alle Tests bestanden |
-| 36 | [Ereignisse des KubeVirt-Normalablaufs mit Erstellung, Reset und Abbau](#abb-36) | Auszug aus den JSON-Ereignissen |
-| 37 | [Wiederaufnahme nach hartem Abbruch, Sperrmeldung und Fortsetzung nach Timeout](#abb-37) | Drei Auszüge aus den Nachweisen zur Fehlerbehandlung |
-| 38 | [Statusabfrage der laufenden Lernumgebung aws-s2-01](#abb-38) | Terminalausgabe des Durchstichs |
-| 39 | [Abbau von aws-s2-01 und Statusabfrage nach dem Abbau](#abb-39) | Terminalausgabe des Durchstichs |
-| 40 | [Direkte Nachkontrolle mit der AWS CLI nach dem Abbau](#abb-40) | Fünf leere Listen in us-east-1 |
-| 41 | [Erstellung der Lernumgebung aws-demo-01 auf AWS](#abb-41) | Terminalfenster |
-| 42 | [Laufende Instanz aws-demo-01 in der EC2-Konsole](#abb-42) | Konsolenansicht |
-| 43 | [Vom Agenten gesetzte Tags der Instanz](#abb-43) | Konsolenansicht |
-| 44 | [Security Group des Laufs mit den zwei Eingangsregeln](#abb-44) | Konsolenansicht |
-| 45 | [Abbau der Lernumgebung aws-demo-01](#abb-45) | Terminalfenster |
-| 46 | [Instanz aws-demo-01 nach dem Abbau im Zustand terminated](#abb-46) | Konsolenansicht |
-| 47 | [Zeitverlauf der Phasen im ersten Lauf der KubeVirt- und der AWS-Serie](#abb-47) | Formale Serien vom 06.12.2026 |
-| 48 | [Mediane von Aufbau und Abbau im Vergleich von LernMAAS und Agent](#abb-48) | LernMAAS b05 bis b07 und formale Serien |
+| Nr. | Abbildung |
+| --- | --- |
+| 1 | [Projektorganisation und Berichtswege](#abb-01) |
+| 2 | [Milestone-Übersicht der drei Sprints](#abb-02) |
+| 3 | [Project Board mit Aufgaben im Backlog](#abb-03) |
+| 4 | [Erfolgreicher Lauf des Dokumentationsworkflows mit den Jobs build und deploy](#abb-04) |
+| 5 | [Risikomatrix der elf Risiken](#abb-05) |
+| 6 | [Sprint 1 mit allen User Stories offen](#abb-06) |
+| 7 | [Zeitplan der User Stories für Sprint 1 mit anschliessendem Review](#abb-07) |
+| 8 | [Project Board mit Bearbeitungsstand und US16 in Bearbeitung](#abb-08) |
+| 9 | [Milestone Sprint 1 mit offener US16](#abb-09) |
+| 10 | [Starfish-Retrospektive zu Sprint 1](#abb-10) |
+| 11 | [Milestone Sprint 2 mit offenen und vorgezogenen Stories](#abb-11) |
+| 12 | [Ursprüngliche Zeitplanung für Sprint 2 und Review](#abb-12) |
+| 13 | [Starfish-Retrospektive zu Sprint 2](#abb-13) |
+| 14 | [Befehlsbaukasten der Schulungsseite](#abb-14) |
+| 15 | [Abschnitt Ausgangslage der Schulungsseite nach dem Schulungsfeedback](#abb-15) |
+| 16 | [Starfish-Retrospektive zu Sprint 3](#abb-16) |
+| 17 | [Warnschwellen des Budgets in der AWS-Konsole](#abb-17) |
+| 18 | [Systemkontext der Bereitstellungslösung](#abb-18) |
+| 19 | [Verteilung von Agent, Adaptern und Zustandsdatei auf die beteiligten Systeme](#abb-19) |
+| 20 | [Aufbau von CLI, Agent und Adaptern](#abb-20) |
+| 21 | [Modellprüfung einer gültigen und einer ungültigen Definition](#abb-21) |
+| 22 | [Weg eines Erstellungsbefehls von der Eingabe bis zur Bereitschaftsmeldung](#abb-22) |
+| 23 | [Zustandsübergänge im Normalablauf](#abb-23) |
+| 24 | [Zustandsübergänge bei Fehler und Wiederaufnahme](#abb-24) |
+| 25 | [Hilfe der Kommandozeile mit Befehlen, Begriffen und Beispielen](#abb-25) |
+| 26 | [Erstellung der Lernumgebung demo-01 auf KubeVirt](#abb-26) |
+| 27 | [Statusübersicht ohne Laufkennung mit der vorhandenen Lernumgebung](#abb-27) |
+| 28 | [Einzelabfrage der laufenden Lernumgebung demo-01](#abb-28) |
+| 29 | [Reset der Lernumgebung demo-01 mit Abbau und Neuerstellung](#abb-29) |
+| 30 | [Abbau der Lernumgebung demo-01](#abb-30) |
+| 31 | [Bestand im Namespace bei laufender Lernumgebung](#abb-31) |
+| 32 | [Leerer Namespace nach dem Abbau](#abb-32) |
+| 33 | [Erstellung der Lernumgebung aws-s2-01 auf AWS](#abb-33) |
+| 34 | [Lesende MCP-Statusabfrage mit Claude Code](#abb-34) |
+| 35 | [Automatisierte Tests auf dem Zielsystem](#abb-35) |
+| 36 | [Ereignisse des KubeVirt-Normalablaufs mit Erstellung, Reset und Abbau](#abb-36) |
+| 37 | [Wiederaufnahme nach hartem Abbruch, Sperrmeldung und Fortsetzung nach Timeout](#abb-37) |
+| 38 | [Statusabfrage der laufenden Lernumgebung aws-s2-01](#abb-38) |
+| 39 | [Abbau von aws-s2-01 und Statusabfrage nach dem Abbau](#abb-39) |
+| 40 | [Direkte Nachkontrolle mit der AWS CLI nach dem Abbau](#abb-40) |
+| 41 | [Erstellung der Lernumgebung aws-demo-01 auf AWS](#abb-41) |
+| 42 | [Laufende Instanz aws-demo-01 in der EC2-Konsole](#abb-42) |
+| 43 | [Vom Agenten gesetzte Tags der Instanz](#abb-43) |
+| 44 | [Security Group des Laufs mit den zwei Eingangsregeln](#abb-44) |
+| 45 | [Abbau der Lernumgebung aws-demo-01](#abb-45) |
+| 46 | [Instanz aws-demo-01 nach dem Abbau im Zustand terminated](#abb-46) |
+| 47 | [Zeitverlauf der Phasen im ersten Lauf der KubeVirt- und der AWS-Serie](#abb-47) |
+| 48 | [Mediane von Aufbau und Abbau im Vergleich von LernMAAS und Agent](#abb-48) |
 
 ## Hilfsmittel
 
