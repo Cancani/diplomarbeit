@@ -405,7 +405,7 @@ Die Entwicklung von Agent, KubeVirt-Adapter, AWS-Adapter und MCP-Anbindung fand 
 | Ersparnis je Semester bei 200 Maschinen | 22,7 h, entsprechend rund CHF 2 270 |
 | Rechnerische Amortisation, Obergrenze | rund 4,4 Semester |
 
-Mit dem AWS-Median von rund 61 s beträgt die Ersparnis 455 s je Maschine, 25,3 h je Semester und die Amortisation rund 4,0 Semester. Bei 100 Maschinen je Semester verdoppelt sich die Dauer auf rund 9 Semester. Rechnet man den Abbau ein, der mit dem Agenten auf KubeVirt im Median rund 47 s dauert und auf LernMAAS rund 17 s, sinkt die Ersparnis je Maschine auf rund 380 s und die Amortisation steigt auf rund 4,7 Semester. Alle Varianten liegen rechnerisch innerhalb der angenommenen Nutzungsdauer von sechs Semestern. Sie bewerten Wartezeit wie Arbeitszeit, und die Ersparnis stammt vor allem aus der Plattform; die folgende Einordnung zeigt, warum die Werte eine Obergrenze sind.
+Mit dem AWS-Median von rund 61 s beträgt die Ersparnis 455 s je Maschine, 25,3 h je Semester und die Amortisation rund 4,0 Semester. Bei 100 Maschinen je Semester verdoppelt sich die Dauer auf rund 9 Semester. Rechnet man den Abbau ein, der mit dem Agenten auf KubeVirt im Median rund 47 s dauert und auf LernMAAS rund 17 s, sinkt die Ersparnis je Maschine auf rund 380 s und die Amortisation steigt auf rund 4,7 Semester. Mit dem Mittelwert liegen die Varianten rechnerisch innerhalb der angenommenen Nutzungsdauer von sechs Semestern, mit den Zahlen der beiden jüngeren Semester nicht. Sie bewerten Wartezeit wie Arbeitszeit, und die Ersparnis stammt vor allem aus der Plattform; die folgende Einordnung zeigt, warum die Werte eine Obergrenze sind.
 
 **Einordnung**
 
