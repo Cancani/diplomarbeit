@@ -521,32 +521,6 @@ gantt
 
 US05 entfällt und erhält keinen Zeitbalken, US17 und US18 sind aus Sprint 2 vorgezogen. US16 ist in Architekturarbeit, Reviewvorbereitung und Nachbereitung aufgeteilt und umfasst im GitHub-Zeitplan deshalb den Zeitraum vom 15.10. bis 25.10.2026.
 
-??? info "Plantermine der User Stories in Sprint 1"
-
-    | User Story | Geplanter Beginn | Geplantes Ende |
-    | --- | --- | --- |
-    | [US01](https://github.com/Cancani/diplomarbeit/issues/1) | 14.09.2026 | 15.09.2026 |
-    | [US02](https://github.com/Cancani/diplomarbeit/issues/2) | 16.09.2026 | 17.09.2026 |
-    | [US03](https://github.com/Cancani/diplomarbeit/issues/3) | 18.09.2026 | 18.09.2026 |
-    | [US04](https://github.com/Cancani/diplomarbeit/issues/4) | 19.09.2026 | 20.09.2026 |
-    | [US05](https://github.com/Cancani/diplomarbeit/issues/5) | Entfallen | Entfallen |
-    | [US07](https://github.com/Cancani/diplomarbeit/issues/7) | 21.09.2026 | 23.09.2026 |
-    | [US08](https://github.com/Cancani/diplomarbeit/issues/8) | 24.09.2026 | 25.09.2026 |
-    | [US09](https://github.com/Cancani/diplomarbeit/issues/9) | 26.09.2026 | 27.09.2026 |
-    | [US11](https://github.com/Cancani/diplomarbeit/issues/11) | 28.09.2026 | 29.09.2026 |
-    | [US12](https://github.com/Cancani/diplomarbeit/issues/12) | 30.09.2026 | 01.10.2026 |
-    | [US13](https://github.com/Cancani/diplomarbeit/issues/13) | 02.10.2026 | 04.10.2026 |
-    | [US38](https://github.com/Cancani/diplomarbeit/issues/14) | 05.10.2026 | 06.10.2026 |
-    | [US10](https://github.com/Cancani/diplomarbeit/issues/10) | 07.10.2026 | 10.10.2026 |
-    | [US14](https://github.com/Cancani/diplomarbeit/issues/15) | 11.10.2026 | 12.10.2026 |
-    | [US15](https://github.com/Cancani/diplomarbeit/issues/16) | 13.10.2026 | 14.10.2026 |
-    | [US16](https://github.com/Cancani/diplomarbeit/issues/17) | 15.10.2026 | 18.10.2026 |
-    | [US17](https://github.com/Cancani/diplomarbeit/issues/18) (aus Sprint 2 vorgezogen) | 16.10.2026 | 17.10.2026 |
-    | [US18](https://github.com/Cancani/diplomarbeit/issues/19) (aus Sprint 2 vorgezogen) | 18.10.2026 | 18.10.2026 |
-    | [US16](https://github.com/Cancani/diplomarbeit/issues/17) / PM, Reviewvorbereitung | 20.10.2026 | 22.10.2026 |
-    | Review 1 mit den Experten | 23.10.2026 | 23.10.2026 |
-    | [US16](https://github.com/Cancani/diplomarbeit/issues/17), Rückmeldungen und Abschlussprüfung | 24.10.2026 | 25.10.2026 |
-
 ##### Bearbeitungsstand vor dem ersten Review
 
 | Bereich | Erreichtes Ergebnis |
@@ -573,13 +547,7 @@ Die Detailansicht zeigt den Stand vor dem Review mit US16 als einzigem offenen I
 
 <small id="abb-09"><em>Abbildung 9: Milestone Sprint 1 mit offener US16</em></small>
 
-| Zuordnung | Ursprünglich geplant | Fachlich abgeschlossen | Entfallen | Noch offen |
-| --- | --- | --- | --- | --- |
-| Sprint 1 | 16 Stories, 38 SP | 14 Stories, 34 SP | US05, 1 SP | US16, 3 SP |
-| Sprint 2 | 9 Stories, 35 SP | US17 und US18, zusammen 8 SP, vorgezogen | Keine | 7 Stories, 27 SP |
-| Sprint 3 | 13 Stories, 38 SP | Keine | Keine | 13 Stories, 38 SP |
-
-Die Tabelle hält die Zwischenbilanz vor dem Review fest. Das Review ist inzwischen durchgeführt, die Rückmeldungen stehen im folgenden Reviewabschnitt. Mit dem Abschluss von US16 nach der Nachführung dieser Rückmeldungen sind in Sprint 1 insgesamt 15 Stories mit 37 Story Points fachlich abgeschlossen. Für die weitere Umsetzung hat der vollständige lokale Lebenszyklus erste Priorität.
+Mit dem Abschluss von US16 nach dem Review sind in Sprint 1 insgesamt 15 Stories mit 37 Story Points fachlich abgeschlossen. Für die weitere Umsetzung hat der vollständige lokale Lebenszyklus erste Priorität.
 
 #### Sprint 1 Retrospektive
 
@@ -2412,25 +2380,15 @@ Der Lauf `kv-ref-20260922-01` auf `dl380-01` bestätigte die manuelle Erstellung
 | Namespace-Abbau | Namespace entfernt, Test-PV zunächst noch `Released` |
 | Storage-Nachkontrolle | PV und zugeordnetes Datenverzeichnis entfernt |
 
-Die Nachkontrolle bezog sich auf den vorher gesicherten PV `pvc-af106e61-e080-46c8-8b38-4ba46f59b092` und seinen HostPath. Der bestehende PV `rwm-volume` blieb erhalten. Der Speicherabschluss wurde rund 163 Sekunden nach Abbaustart festgestellt. Als Endkriterium hätte die Namespace-Löschung also nicht genügt.
-
-Das HTTP-Polling begann erst nach dem Erstellungsaufruf und lief selbst rund 234 Sekunden. Als beobachtete Aufbaudauer gelten deshalb die rund 303 Sekunden ab Startmarker, weil erst dieser Wert den ganzen Ablauf abdeckt. Bedienzeit, Handlungszahl, Zugriff vom Laptop und Reset wurden in diesem Referenzlauf nicht gemessen. Der Lauf lief noch mit Software-Emulation; seine Dauer ist mit den formalen Serien nicht vergleichbar.
+Der Speicherabschluss wurde rund 163 Sekunden nach Abbaustart festgestellt. Als Endkriterium hätte die Namespace-Löschung also nicht genügt. Als beobachtete Aufbaudauer gelten die rund 303 Sekunden ab Startmarker. Bedienzeit, Handlungszahl, Zugriff vom Laptop und Reset wurden in diesem Referenzlauf nicht gemessen. Der Lauf lief noch mit Software-Emulation; seine Dauer ist mit den formalen Serien nicht vergleichbar.
 
 Belege: [HTTP](messungen/laeufe/kv-ref-20260922-01/http-create.jsonl), [SSH](messungen/laeufe/kv-ref-20260922-01/ssh-pruefung.txt), [Ressourceninventar](messungen/laeufe/kv-ref-20260922-01/inventar-vor-abbau.json), [PV-Zuordnung](messungen/laeufe/kv-ref-20260922-01/pv-vor-abbau.json), [Abbau](messungen/laeufe/kv-ref-20260922-01/abbau.txt) und [Storage-Nachkontrolle](messungen/laeufe/kv-ref-20260922-01/storage-nachkontrolle.txt).
 
 #### LernMAAS-Vorversuch
 
-Mit `lernmaas-20260930-01` habe ich die gemeinsame Referenz auf LernMAAS erprobt. Der Lauf verwendete Controller `cloud-au-30`, KVM-Host `cloud-au-32` und MAAS-Pod 7. Die Maschine `daref-01-da20260930a` hatte die System-ID `rf376m`, der Pool die ID 16. Sie erhielt 2 vCPU, 2048 MiB RAM und 13 GB Datenträger unter Ubuntu 24.04 amd64 mit Kernel `ga-24.04` und MAAS-Abbildsatz `20260223`.
+Mit `lernmaas-20260930-01` habe ich die gemeinsame Referenz auf LernMAAS erprobt, mit 2 vCPU, 2048 MiB RAM und 13 GB Datenträger unter Ubuntu 24.04. Bis zur HTTP-Bereitschaft vergingen rund 652 Sekunden, also knapp elf Minuten. Nach dem Abbau waren Maschine und Pool entfernt.
 
-Die im Gast bestätigten 13 000 000 000 Bytes erfüllen die Anforderung von mindestens 12 GiB. Die Definition wurde mit dem gesicherten Erstellungsskript ausgeführt; der LernMAAS-Repository-Stand war `1f105a74cd0684286379fe4dc539d58331bc62e8`.
-
-Der Ablauf umfasste Maschinenanlage, die Zustände `Ready`, `Deploying` und `Deployed`, die externe HTTP-Prüfung sowie die anschliessende Entfernung von Maschine und Pool. Die vollständigen Ereigniszeitstempel stehen in den verlinkten Protokollen.
-
-Bis zur beobachteten HTTP-Bereitschaft vergingen rund 652 Sekunden, also knapp elf Minuten. Die rund 78 Sekunden bis zur bestätigten Poolentfernung enthalten einen längeren Abstand vor dem Pool-Löschaufruf und sind deshalb keine reine technische Löschzeit.
-
-Der Versuch zeigte zwei Probleme für die geplante Serie. Im Deployment-Dialog wurde eine verkürzte Cloud-init-Vorlage verwendet; die ausgelesene systemd-Unit lief dadurch als root. Ausserdem gelang SSH vom Controller mit einem vorhandenen Schlüssel, während der Laptop-Schlüssel abgewiesen wurde. Für die Basisserie wurden deshalb die vollständige Cloud-init-Datei und der passende öffentliche Schlüssel festgeschrieben. Die [nachträglich rekonstruierte Eingabe](messungen/laeufe/lernmaas-basis-20260930/lauf-01/cloud-init-verwendet-rekonstruiert.yaml) bleibt ausdrücklich als Rekonstruktion bezeichnet.
-
-Nach dem Abbau waren Maschine und Pool entfernt, die Hostzuteilung wieder auf dem Ausgangsstand und die zuvor vorhandenen 30 Maschinen weiterhin erfasst. Der Lauf bleibt wegen der abweichenden Eingabe und unvollständigen Bedienzeiterfassung ein Vorversuch.
+Der Versuch zeigte zwei Probleme für die geplante Serie. Im Deployment-Dialog wurde eine verkürzte Cloud-init-Vorlage verwendet, wodurch der Dienst als root lief, und bei SSH wurde der Laptop-Schlüssel abgewiesen. Für die Basisserie habe ich deshalb die vollständige Cloud-init-Datei und den passenden öffentlichen Schlüssel festgeschrieben. Die [nachträglich rekonstruierte Eingabe](messungen/laeufe/lernmaas-basis-20260930/lauf-01/cloud-init-verwendet-rekonstruiert.yaml) ist als Rekonstruktion bezeichnet. Wegen der abweichenden Eingabe bleibt der Lauf ein Vorversuch.
 
 Belege: [Referenzprofil](messungen/laeufe/lernmaas-basis-20260930/config-referenz.yaml), [Erstellungsskript](messungen/laeufe/lernmaas-basis-20260930/createvms-original.sh), [Abbildstand](messungen/laeufe/lernmaas-basis-20260930/ubuntu-noble-ga24.04.json), [HTTP](messungen/laeufe/lernmaas-basis-20260930/lauf-01/http-create.jsonl), [SSH](messungen/laeufe/lernmaas-basis-20260930/lauf-01/ssh-pruefung-02.txt), [ausgelesener Dienst](messungen/laeufe/lernmaas-basis-20260930/lauf-01/testdienst-tatsaechlich.txt), [Maschinen nach Abbau](messungen/laeufe/lernmaas-basis-20260930/lauf-01/maschinen-abschluss.json) und [Pools nach Abbau](messungen/laeufe/lernmaas-basis-20260930/lauf-01/pools-abschluss.json). Die [Aufbereitung](messungen/laeufe/lernmaas-basis-20260930/aufbereitung.json) dokumentiert das Entfernen privater Zoneninhalte aus den öffentlichen Inventaren.
 
@@ -2438,7 +2396,7 @@ Belege: [Referenzprofil](messungen/laeufe/lernmaas-basis-20260930/config-referen
 
 Die drei Basisläufe auf `cloud-au-30` verwendeten dieselbe reduzierte Referenzdefinition und umfassten jeweils Erstellung, manuelles Deployment, HTTP, SSH und anschliessenden Abbau. Alle drei Läufe waren erfolgreich.
 
-Die erste Serie vom 07.10.2026 ergab 568, 693 und 919 Sekunden bis zur HTTP-Bereitschaft. Die Streuung lag fast vollständig im Abschnitt von `Ready` bis `Deploying`, also in meiner Wartezeit bis zum manuellen Deployment, der zwischen 64 und 419 Sekunden dauerte, und die Bedienung war nur im ersten Lauf erfasst. Die manuellen Schritte waren in dieser Serie nicht in jedem Lauf gleich. Am 06.12.2026 habe ich die Serie deshalb mit einheitlichem Ablauf wiederholt, bei dem das Deployment unmittelbar nach dem Zustand `Ready` ausgelöst und in jedem Lauf vollständig nachgewiesen ist. Ausgewertet wird diese Wiederholungsserie. Die Belege der ersten Serie bleiben im Repository, ihre Dateien sind in der [Prüfsummenliste](messungen/laeufe/lernmaas-basis-20260930/SHA256SUMS-b01-b03) aufgeführt.
+Die erste Serie vom 07.10.2026 ergab 568, 693 und 919 Sekunden bis zur HTTP-Bereitschaft. Die Streuung lag fast vollständig in meiner Wartezeit bis zum manuellen Deployment, die zwischen 64 und 419 Sekunden dauerte, und die Bedienung war nur im ersten Lauf erfasst. Am 06.12.2026 habe ich die Serie deshalb mit einheitlichem Ablauf wiederholt, bei dem das Deployment unmittelbar nach dem Zustand `Ready` ausgelöst und in jedem Lauf nachgewiesen ist. Ausgewertet wird diese Wiederholungsserie. Die Belege der ersten Serie bleiben im Repository, ihre Dateien sind in der [Prüfsummenliste](messungen/laeufe/lernmaas-basis-20260930/SHA256SUMS-b01-b03) aufgeführt.
 
 **Gemeinsame Eingaben**
 
@@ -2454,12 +2412,6 @@ Die erste Serie vom 07.10.2026 ergab 568, 693 und 919 Sekunden bis zur HTTP-Bere
 | Zeitgrenzen | 1800 s Aufbau, HTTP höchstens 900 s darin; Sollintervall und Anfrage-Timeout je 2 s. MAAS-Abfragen des Beobachters höchstens 30 s, für den Abbau war keine Zeitgrenze gesetzt. |
 
 Referenzprofil, Cloud-init, Erstellungsskript, öffentlicher Schlüssel und Beobachter sind in den drei Laufordnern identisch und gegenüber der ersten Serie unverändert, ebenso Name, Architektur und Abbildsätze. Das veränderliche Feld `last_deployed` zählt nicht zur Abbildversion. Cache und Hintergrundlast wurden nicht separat gemessen.
-
-| Lauf | VM-Name | Maschinen-ID | Pool-ID |
-| --- | --- | --- | ---: |
-| b05 | `daref-01-da20260930b05` | `xecnft` | 21 |
-| b06 | `daref-01-da20260930b06` | `pbed3a` | 22 |
-| b07 | `daref-01-da20260930b07` | `pgkw88` | 23 |
 
 Die Laufkennungen tragen weiterhin das Datum der Vorbereitung.
 
@@ -2512,18 +2464,11 @@ Die [Cloud-init-Konfiguration](messungen/laeufe/aws-smoke-20261013/cloud-init-aw
 | SSH und Gast | Ubuntu, CPU-Zahl, Datenträger und Dienst geprüft; Cloud-init ohne Fehler abgeschlossen |
 | Vollständiger Abbau | 30,656 s bis zur abschliessenden Nachkontrolle |
 
-Beim SSH-Zugriff änderte sich nach einem Wechsel des Lab-Terminals dessen öffentliche Quelladresse. Die Security Group erlaubte noch die vorherige Adresse, weshalb die Verbindung scheiterte und die Hostschlüssel-Abfrage leer blieb. Ich ermittelte die neue Quelladresse, passte die Regel an und entfernte die alte Freigabe. Danach war SSH erfolgreich. Die eingehenden Ports 22 und 8080 blieben auf die jeweilige einzelne Quelladresse beschränkt. Für weitere Versuche muss der vorbereitete Zugang deshalb auch nach einem Terminalwechsel stimmen.
+Beim SSH-Zugriff hatte sich nach einem Wechsel des Lab-Terminals dessen öffentliche Quelladresse geändert. Die Verbindung gelang erst, nachdem ich die Regel der Security Group angepasst hatte. Die eingehenden Ports 22 und 8080 blieben auf die jeweilige einzelne Quelladresse beschränkt.
 
 **Ressourcenabschluss**
 
-| Ressource | Gespeicherte ID | Nachkontrolle |
-| --- | --- | --- |
-| EC2-Instanz | `i-0a0774aadaba3d3f8` | Zustand `terminated` |
-| EBS-Datenträger | `vol-081d7155d44444f52` | ID-Abfrage ohne Treffer |
-| Netzwerkinterface | `eni-0e285a28037829c01` | ID-Abfrage ohne Treffer |
-| Eigene Security Group | `sg-0bb906f137fcbca0c` | ID-Abfrage ohne Treffer |
-
-VPC, Subnetz, Internet-Gateway und Schlüsselpaar gehörten zur vorhandenen Lab-Basis und blieben bestehen. Für den Nachweistransfer wurde anschliessend ein privater S3-Bucket verwendet. Nach dem Download wurde der Bucket gelöscht. Diese spätere Bestätigung ergänzt die im Laufarchiv enthaltenen API-Abfragen des VM-Abbaus.
+Bei der Nachkontrolle war die Instanz beendet, und die ID-Abfragen nach EBS-Datenträger, Netzwerkinterface und eigener Security Group lieferten keinen Treffer. VPC, Subnetz, Internet-Gateway und Schlüsselpaar gehörten zur vorhandenen Lab-Basis und blieben bestehen. Für den Nachweistransfer wurde anschliessend ein privater S3-Bucket verwendet. Nach dem Download wurde der Bucket gelöscht. Diese spätere Bestätigung ergänzt die im Laufarchiv enthaltenen API-Abfragen des VM-Abbaus.
 
 **Einordnung und Nachweise**
 
@@ -2725,7 +2670,7 @@ In einem von zwei Gruppenläufen meldete der Abbau der zweiten Lernumgebung einm
 
 Die Live-Tests der Wiederaufnahme decken damit Ctrl+C während der Erstellung und des Abbaus sowie den harten Agentenabbruch während des Abbaus ab. Die Fortsetzung nach Timeouts in der Abbau- und Erstellungsphase ist zusätzlich automatisiert geprüft. Auch diese Läufe sind Funktionsprüfungen auf Grundlage der Konsolenausgaben.
 
-Seit Commit `9f27881` lässt die Kommandozeile `--parallel` auch auf AWS zu. Am 29.11.2026 habe ich zwei Gruppen mit je zwei Lernumgebungen und `--parallel 2` erstellt. In beiden Läufen starteten die zwei Erstellungen gleichzeitig, beide Maschinen erreichten VM- und HTTP-Bereitschaft, und der Befehl endete nach 81 s beziehungsweise 50 s. Der Abbau lief nacheinander und dauerte in beiden Läufen 399 s. Danach zeigte der Status für alle vier Maschinen `Nicht vorhanden` und keine zugehörigen Ressourcen. Die direkte AWS-Abfrage lieferte leere Listen für nicht beendete Instanzen, Volumes, Netzwerkschnittstellen und Security Groups ausser `default`. Die Dauer stammt aus den Zeitstempeln vor und nach jedem Befehl. Einen Abbruch während gleichzeitiger Starts habe ich auf AWS nicht geprüft.
+Seit Commit `9f27881` lässt die Kommandozeile `--parallel` auch auf AWS zu. Am 29.11.2026 habe ich zwei Gruppen mit je zwei Lernumgebungen und `--parallel 2` erstellt. In beiden Läufen starteten die zwei Erstellungen gleichzeitig, beide Maschinen erreichten VM- und HTTP-Bereitschaft, und der Befehl endete nach 81 s beziehungsweise 50 s. Der Abbau lief nacheinander und dauerte in beiden Läufen 399 s. Danach zeigten der Status und die direkte AWS-Abfrage für alle vier Maschinen keine Ressourcen mehr. Einen Abbruch während gleichzeitiger Starts habe ich auf AWS nicht geprüft.
 
 #### Bereitschaftsprüfung auf beiden Plattformen
 
