@@ -435,12 +435,14 @@ Im Proof of Concept lief AWS im Academy Learner Lab mit einem Guthaben von USD 5
 
 Auf AWS kostet die Referenz-VM nach der [Preisabschätzung](#364-preisabschatzung-der-referenz-vm) rund USD 0,027 je Stunde, mit der dort verwendeten Umrechnungsbasis rund CHF 0,022. Die Schätzung gilt für die Referenzgrösse des Proof of Concept mit 2 vCPU, 2 GiB Arbeitsspeicher, 12 GiB Datenträger und einem einzelnen HTTP-Dienst. Die 28 Modulprofile der gesicherten LernMAAS-Konfiguration verlangen 1 bis 4 Kerne, 2 bis 7,5 GiB Arbeitsspeicher und 8 bis 32 GB Datenträger; die Hälfte kommt mit 2 GiB aus, zehn Profile brauchen 3,5 GiB und zwei Profile 7,5 GiB. Nach der veröffentlichten Preisliste kostet die nächste Instanzgrösse mit 4 GiB rund das Doppelte und die Grösse mit 8 GiB rund das Vierfache der Referenz, dazu kommt der grössere Datenträger. Die folgende Tabelle rechnet das für eine Klasse mit 24 Maschinen und einen Unterrichtstag von vier Stunden hoch.
 
-| Szenario auf AWS | Rechenansatz | USD je Unterrichtstag | USD je Semester bei rund 9 Klassenumgebungen |
+| Szenario auf AWS | Rechenansatz | USD je Unterrichtstag | USD je Semester bei rund 9 Klassenumgebungen mit je einem Unterrichtstag |
 | --- | --- | ---: | ---: |
 | Referenzprofil, 2 GiB | 24 Maschinen, 4 h, USD 0,027 je Stunde | rund 2,60 | rund 24 |
 | Profil mit 4 GiB | rund doppelter Stundenpreis | rund 5 | rund 45 |
 | Profil mit 8 GiB | rund vierfacher Stundenpreis | rund 9 | rund 80 |
 | Vergessener Abbau, Referenzprofil | 24 Maschinen laufen eine Woche durch | rund 110 je Woche | |
+
+Die Semesterspalte rechnet mit einem Unterrichtstag je Klassenumgebung. Arbeitet eine Klasse an mehreren Unterrichtstagen auf der Umgebung, vervielfachen sich die Beträge entsprechend, bei zehn Unterrichtstagen sind es beim Referenzprofil rund USD 240.
 
 Die Beträge sind Schätzungen nach Listenpreis und keine abgerechneten Werte; Datenverkehr, Steuern und weitere Dienste sind nicht enthalten. Der grösste Kostentreiber auf AWS ist ein unterlassener Abbau: Eine Klasse, die nach dem Unterricht eine Woche weiterläuft, kostet mehr als ein ganzes Semester mit diszipliniertem Abbau. `delete` schliesst den Abbau deshalb mit einer Nachkontrolle ab, und `status` zeigt offene Läufe. Die drei formalen AWS-Läufe ergaben mit demselben Ansatz zusammen rund USD 0,014.
 
