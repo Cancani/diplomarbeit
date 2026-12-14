@@ -2829,6 +2829,8 @@ Die formalen Serien sind der Nachweis für die Ziele Z3 und Z4: je drei aufeinan
 
 Beide Serien verwendeten `modell/beispiele/referenz.yaml` mit 2 vCPU, 2048 MiB Arbeitsspeicher und 12 GiB Datenträger sowie den Commit `78d8ecd`. Die Systemuhr des Hosts war vor jedem Lauf synchronisiert. Der Name der KubeVirt-Serie trägt das Datum 05.12., die Läufe fanden am 06.12.2026 statt.
 
+Bis zum 18.11.2026 lief KubeVirt auf dl380-01 mit Software-Emulation (useEmulation: true) obwohl der Host KVM unterstützt (Abschnitt 3.1.3). In der Nacht auf den 18.11.2026 habe ich die Emulation deaktiviert. Der anschliessende Testlauf kvm-test-01 lief nachweislich mit -accel kvm und brauchte 106,479 s bis zur Bereitschaft. Der Referenzlauf vom 22.09. und der Normalablauf vom 13.11. liefen noch emuliert und brauchten für den Aufbau rund 303 und 324 s, die formalen Läufe vom 06.12. mit KVM 104 bis 109 s. Die früheren Läufe belegen deshalb nur die Funktion. Gegenüberstellung und Wirtschaftlichkeit rechnen mit dem Betrieb unter KVM.
+
 **Zeitmessung und Ergebnisse**
 
 Alle Dauern beginnen mit der Bestätigung unmittelbar vor der Eingabe des Befehls. Der Aufbau endet mit der ersten erfolgreichen Antwort des HTTP-Beobachters, der Reset mit der zweiten Bereitschaft und der Abbau mit der abgeschlossenen Nachkontrolle. Die Werte sind aus den gespeicherten Zeitstempeln berechnet, die Nachkommastellen sagen deshalb nichts über die Messgenauigkeit aus.
