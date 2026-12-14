@@ -2466,7 +2466,7 @@ Nicht jeder Versuch hat denselben Zweck. Der KubeVirt-Referenzlauf und der AWS-S
 
 #### KubeVirt-Referenzlauf
 
-Der Lauf `kv-ref-20260922-01` auf `dl380-01` bestätigte die manuelle Erstellung und Entfernung der Referenzumgebung. VM, HTTP-Dienst und SSH funktionierten. US38 ist abgeschlossen.
+Der Lauf `kv-ref-20260922-01` auf `dl380-01` bestätigte die manuelle Erstellung und Entfernung der Referenzumgebung. VM, HTTP-Dienst und SSH funktionierten.
 
 | Merkmal | Konfiguration |
 | --- | --- |
