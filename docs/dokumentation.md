@@ -2942,6 +2942,8 @@ Die Aufteilung in einen Adapter pro Plattform mit gemeinsamem Vertrag und das MC
 
 Seinen Nutzen hat MCP dort, wo ein fremder Client zugreift. Der [lesende Statusserver](#410-lesender-statuszugriff) stellt die Statusprüfung einem externen MCP-Client bereit, geprüft mit Claude Code.
 
+Die gemessene Mehrzeit gehört zu meiner Umsetzung und nicht zum Protokoll. Mein Client startet für jeden Werkzeugaufruf einen neuen Adapterprozess und baut die Verbindung neu auf. Damit steht jeder Aufruf für sich. Eine Verbindung, die über eine ganze Operation offen bleibt, habe ich nicht gebaut und nicht gemessen. Mit ihr fiele der Prozessstart nur einmal an.
+
 Die Messung umfasst eine lesende Abfrage auf KubeVirt auf einem Host. Für AWS und für schreibende Werkzeuge liegt kein Messwert vor. Im Repository liegen das [Ergebnis](messungen/laeufe/mcp-vergleich-20261207/ergebnis.json) mit allen Einzelwerten und das [Messwerkzeug](messungen/laeufe/mcp-vergleich-20261207/mcp-vergleich.py).
 
 ## 6 Zielerreichung, Fazit und Ausblick
