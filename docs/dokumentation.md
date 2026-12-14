@@ -1787,7 +1787,7 @@ Die Felder und ihre Grenzen:
 | Feld | Bedeutung und Grenze |
 | --- | --- |
 | `modelVersion` | Zeichenkette `1.0`; unbekannte Modellversionen werden abgewiesen |
-| `name` | Name der Lernumgebung aus Kleinbuchstaben, Ziffern und einzelnen Bindestrichen, beginnend mit einem Buchstaben; höchstens 63 Zeichen |
+| `name` | Name der Definition aus Kleinbuchstaben, Ziffern und einzelnen Bindestrichen, beginnend mit einem Buchstaben; höchstens 63 Zeichen. Der Name der Maschine kommt beim Aufruf aus `--name` |
 | `vm.role` | `server`; Version 1.0 beschreibt genau eine VM |
 | `vm.resources` | Ganzzahlige Mindestkapazitäten: mindestens 2 vCPU, 2048 MiB RAM und 12 GiB Systemdatenträger |
 | `vm.os` | Ubuntu `24.04` auf `x86_64`; die Release-Angabe bleibt eine Zeichenkette |
