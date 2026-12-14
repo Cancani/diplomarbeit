@@ -3400,22 +3400,19 @@ Eine tatsächlich ausgelöste Budgetwarnung wurde nicht getestet. Die später be
 
 ## Hilfsmittel
 
-Für diese Arbeit habe ich zwei KI-Werkzeuge eingesetzt:
+Für diese Arbeit habe ich zwei KI-Werkzeuge eingesetzt, Claude und ChatGPT. Die Tabelle zeigt, in welchem Teil der Arbeit, wozu und mit welcher eigenen Prüfung.
 
-- **Claude (Claude Code und Chat):** Entwurf und Überarbeitung von Code und Tests, Prüfung von Änderungen, Aufbereitung meiner Terminalausgaben, Exporte und Bildschirmfotos zu den Nachweisauszügen und Auswertungsnotizen, Formulierung und Überarbeitung der Dokumentation, Schulungsunterlagen und Schulungsseite.
-- **ChatGPT:** Textkorrektur und Formulierungshilfe.
+| In welchem Teil der Arbeit wurde das Hilfsmittel eingesetzt? | Wozu wurde das Hilfsmittel eingesetzt? | Welches Hilfsmittel wurde eingesetzt? |
+| --- | --- | --- |
+| Gesamte Dokumentation | Formulierung von Abschnitten nach eigenen Stichworten und Einholen von Verbesserungsvorschlägen zu selbst verfassten Textpassagen hinsichtlich Verständlichkeit, Aufbau und Schreibstil; Übernahme der Vorschläge nach eigener Prüfung. Gliederung, Inhalte und Aussagen stammen von mir. | Claude; ChatGPT für Textkorrektur |
+| Kapitel 3.6 bis 3.9 (Auswahl der Public Cloud, Zielarchitektur, Architekturentscheide) | Erörterung von Alternativen und Ausformulierung der Architekturentscheide im ADR-Format; Bewertung der Alternativen und Entscheid nach eigener Abwägung. Die Entscheide und ihre Begründung stammen von mir. | Claude |
+| Kapitel 4 und Repository (agent/, adapter/, modell/, gemeinsam/, tests/) | Erstellung von Entwürfen für Code und Tests nach eigenen Vorgaben zu Verhalten, Zustandsführung, Fehlerbehandlung und Abbaukontrolle sowie Prüfung von Änderungen; Durchsicht der Entwürfe, Ausführung der Tests auf dem Zielsystem und Entscheid über die Übernahme nach eigener Prüfung. | Claude |
+| Kapitel 5 und Nachweisdateien unter docs/nachweise | Kürzung und Aufbereitung eigener Terminalausgaben, Exporte und Bildschirmfotos zu Nachweisauszügen; Kontrolle der Auszüge gegen die Originalausgaben. Die Läufe habe ich selbst durchgeführt, die Rohdaten unter docs/messungen sind unverändert. | Claude |
+| Abbildungen: Risikomatrix (Abbildung 5), Diagramme zu Umgebung, Weg eines Befehls, Zeitverlauf und Medianen sowie Mermaid-Diagramme | Umsetzung eigener Inhalte und Messwerte in Diagramme nach eigenen Vorgaben zu Aussage und Darstellung; Kontrolle der Werte und Beschriftungen gegen die Rohdaten. | Claude; ChatGPT |
+| Kapitel 2.5 Schulung und Schulungsseite docs/schulung | Aufbau der Schulungsseite mit Befehlsbaukasten nach eigenem Konzept und eigenen Beispielen; Prüfung der Befehle auf dem Zielsystem. Die Schulung habe ich selbst vorbereitet und durchgeführt. | Claude |
 
-Die Läufe auf LernMAAS, KubeVirt und AWS habe ich selbst durchgeführt, und ich entscheide, welche Vorschläge ich übernehme. Jede übernommene Änderung prüfe ich anhand der Anforderungen und der Tests. Wo ein Nachweis von übermittelten oder gemeldeten Angaben spricht, stammen die Angaben von mir und die Aufbereitung vom Werkzeug.
 
-**Anforderungen und Architektur.** Die Anforderungen, die Auswahl der Public Cloud, die Zielarchitektur und die Architekturentscheide habe ich getroffen. Claude habe ich dabei als Gesprächspartner für Alternativen verwendet und für die Formulierung der ADRs; die Entscheide und ihre Begründung sind meine.
-
-**Code und Tests.** Grosse Teile des Codes von Agent, Adaptern und Tests hat Claude Code nach meinen Vorgaben entworfen. Von mir stammen die Vorgaben zu Verhalten, Zustandsführung, Fehlerbehandlung und Abbaukontrolle, die Durchsicht der Vorschläge, die Ausführung der Tests auf dem Server und der Entscheid, was übernommen wird.
-
-**Laborarbeit und Läufe.** Die Verifikation der Plattform, die Netzwerkaufnahme, das AWS-Profil mit Budget, der Fernzugang und alle Läufe auf LernMAAS, KubeVirt und AWS sind ohne Werkzeug entstanden, ebenso die Schulung und ihre Durchführung.
-
-**Messungen und Auswertung.** Messkonzept, Messplan, Zählung der Bedienhandlungen und die Auswertung der Serien habe ich selbst gemacht. Claude Code hat meine Terminalausgaben, Exporte und Bildschirmfotos zu den Nachweisdateien aufbereitet und die Diagramme nach meinen Vorgaben gezeichnet.
-
-**Dokumentation.** Gliederung, Inhalte und Aussagen der Dokumentation sind meine. Claude hat Abschnitte nach meinen Stichworten formuliert und überarbeitet und die Schulungsseite mit mir gebaut, ChatGPT hat Texte korrigiert. Was in der Dokumentation steht, habe ich gelesen und verantworte ich.
+KI habe ich in dieser Arbeit ausschliesslich als Hilfsmittel und nicht als Quelle eingesetzt. Keine Aussage der Dokumentation stützt sich auf eine KI-Antwort als Beleg, die fachlichen Aussagen sind mit den Messdaten, den Nachweisen und den Quellen im Quellenverzeichnis belegt. Jede übernommene Zeile Code und jeden übernommenen Satz habe ich gelesen, gegen Anforderungen und Tests geprüft und verantworte ich.
 
 ## Kontakt
 
