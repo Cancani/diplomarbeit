@@ -31,7 +31,7 @@ Die vollständige Projektdokumentation ist auf GitHub Pages verfügbar:
 
 | Dokument | Inhalt |
 | --- | --- |
-| [Dokumentation](./docs/dokumentation.md) | Hauptdokument mit Projektmanagement, Analyse und Konzept, Umsetzung, Tests und Messungen, Diskussion |
+| [Dokumentation](./docs/dokumentation.md) | Hauptdokument mit Projektmanagement, Analyse und Konzept, Umsetzung, Tests und Messungen, Zielerreichung, Fazit und Ausblick |
 | [Veröffentlichte Dokumentation](https://cancani.com/diplomarbeit/dokumentation/) | Dieselbe Dokumentation als Website mit Suche und Bildzoom |
 | [Runbook](./docs/runbook.md) | Betriebsunterlage mit Voraussetzungen, Bedienung, Fehlercodes, Wiederaufnahme und Abbau |
 | [Schulungsseite](https://cancani.com/diplomarbeit/schulung/) | Einführung für Lehrpersonen mit Befehlsbaukasten, Grundlage der Schulung vom 03.12.2026 |
@@ -157,7 +157,7 @@ Der Aufbau war mit dem Agenten auf beiden Plattformen kürzer als mit LernMAAS, 
 
 ![Balkendiagramm der Mediane für Aufbau und Abbau mit LernMAAS, Agent auf KubeVirt und Agent auf AWS](docs/bilder/diagramme/diagramm-mediane.png)
 
-Die Bewertung der MCP-Anbindung nach fünf Kriterien ergab 2,4 Punkte für den direkten Aufruf der Adapter und 2,2 Punkte für MCP. Jeder Werkzeugaufruf startet einen eigenen Adapterprozess; der Mehraufwand ist messbar, aber für diesen Anwendungsfall klein. Die Einordnung steht in der Dokumentation.
+Die Bewertung der MCP-Anbindung nach fünf Kriterien ergab 2,4 Punkte für den direkten Aufruf der Adapter und 2,2 Punkte für MCP. In meiner Umsetzung startet jeder Werkzeugaufruf einen eigenen Adapterprozess. Für die Verbindung auf demselben Host bringt MCP mehr Aufwand als Nutzen. Die Einordnung steht in der Dokumentation.
 
 ---
 
@@ -182,6 +182,7 @@ Die Bewertung der MCP-Anbindung nach fünf Kriterien ergab 2,4 Punkte für den d
 ├── docs/
 │   ├── dokumentation.md        Hauptdokument
 │   ├── index.md
+│   ├── runbook.md              Betriebsunterlage
 │   ├── schulung/               Schulungsseite mit Befehlsbaukasten
 │   │   └── unterlagen/         Instruktionsplanung, Lernunterlage, Präsentation
 │   ├── bilder/                 Diagramme, Terminalbilder, Screenshots, Projektmanagement
