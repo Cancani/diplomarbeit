@@ -36,7 +36,7 @@ aufraeumen() {
 stopp() {
   echo
   echo "STOPP in Zeile $1. Der Lauf $LAUF ist so nicht gültig."
-  echo "Nichts von Hand löschen. Diese Ausgabe an Claude schicken."
+  echo "Nichts von Hand löschen."
   aufraeumen
 }
 trap 'stopp $LINENO' ERR
@@ -210,4 +210,4 @@ abbau
 # 7 Zeiten anzeigen.
 auswertung || echo "Die Zeiten konnten nicht angezeigt werden. Die Dateien liegen im Laufordner."
 echo
-echo "Lauf $LAUF ist fertig. Diese Ausgabe an Claude schicken."
+echo "Lauf $LAUF ist fertig."

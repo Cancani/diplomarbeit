@@ -2,7 +2,7 @@
   "date": "2026-12-06",
   "series": "LernMAAS-Basisserie, Wiederholung vom 06.12.2026 (b05 bis b07); Probelauf b04 nicht enthalten",
   "tool": "maas-lauf.sh",
-  "tool_sha256": "53f4d7304615266cfb1aee75e51d6c1e82ff87efbc215be7134bf1d6e9893e6c",
+  "tool_sha256": "5387447ec7eb5a78e5c475ae31e43bcc17dcb973e415f5b40b2d54d2143d61b0",
   "observer": "maas-beobachten.py",
   "observer_sha256": "97491a7f3e825377da929bb79c572d7d5e76c52350835424d564d3c9a5483348",
   "full_run_folders": "ausserhalb des Repositorys; Prüfsummen aller Dateien der Laufordner in SHA256SUMS-b05-b07",
