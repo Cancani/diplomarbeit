@@ -2465,7 +2465,7 @@ US05 entfällt und erhält keinen Zeitbalken, US17 und US18 sind aus Sprint 2 vo
 | Architektur | Systemkontext, Komponentensicht und die vier ADRs aus Erhebung und Cloud-Auswahl (ADR-001 bis ADR-004) vorhanden |
 | Vorgezogene Arbeiten | Fachmodell und Modellprüfung mit JSON-Schema aus US17 und US18 umgesetzt |
 
-Vor dem Review waren 14 der ursprünglichen Sprint-1-Stories fachlich abgeschlossen, US05 war entfallen und US16 in Bearbeitung. Die Milestone-Ansicht zeigt diesen Stand mit US16 als einzigem offenen Issue, die geschlossene US05 zählt nicht als fachlich erbrachte Leistung.
+Vor dem Review waren 14 der ursprünglichen Sprint-1-Stories fachlich abgeschlossen und US16 in Bearbeitung. Die Milestone-Ansicht zeigt diesen Stand mit US16 als einzigem offenen Issue. US05 war darin bereits geschlossen, entfiel aber erst nach der Rückmeldung im Review und zählt nicht als fachlich erbrachte Leistung.
 
 ![Milestone Sprint 1 mit offener US16](bilder/projektmanagement/sprint1-us16-offen.png)
 
@@ -2508,6 +2508,7 @@ Im Gespräch wurden die Prioritäten für die weitere Umsetzung festgelegt. Bis 
 | Sprachmodell | Im Gespräch wurde eine mögliche Verwendung eines Sprachmodells angesprochen. Wir haben gemeinsam festgehalten, dass daraus keine zusätzliche Anforderung entsteht: Der Agent bleibt regelbasiert, wie es die Projektbeschreibung vorsieht. MCP wird, wie im Auftragsblatt vorgesehen, im weiteren Verlauf daraufhin bewertet, ob es sich gegenüber einer direkten Anbindung lohnt. |
 | AWS | Die AWS-Anbindung bleibt Bestandteil des Projekts. Bei der Umsetzung hat zunächst der funktionierende lokale Lebenszyklus Vorrang. |
 | Zusammenarbeit | In den bestehenden wöchentlichen 1:1-Sitzungen mit Kuno Vogt werden ungefähr zehn Minuten für den Projektstand und offene Fragen genutzt. Wichtige Ergebnisse, Fragen und Entscheidungen werden zusätzlich im gemeinsamen Teams-Kanal für alle Experten festgehalten. |
+| Projektjournal | Ein regelmässiges Wochenjournal ist nach Rückmeldung von Thanam Pangri nicht erforderlich. Den Projektstand bespreche ich in den wöchentlichen 1:1-Sitzungen mit Kuno Vogt. US05 entfällt. |
 
 Als betrieblicher Hintergrund wurde die angestrebte Ablösung der bestehenden lokalen LernMAAS-Installation besprochen. Dabei wurden die veraltete Hardware sowie der Aufwand für Erweiterung und Pflege der bestehenden Umgebung angesprochen.
 
