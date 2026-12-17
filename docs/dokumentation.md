@@ -1899,6 +1899,8 @@ Auf dl380-01 steht die benötigte Plattform bereit, und der erste VM-Versuch wur
 
 - Die übrigen Terra-Rechner bleiben adressiert und für einen späteren Mehrknotenversuch verfügbar
 
+Zurück zu [Architekturentscheide im Überblick](#36-architekturentscheide-im-uberblick)
+
 #### ADR-002: NodePort für die Erreichbarkeit des Testdienstes
 
 **Kontext und Problemstellung**
@@ -1942,6 +1944,8 @@ HTTP-Testdienst und SSH werden über einen Service vom Typ NodePort erreichbar g
 
 - Auf AWS übernimmt die Security Group mit öffentlicher Adresse die entsprechende Rolle
 
+Zurück zu [Architekturentscheide im Überblick](#36-architekturentscheide-im-uberblick)
+
 #### ADR-003: microk8s-hostpath als Speicherklasse
 
 **Kontext und Problemstellung**
@@ -1982,6 +1986,8 @@ Virtuelle Maschinen verwenden `microk8s-hostpath`.
 *Neutral*
 
 - In einem Mehrknotenbetrieb wäre lokaler Speicher weiterhin möglich, würde aber Platzierung und Ausfallsicherheit begrenzen
+
+Zurück zu [Architekturentscheide im Überblick](#36-architekturentscheide-im-uberblick)
 
 #### ADR-004: AWS als zweite Zielplattform
 
@@ -2024,6 +2030,8 @@ Der Zugang über das Academy Learner Lab ist vorhanden, und ich kenne die Plattf
 *Neutral*
 
 - Ein Wechsel auf Azure wäre ein eigener Adapter mit denselben fünf Werkzeugen
+
+Zurück zu [Architekturentscheide im Überblick](#36-architekturentscheide-im-uberblick)
 
 #### ADR-005: Eigener regelbasierter Agent statt Terraform, OpenTofu oder lerncloud
 
@@ -2074,6 +2082,8 @@ Terraform und OpenTofu decken Erstellen und Zerstören deklarativ ab und beherrs
 
 - lerncloud: https://github.com/mc-b/lerncloud
 
+Zurück zu [Architekturentscheide im Überblick](#36-architekturentscheide-im-uberblick)
+
 #### ADR-006: kubectl als Unterprozess statt Kubernetes-API-Bibliothek
 
 **Kontext und Problemstellung**
@@ -2118,6 +2128,8 @@ Auf dem Knoten ist `microk8s kubectl` vorhanden und bereits berechtigt. Der Adap
 
 - Für den Nachweis ist der Weg gleichwertig zur API-Bibliothek; die Grenze steht in der Übertragbarkeit
 
+Zurück zu [Architekturentscheide im Überblick](#36-architekturentscheide-im-uberblick)
+
 #### ADR-007: SQLite als Zustandsspeicher des Agenten
 
 **Kontext und Problemstellung**
@@ -2160,6 +2172,8 @@ SQLite ist eine Datenbank in einer einzelnen Datei, braucht keinen eigenen Serve
 *Neutral*
 
 - Schreibende Konkurrenz ist durch SQLite serialisiert, ein Lauf hat höchstens eine laufende Operation
+
+Zurück zu [Architekturentscheide im Überblick](#36-architekturentscheide-im-uberblick)
 
 #### ADR-008: MCP als Schnittstelle zwischen Agent und Adaptern
 
@@ -2208,6 +2222,8 @@ Die Projektbeschreibung setzt MCP als Protokoll und verlangt die Bewertung. Ohne
 
 - MCP-Python-SDK: https://github.com/modelcontextprotocol/python-sdk/tree/v2.3.0
 
+Zurück zu [Architekturentscheide im Überblick](#36-architekturentscheide-im-uberblick)
+
 ### Abnahmematrix der Erfolgskriterien
 
 Die Abnahmematrix ordnet jedem der sieben Erfolgskriterien des Auftragsblatts den Nachweis und das Ergebnis zu. Die Spalte Ergebnis nennt auch, was bewusst als Einschränkung bleibt.
@@ -2222,6 +2238,8 @@ Die Abnahmematrix ordnet jedem der sieben Erfolgskriterien des Auftragsblatts de
 | Bereitstellungszeit und manuelle Eingriffe für das heutige Vorgehen und den Proof of Concept protokolliert; Vorher-Nachher-Vergleich und Bewertung der MCP-Architektur dokumentiert | LernMAAS-Basisserie, Gegenüberstellung, Bewertung der MCP-Anbindung | Erfüllt mit einer Lücke in der Erfassung. Die Bedienhandlungen auf LernMAAS wurden in der Basisserie nicht einzeln gezählt, die Zahl stammt aus dem Lernlauf. |
 | Erkenntnisse und Komponenten hinsichtlich der Übertragbarkeit auf eine künftige produktive Umgebung beurteilt und dokumentiert | Übertragbarkeit in den Produktivbetrieb, Ausblick | Erfüllt. Die Einteilung der Bestandteile ist meine eigene fachliche Beurteilung, wie im dritten Review geklärt. Ergänzt ist sie um Vorschläge für ein zentrales Schulrepository und für die Zuständigkeiten, der Ausblick nennt meine Einschätzung zur Nutzung durch die TBZ. |
 
+Zurück zu [Ziele und Erfolgskriterien](#14-ziele-und-erfolgskriterien) oder [Zielerreichung](#72-zielerreichung)
+
 ### Lieferobjekte
 
 Die Projektbeschreibung nennt sechs Lieferobjekte. Die Tabelle zeigt, wo jedes zu finden ist.
@@ -2235,6 +2253,8 @@ Die Projektbeschreibung nennt sechs Lieferobjekte. Die Tabelle zeigt, wo jedes z
 | Betriebsunterlagen: Runbook für Aufbau, Bedienung, Fehleranalyse und vollständigen Abbau | Vorhanden | [Runbook](runbook.md) als eigene Seite mit Voraussetzungen, Aufbau, Bedienung, Exit- und Fehlercodes mit Massnahmen, Wiederaufnahme, Abbau mit Nachkontrolle und Grenzen |
 | Projektführung: laufend geführtes Projektjournal, Termin- und Risikokontrolle, Eigen- und Fremdleistungen | Vorhanden, Journal bewusst ersetzt | Projektstand und Berichte, Zeitplan, Aufwand und Backlog, Risiken und Änderungen, Sprintberichte, Einordnung der übernommenen Vorarbeit, Hilfsmittel |
 
+Zurück zu [Zielerreichung](#72-zielerreichung)
+
 ### Abweichungen vom Auftragsblatt
 
 An sechs Stellen weicht die Umsetzung vom Wortlaut des Auftragsblatts ab oder konkretisiert ihn. Keine davon verändert den verbindlichen Kernumfang, und alle sind in den Fachkapiteln begründet. Die Tabelle fasst sie zusammen.
@@ -2247,6 +2267,8 @@ An sechs Stellen weicht die Umsetzung vom Wortlaut des Auftragsblatts ab oder ko
 | Adapter übersetzen in Aufrufe der nativen Plattform-APIs | KubeVirt-Adapter ruft `microk8s kubectl` als Unterprozess auf, AWS-Adapter verwendet Boto3 | Für den Nachweis gleichwertig, ein Wechsel auf eine Bibliothek wäre eine Anpassung im Adapter und nicht im Agenten. ADR-006 |
 | Agent ohne Sprachmodell | Beibehalten; die im ersten Review angesprochene Verwendung eines Sprachmodells wurde nicht zur Anforderung | Im ersten Review gemeinsam festgehalten, dass daraus keine zusätzliche Anforderung entsteht. MCP wurde wie vorgesehen gegen die direkte Anbindung bewertet. Erstes Review |
 | Schulung nicht im Auftragsblatt, US35 als optionale Einführung geplant | Verbindliche Schulung mit Feedbackauswertung | Vereinbarung im zweiten Review. Schulung und Feedbackrückfluss |
+
+Zurück zu [Zielerreichung](#72-zielerreichung)
 
 ### Projektverlauf und Entscheide
 
@@ -2267,6 +2289,8 @@ Die Tabelle fasst die Stationen der Arbeit vom Start bis zur Abgabe mit den jewe
 | 07.12.2026 | Messung und Bewertung der MCP-Anbindung | Gewichte und Skala vor der Messung festgelegt; Ergebnis zugunsten des direkten Aufrufs akzeptiert |
 | 16.12.2026 | Drittes Review vor Ort | Übertragbarkeit als eigene Beurteilung mit Ausblick zur Nutzung durch die TBZ, Diplomarbeit und produktive Einführung getrennt, Stundensatz auf CHF 150 bis 180 angehoben, RASCI als eigener Vorschlag, zentrales Schulrepository als Vorschlag für die Zeit nach der Arbeit, Kolloquium als eigenständige Präsentation der gesamten Arbeit |
 | 18.12.2026 | Abgabe | Dokumentation, Management Summary und Ehrenwort abgegeben |
+
+Zurück zu [Verlauf der drei Sprints](#23-verlauf-der-drei-sprints) oder [Projektstand und Berichte](#25-projektstand-und-berichte)
 
 ### Backlog
 
@@ -2352,6 +2376,8 @@ Die Epics bündeln Initialisierung (E1), IST-Aufnahme (E2), lokale Plattform (E3
 | US36 | Dokumentation finalisieren, Management Summary, Ehrenwort | E11 | 3 | Must |
 
 Must bezeichnet die verbindlichen Ergebnisse und ihre notwendigen Arbeitsschritte. US35 war ursprünglich als ergänzende Einführung ein Should und ist seit dem zweiten Review als verbindliche Schulung ein Must, wie im Kapitel Sprint 3 beschrieben.
+
+Zurück zu [Zeitplan, Aufwand und Backlog](#22-zeitplan-aufwand-und-backlog)
 
 ### Sprintberichte
 
@@ -2479,6 +2505,8 @@ Im Gespräch wurden die Prioritäten für die weitere Umsetzung festgelegt. Bis 
 
 Als betrieblicher Hintergrund wurde die angestrebte Ablösung der bestehenden lokalen LernMAAS-Installation besprochen. Dabei wurden die veraltete Hardware sowie der Aufwand für Erweiterung und Pflege der bestehenden Umgebung angesprochen.
 
+Zurück zu [Verlauf der drei Sprints](#23-verlauf-der-drei-sprints)
+
 #### Sprint 2
 
 ##### Sprint 2 Planung
@@ -2567,6 +2595,8 @@ Die Experten beurteilten die Präsentation und das strukturierte Vorgehen sehr p
 | Zuständigkeiten | Die RASCI-Zuordnung wird mit den beteiligten Personen besprochen und fertiggestellt. |
 | Umfang und Abschluss | Der Projektantrag bleibt Grundlage des Umfangs. Der Scope-Freeze am 04.12.2026 bleibt bestehen. Messungen und Auswertung erfolgen gemäss Roadmap. |
 
+Zurück zu [Verlauf der drei Sprints](#23-verlauf-der-drei-sprints)
+
 #### Sprint 3
 
 ##### Sprint 3 Planung
@@ -2631,6 +2661,8 @@ Keine Rückmeldung meldet einen Fehler des Agenten. Am Code ändert sich deshalb
 
 US35 ist damit von einer optionalen Einführung zu einer verbindlichen Schulung mit Feedbackauswertung geworden. Die ursprüngliche Schätzung von 3 SP für US35 bleibt als Planstand bestehen. Den ergänzten Aufwand habe ich nicht neu bewertet.
 
+Zurück zu [Schulung](#24-schulung)
+
 ##### Sprint 3 Retrospektive
 
 ![Starfish-Retrospektive zu Sprint 3](bilder/projektmanagement/sprint3-retrospektive.png)
@@ -2689,6 +2721,8 @@ Die Tabelle ordnet den Rückmeldungen meine Massnahmen zu.
 
 Mit der Abgabe ist auch US36 mit Management Summary und ehrenwörtlicher Erklärung abgeschlossen.
 
+Zurück zu [Verlauf der drei Sprints](#23-verlauf-der-drei-sprints) oder [Projektstand und Berichte](#25-projektstand-und-berichte)
+
 ### Risiken im Detail
 
 | ID | Risiko | EW | AW | Wert | Behandlung und Auslöser | Stand |
@@ -2704,6 +2738,8 @@ Mit der Abgabe ist auch US36 mit Management Summary und ehrenwörtlicher Erklär
 | R09 | Änderungen im MCP-Umfeld | 3 | 3 | 9 | Verwendete Versionen festschreiben und Adaptervertrag klein halten. Inkompatible Änderungen zuerst im isolierten Test prüfen. | Beobachtet |
 | R10 | Weniger Zeit durch Krankheit oder berufliche Engpässe | 3 | 4 | 12 | Wochenkapazität prüfen. Wenn zwei Wochen lang wesentliche Sprintaufgaben nicht vorankommen, Planung und optionale Ausarbeitung prüfen und den Firmenexperten informieren. | Beobachtet |
 | R11 | Remote-Zugang fällt nach Neustart oder Netzwerkänderung aus | 3 | 4 | 12 | Adressierung und DHCP-Zuordnung abstimmen. Vor Änderungen Konfiguration sichern; anschliessend WireGuard, SSH und Clusterzugang prüfen. | Beobachtet |
+
+Zurück zu [Risiken und Änderungen](#26-risiken-und-anderungen)
 
 ### Zuständigkeiten nach RASCI
 
@@ -2738,6 +2774,8 @@ In der Tabelle steht HF für die HF-Leitung, ID für den Informatikdienst, WB f�
 
 </div>
 
+Zurück zu [Schulrepository und Zuständigkeiten](#63-schulrepository-und-zustandigkeiten)
+
 ### Bildnachweise zum AWS-Lauf
 
 Den Ablauf mit create, status und delete auf AWS habe ich mit der Laufkennung `aws-demo-01` wiederholt und dabei die AWS-Konsole aufgenommen. Der Agent bestätigte Security Group, EC2-Instanz, Netzwerkschnittstelle und EBS-Datenträger und meldete die HTTP-Bereitschaft nach weniger als einer Minute. Die Konsole zeigt die laufende Instanz, die vom Agenten gesetzten Tags und die Security Group mit je einer Regel für TCP 8080 und TCP 22 auf die Agentenadresse. Nach delete steht die Instanz auf `terminated`, Security Group und Datenträger sind entfernt. Öffentliche Adressen und die Konto-ID sind in den Bildern abgedeckt.
@@ -2765,6 +2803,8 @@ Den Ablauf mit create, status und delete auf AWS habe ich mit der Laufkennung `a
 ![EC2-Konsole mit der Instanz aws-demo-01 im Zustand Terminated ohne Adressen](bilder/screenshots/aws-konsole-instanz-terminated.png)
 
 <small id="abb-35"><em>Abbildung 35: Instanz aws-demo-01 nach dem Abbau im Zustand terminated</em></small>
+
+Zurück zu [Funktionsprüfungen auf KubeVirt und AWS](#56-funktionsprufungen-auf-kubevirt-und-aws)
 
 ### Vorversuche
 
@@ -2846,6 +2886,8 @@ Das [HTTP-Protokoll](messungen/laeufe/aws-smoke-20261013/http-create.jsonl), die
 
 HTTP wurde alle fünf Sekunden geprüft, und der Startmarker hat Sekundenauflösung. Bedienzeit und Handlungszahl wurden nicht erfasst. Der Test enthält direkte CLI-Bedienung und einen korrigierenden Eingriff bei SSH, und Reset wurde nicht geprüft. Er bestätigt die Machbarkeit in der Cloud, zählt aber nicht zur formalen PoC-Serie. Die [damalige Budgetaufnahme](messungen/laeufe/aws-smoke-20261013/budget-nach-test.txt) wird durch den späteren Kostenstand bei der Auswahl der Public-Cloud-Plattform ergänzt.
 
+Zurück zu [IST-Analyse der heutigen Bereitstellung](#32-ist-analyse-der-heutigen-bereitstellung) oder [Referenz-Lernumgebung auf KubeVirt](#42-referenz-lernumgebung-auf-kubevirt)
+
 ### Messprotokollvorlage
 
 Jeder Lauf wird nach derselben Vorlage protokolliert, damit sich die Läufe später Zeile für Zeile vergleichen lassen. Fehlende Daten werden als fehlend gekennzeichnet, und die Ressourcen vor und nach einem Reset werden getrennt zugeordnet. Ein Laufprotokoll enthält folgende Angaben:
@@ -2860,6 +2902,8 @@ Jeder Lauf wird nach derselben Vorlage protokolliert, damit sich die Läufe spä
 | Bedienaufwand | Aktive Zeit und Handlungszahl je Phase sowie zusätzliche Fehlerkorrekturen |
 | Ressourcenabschluss | Ressourcentyp, ID, Abhängigkeiten und Endzustand für beide Erstellungen; bekannte Restressourcen bei Fehlern |
 | Ergebnis | Erfolg oder Fehler, Abweichungen, Kosten soweit verfügbar und Verweise auf die Rohprotokolle |
+
+Zurück zu [IST-Analyse der heutigen Bereitstellung](#32-ist-analyse-der-heutigen-bereitstellung)
 
 ## Verzeichnisse
 
