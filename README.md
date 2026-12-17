@@ -31,7 +31,7 @@ Die vollständige Projektdokumentation ist auf GitHub Pages verfügbar:
 
 | Dokument | Inhalt |
 | --- | --- |
-| [Dokumentation](./docs/dokumentation.md) | Hauptdokument mit Projektmanagement, Analyse und Konzept, Umsetzung, Tests und Messungen, Zielerreichung, Fazit und Ausblick |
+| [Dokumentation](./docs/dokumentation.md) | Hauptdokument mit Projektmanagement, Analyse und Konzept, Umsetzung, Ergebnissen, Übertragbarkeit und Wirtschaftlichkeit, Fazit und Ausblick |
 | [Veröffentlichte Dokumentation](https://cancani.com/diplomarbeit/dokumentation/) | Dieselbe Dokumentation als Website mit Suche und Bildzoom |
 | [Runbook](./docs/runbook.md) | Betriebsunterlage mit Voraussetzungen, Bedienung, Fehlercodes, Wiederaufnahme und Abbau |
 | [Schulungsseite](https://cancani.com/diplomarbeit/schulung/) | Einführung für Lehrpersonen mit Befehlsbaukasten, Grundlage der Schulung vom 03.12.2026 |
@@ -60,7 +60,7 @@ Die Arbeit beantwortet zwei Fragen:
 | --- | --- | --- | --- |
 | Sprint 1 | 14.09. bis 18.10.2026 | Ausgangsmessungen, lokaler Referenzlauf, AWS-Smoke-Test, Architekturentwurf | ![status](https://img.shields.io/badge/done-brightgreen?style=flat-square) |
 | Sprint 2 | 19.10. bis 15.11.2026 | Modell und Agent, lokaler Lebenszyklus, automatisiertes create, status und delete auf AWS | ![status](https://img.shields.io/badge/done-brightgreen?style=flat-square) |
-| Sprint 3 | 16.11. bis 18.12.2026 | AWS-Reset und Wiederaufnahme, sechs formale PoC-Läufe, Schulung, Bewertung, Abgabe | ![status](https://img.shields.io/badge/in_progress-blue?style=flat-square) |
+| Sprint 3 | 16.11. bis 18.12.2026 | AWS-Reset und Wiederaufnahme, sechs formale PoC-Läufe, Schulung, Bewertung, Abgabe | ![status](https://img.shields.io/badge/done-brightgreen?style=flat-square) |
 
 ---
 

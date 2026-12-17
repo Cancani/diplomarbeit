@@ -1,6 +1,6 @@
 # Runbook: Aufbau, Bedienung, Fehleranalyse und Abbau
 
-Dieses Runbook fasst zusammen, was für den Betrieb des Agenten nötig ist: die Voraussetzungen, der Aufbau einer Arbeitsumgebung, die Bedienung der vier Befehle, die Fehleranalyse mit allen Exit- und Fehlercodes, die Wiederaufnahme nach einem Abbruch sowie der Abbau mit Nachkontrolle. Es richtet sich an eine Person, die den Agenten auf dem Server bedient, ohne die ganze Dokumentation zu lesen. Die Begründungen und Nachweise stehen in der [Dokumentation](dokumentation.md), vor allem in den Kapiteln zum [Lebenszyklus](dokumentation.md#47-lebenszyklus-und-fehlerbehandlung), zur [Bedienung auf der lokalen Plattform](dokumentation.md#48-bedienung-auf-der-lokalen-plattform) und zum [AWS-Adapter](dokumentation.md#49-aws-adapter-und-ec2-betrieb). Die Befehle in diesem Runbook entsprechen dem abgegebenen Code im Repository.
+Dieses Runbook fasst zusammen, was für den Betrieb des Agenten nötig ist: die Voraussetzungen, der Aufbau einer Arbeitsumgebung, die Bedienung der vier Befehle, die Fehleranalyse mit allen Exit- und Fehlercodes, die Wiederaufnahme nach einem Abbruch sowie der Abbau mit Nachkontrolle. Es richtet sich an eine Person, die den Agenten auf dem Server bedient, ohne die ganze Dokumentation zu lesen. Die Begründungen und Nachweise stehen in der [Dokumentation](dokumentation.md), vor allem in den Kapiteln zum [Lebenszyklus](dokumentation.md#48-lebenszyklus-und-fehlerbehandlung), zur [Bedienung auf der lokalen Plattform](dokumentation.md#41-bedienung-auf-der-lokalen-plattform) und zum [AWS-Adapter](dokumentation.md#49-aws-adapter-und-ec2-betrieb). Die Befehle in diesem Runbook entsprechen dem abgegebenen Code im Repository.
 
 ## Voraussetzungen
 
@@ -14,7 +14,7 @@ Der erprobte Betriebsweg führt per SSH auf den Clusterknoten `dl380-01`. Dort l
 | AWS-Zugang | AWS-Profil `diplomarbeit` mit den Zugangsdaten des Academy Learner Labs. Die Zugangsdaten sind temporär und müssen nach jedem Start der Lab-Sitzung im Profil erneuert werden. Region ist `us-east-1`. |
 | AWS-Konfiguration | Lokale Datei `~/.config/diplomarbeit/aws.yaml` ausserhalb des Repositorys mit erwartetem Konto, VPC, Subnetz und öffentlicher Adresse des Agentenhosts als `/32`. Ohne diese vier Angaben sind nur Bestandsabfragen möglich. |
 | Schlüssel | Nur wer sich per SSH in der Lernumgebung anmelden will, braucht den privaten Schlüssel zum öffentlichen Schlüssel aus der YAML-Definition. Für create, status, reset und delete ist er nicht nötig. |
-| Kostenkontrolle | Das AWS-Budget `diplomarbeit-gesamt` mit zwei Warnschwellen ist eingerichtet; Budget, Warnungen und Kostenstand sind nur in der AWS-Konsole sichtbar, wie im Kapitel [Budgetwarnungen und Kostenstand](dokumentation.md#363-budgetwarnungen-und-kostenstand) beschrieben. |
+| Kostenkontrolle | Das AWS-Budget `diplomarbeit-gesamt` mit zwei Warnschwellen ist eingerichtet; Budget, Warnungen und Kostenstand sind nur in der AWS-Konsole sichtbar, wie im Kapitel [Budgetwarnungen und Kostenstand](dokumentation.md#budgetwarnungen-und-kostenstand) beschrieben. |
 
 Der Agent liest seine Einstellungen aus einer Konfigurationsdatei mit der Zustandsdatei und den Adaptern. Ohne `--config` wählt er anhand der Plattform eine Standardkonfiguration.
 
@@ -206,7 +206,7 @@ Erwartet werden leere Listen; bei den Security Groups bleibt nur `default`. Been
 
 ## Grenzen des Betriebs
 
-Der Agent ist ein Proof of Concept, und einige Grenzen gelten bewusst. Sie sind in der Dokumentation begründet und im Kapitel [Übertragbarkeit in den Produktivbetrieb](dokumentation.md#63-ubertragbarkeit-in-den-produktivbetrieb) eingeordnet.
+Der Agent ist ein Proof of Concept, und einige Grenzen gelten bewusst. Sie sind in der Dokumentation begründet und im Kapitel [Übertragbarkeit in den Produktivbetrieb](dokumentation.md#61-ubertragbarkeit-in-den-produktivbetrieb) eingeordnet.
 
 - Höchstens 30 Läufe je Zustandsdatei sind reserviert oder vorhanden; begonnene, bereite, im Abbau befindliche und fehlgeschlagene Läufe zählen mit. Auf KubeVirt begrenzt die Quota zusätzlich VMs und VMIs auf je 30. Die Zahl ist eine festgelegte Obergrenze und keine gemessene Kapazität des Hosts.
 - Auf AWS startet der Adapter ausschliesslich `t3.small` in `us-east-1`. Definitionen mit mehr als zwei vCPU oder 2048 MiB RAM, also auch das Profil m426, werden vor dem Speichern abgewiesen.

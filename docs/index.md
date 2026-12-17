@@ -6,7 +6,7 @@ Auftraggeber ist der Informatikdienst der Technischen Berufsschule Zürich. Die 
 
 ## Inhalt der Website
 
-- [Dokumentation](dokumentation.md): das Hauptdokument mit Projektmanagement, Analyse und Konzept, Umsetzung, Tests und Messungen sowie Zielerreichung, Fazit und Ausblick.
+- [Dokumentation](dokumentation.md): das Hauptdokument mit Projektmanagement, Analyse und Konzept, Umsetzung, Ergebnissen, Übertragbarkeit und Wirtschaftlichkeit sowie Fazit und Ausblick.
 - [Runbook](runbook.md): Voraussetzungen, Aufbau der Arbeitsumgebung, Bedienung der vier Befehle, Fehleranalyse, Wiederaufnahme nach Abbruch sowie Abbau mit Nachkontrolle.
 - [Schulung](schulung/index.html): Einführung für Lehrpersonen mit Befehlsbaukasten, Grundlage der Schulung vom 03.12.2026, mit den Unterlagen zum Herunterladen.
 - [Repository](https://github.com/Cancani/diplomarbeit): Agent, Adapter, JSON-Schema, Tests und die Messläufe mit Prüfsummen auf GitHub.
