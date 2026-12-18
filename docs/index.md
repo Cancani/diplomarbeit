@@ -12,6 +12,7 @@ Auftraggeber ist der Informatikdienst der Technischen Berufsschule Zürich. Die 
 - [Schulung](schulung/index.html): Einführung für Lehrpersonen mit Befehlsbaukasten.
 - [Schulungsunterlagen](schulung/index.html#unterlagen): Benutzerinstruktionsplanung, Lernunterlage und Präsentation der Schulung zum Herunterladen.
 - [Repository](https://github.com/Cancani/diplomarbeit): Agent, Adapter, JSON-Schema, Tests sowie Messläufe und Nachweise mit Prüfsummen.
+- [Projektboard](https://github.com/users/Cancani/projects/7): Backlog mit User Stories, Sprints und Status der Arbeit auf GitHub.
 
 ## Schnelleinstieg
 

@@ -37,6 +37,7 @@ Die Projektdokumentation ist als Website unter [cancani.com/diplomarbeit](https:
 | Fachmodell | JSON-Schema der plattformneutralen Lernumgebungsdefinition | [JSON-Schema](./modell/lernumgebung-v1.schema.json) | – |
 | Messläufe | Ergebnisse, Zeiten, Laufangaben und Prüfsummen der formalen Serien | [Ordner](./docs/messungen/laeufe/) | – |
 | Nachweise | Nachweisauszüge der Messungen und Prüfungen mit Prüfsummen | [Ordner](./docs/nachweise/) | – |
+| Projektboard | Backlog mit User Stories, Sprints und Status der Arbeit | [GitHub Projects](https://github.com/users/Cancani/projects/7) | [Registerkarte Projektboard](https://github.com/users/Cancani/projects/7) |
 
 ---
 
