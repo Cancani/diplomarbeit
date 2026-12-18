@@ -4,11 +4,13 @@ Diese Website gehört zur Diplomarbeit «Agentenbasierte Hybrid-Cloud-Bereitstel
 
 Auftraggeber ist der Informatikdienst der Technischen Berufsschule Zürich. Die Arbeit beantwortet zwei Fragen: ob sich eine reduzierte Lernumgebung mit derselben Definition auf beiden Plattformen bereitstellen lässt, und welchen Nutzen und welchen zusätzlichen Aufwand MCP gegenüber direkten Aufrufen der Adapter bringt.
 
-## Inhalt der Website
+## Unterlagen
 
-- [Dokumentation](dokumentation.md): das Hauptdokument mit Projektmanagement, Analyse und Konzept, Umsetzung, Ergebnissen, Übertragbarkeit und Wirtschaftlichkeit sowie Fazit und Ausblick.
-- [Runbook](runbook.md): Voraussetzungen, Aufbau der Arbeitsumgebung, Bedienung der vier Befehle, Fehleranalyse, Wiederaufnahme nach Abbruch sowie Abbau mit Nachkontrolle.
-- [Schulung](schulung/index.html): Einführung für Lehrpersonen mit Befehlsbaukasten, Grundlage der Schulung vom 03.12.2026, mit den Unterlagen zum Herunterladen.
-- [Repository](https://github.com/Cancani/diplomarbeit): Agent, Adapter, JSON-Schema, Tests und die Messläufe mit Prüfsummen auf GitHub.
+- [Management Summary](F_DA_Management%20Summary%20Efekan%20Demirci%20ITCNE24.pdf): Kurzfassung für die Geschäftsleitung mit Ausgangslage, Ergebnissen und Empfehlungen (PDF).
+- [Dokumentation](dokumentation.md): Hauptdokument mit Projektmanagement, Analyse und Konzept, Umsetzung, Ergebnissen, Übertragbarkeit, Wirtschaftlichkeit, Fazit und Ausblick.
+- [Runbook](runbook.md): Betriebsunterlage mit Voraussetzungen, Bedienung, Fehleranalyse, Wiederaufnahme und Abbau.
+- [Schulung](schulung/index.html): Einführung für Lehrpersonen mit Befehlsbaukasten.
+- [Schulungsunterlagen](schulung/index.html#unterlagen): Benutzerinstruktionsplanung, Lernunterlage und Präsentation der Schulung zum Herunterladen.
+- [Repository](https://github.com/Cancani/diplomarbeit): Agent, Adapter, JSON-Schema, Tests sowie Messläufe und Nachweise mit Prüfsummen.
 
 Die Website wird bei jeder Änderung auf dem Hauptzweig des Repositorys neu gebaut und zeigt deshalb immer den Inhalt des Hauptzweigs.

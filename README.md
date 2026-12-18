@@ -25,19 +25,18 @@
 
 ## Dokumentation
 
-Die vollständige Projektdokumentation ist auf GitHub Pages verfügbar:
+Die Projektdokumentation ist als Website unter [cancani.com/diplomarbeit](https://cancani.com/diplomarbeit/) veröffentlicht. Die Tabelle nennt alle Unterlagen der Arbeit, jeweils mit der Datei im Repository und der Seite auf der Website.
 
-**GitHub Pages:** [https://cancani.com/diplomarbeit/](https://cancani.com/diplomarbeit/)
-
-| Dokument | Inhalt |
-| --- | --- |
-| [Dokumentation](./docs/dokumentation.md) | Hauptdokument mit Projektmanagement, Analyse und Konzept, Umsetzung, Ergebnissen, Übertragbarkeit und Wirtschaftlichkeit, Fazit und Ausblick |
-| [Veröffentlichte Dokumentation](https://cancani.com/diplomarbeit/dokumentation/) | Dieselbe Dokumentation als Website mit Suche und Bildzoom |
-| [Runbook](./docs/runbook.md) | Betriebsunterlage mit Voraussetzungen, Bedienung, Fehlercodes, Wiederaufnahme und Abbau |
-| [Schulungsseite](https://cancani.com/diplomarbeit/schulung/) | Einführung für Lehrpersonen mit Befehlsbaukasten, Grundlage der Schulung vom 03.12.2026 |
-| [Schulungsunterlagen](./docs/schulung/unterlagen/) | Instruktionsplanung, Lernunterlage und Präsentation der Schulung vom 03.12.2026 |
-| [Fachmodell](./modell/lernumgebung-v1.schema.json) | JSON-Schema der plattformneutralen Lernumgebungsdefinition |
-| [Messläufe](./docs/messungen/laeufe/) | Ergebnisse, Zeiten, Laufangaben und Prüfsummen der formalen Serien |
+| Unterlage | Inhalt | Repository | Website |
+| --- | --- | --- | --- |
+| Management Summary | Kurzfassung für die Geschäftsleitung mit Ausgangslage, Ergebnissen und Empfehlungen | [PDF](./docs/F_DA_Management%20Summary%20Efekan%20Demirci%20ITCNE24.pdf) | [PDF](https://cancani.com/diplomarbeit/F_DA_Management%20Summary%20Efekan%20Demirci%20ITCNE24.pdf) |
+| Dokumentation | Hauptdokument mit Projektmanagement, Analyse und Konzept, Umsetzung, Ergebnissen, Übertragbarkeit, Wirtschaftlichkeit, Fazit und Ausblick | [Markdown](./docs/dokumentation.md) | [Seite](https://cancani.com/diplomarbeit/dokumentation/) |
+| Runbook | Betriebsunterlage mit Voraussetzungen, Bedienung, Fehleranalyse, Wiederaufnahme und Abbau | [Markdown](./docs/runbook.md) | [Seite](https://cancani.com/diplomarbeit/runbook/) |
+| Schulung | Einführung für Lehrpersonen mit Befehlsbaukasten | [HTML](./docs/schulung/index.html) | [Seite](https://cancani.com/diplomarbeit/schulung/) |
+| Schulungsunterlagen | Benutzerinstruktionsplanung, Lernunterlage und Präsentation der Schulung | [Ordner](./docs/schulung/unterlagen/) | [Abschnitt Unterlagen](https://cancani.com/diplomarbeit/schulung/#unterlagen) |
+| Fachmodell | JSON-Schema der plattformneutralen Lernumgebungsdefinition | [JSON-Schema](./modell/lernumgebung-v1.schema.json) | – |
+| Messläufe | Ergebnisse, Zeiten, Laufangaben und Prüfsummen der formalen Serien | [Ordner](./docs/messungen/laeufe/) | – |
+| Nachweise | Nachweisauszüge der Messungen und Prüfungen mit Prüfsummen | [Ordner](./docs/nachweise/) | – |
 
 ---
 
@@ -181,6 +180,7 @@ Die Bewertung der MCP-Anbindung nach fünf Kriterien ergab 2,4 Punkte für den d
 ├── tests/                      Fünf Testdateien je Baustein mit Fixtures für Adapter und Prozessschutz
 ├── docs/
 │   ├── dokumentation.md        Hauptdokument
+│   ├── F_DA_Management Summary Efekan Demirci ITCNE24.pdf Management Summary als PDF
 │   ├── index.md
 │   ├── runbook.md              Betriebsunterlage
 │   ├── schulung/               Schulungsseite mit Befehlsbaukasten
