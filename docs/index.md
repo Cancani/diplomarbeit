@@ -13,4 +13,18 @@ Auftraggeber ist der Informatikdienst der Technischen Berufsschule Zürich. Die 
 - [Schulungsunterlagen](schulung/index.html#unterlagen): Benutzerinstruktionsplanung, Lernunterlage und Präsentation der Schulung zum Herunterladen.
 - [Repository](https://github.com/Cancani/diplomarbeit): Agent, Adapter, JSON-Schema, Tests sowie Messläufe und Nachweise mit Prüfsummen.
 
+## Schnelleinstieg
+
+Wer nicht die ganze Dokumentation lesen will, findet hier die wichtigsten Stellen:
+
+- [Ergebnis im Überblick](dokumentation.md#51-ergebnis-im-uberblick): was der Proof of Concept auf beiden Plattformen erreicht hat.
+- [Vergleich mit LernMAAS](dokumentation.md#54-vergleich-mit-lernmaas): Aufbau- und Abbauzeiten gegenüber dem heutigen Verfahren.
+- [Bewertung der MCP-Anbindung](dokumentation.md#55-bewertung-der-mcp-anbindung): Nutzen und Aufwand von MCP gegenüber direkten Aufrufen.
+- [Übertragbarkeit in den Produktivbetrieb](dokumentation.md#61-ubertragbarkeit-in-den-produktivbetrieb): was für einen Einsatz an der TBZ bleibt und was angepasst werden muss.
+- [Wirtschaftliche Betrachtung](dokumentation.md#62-wirtschaftliche-betrachtung): Kosten und Nutzen, Ressourcen, Skalierbarkeit und Nachhaltigkeit.
+- [Zielerreichung](dokumentation.md#72-zielerreichung): Erfolgskriterien mit Nachweis, ergänzt durch die [Abnahmematrix der Erfolgskriterien](dokumentation.md#abnahmematrix-der-erfolgskriterien).
+- [Fazit und Ausblick](dokumentation.md#7-fazit-und-ausblick): Antworten auf die zwei Fragen und Empfehlungen für die Weiterentwicklung.
+- [Architekturentscheide (ADRs)](dokumentation.md#architekturentscheide-adrs): die wichtigsten technischen Entscheide mit Begründung.
+- [Bedienung im Runbook](runbook.md#bedienung): die vier Befehle create, status, reset und delete im Betrieb.
+
 Die Website wird bei jeder Änderung auf dem Hauptzweig des Repositorys neu gebaut und zeigt deshalb immer den Inhalt des Hauptzweigs.

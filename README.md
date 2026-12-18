@@ -40,6 +40,22 @@ Die Projektdokumentation ist als Website unter [cancani.com/diplomarbeit](https:
 
 ---
 
+## Schnelleinstieg
+
+Wer nicht die ganze Dokumentation lesen will, findet hier die wichtigsten Stellen:
+
+- [Ergebnis im Überblick](https://cancani.com/diplomarbeit/dokumentation/#51-ergebnis-im-uberblick): was der Proof of Concept auf beiden Plattformen erreicht hat.
+- [Vergleich mit LernMAAS](https://cancani.com/diplomarbeit/dokumentation/#54-vergleich-mit-lernmaas): Aufbau- und Abbauzeiten gegenüber dem heutigen Verfahren.
+- [Bewertung der MCP-Anbindung](https://cancani.com/diplomarbeit/dokumentation/#55-bewertung-der-mcp-anbindung): Nutzen und Aufwand von MCP gegenüber direkten Aufrufen.
+- [Übertragbarkeit in den Produktivbetrieb](https://cancani.com/diplomarbeit/dokumentation/#61-ubertragbarkeit-in-den-produktivbetrieb): was für einen Einsatz an der TBZ bleibt und was angepasst werden muss.
+- [Wirtschaftliche Betrachtung](https://cancani.com/diplomarbeit/dokumentation/#62-wirtschaftliche-betrachtung): Kosten und Nutzen, Ressourcen, Skalierbarkeit und Nachhaltigkeit.
+- [Zielerreichung](https://cancani.com/diplomarbeit/dokumentation/#72-zielerreichung): Erfolgskriterien mit Nachweis, ergänzt durch die [Abnahmematrix der Erfolgskriterien](https://cancani.com/diplomarbeit/dokumentation/#abnahmematrix-der-erfolgskriterien).
+- [Fazit und Ausblick](https://cancani.com/diplomarbeit/dokumentation/#7-fazit-und-ausblick): Antworten auf die zwei Fragen und Empfehlungen für die Weiterentwicklung.
+- [Architekturentscheide (ADRs)](https://cancani.com/diplomarbeit/dokumentation/#architekturentscheide-adrs): die wichtigsten technischen Entscheide mit Begründung.
+- [Bedienung im Runbook](https://cancani.com/diplomarbeit/runbook/#bedienung): die vier Befehle create, status, reset und delete im Betrieb.
+
+---
+
 ## Kurzbeschreibung
 
 Die Technische Berufsschule Zürich stellt für den Unterricht virtuelle Übungsumgebungen bereit. Das heutige Verfahren mit MAAS und LernMAAS ist auf die lokale Infrastruktur abgestimmt. Für eine Bereitstellung auf einer anderen Plattform müssten die technischen Aufrufe und Teile der Konfiguration angepasst werden.
@@ -51,6 +67,8 @@ Die Arbeit beantwortet zwei Fragen:
 1. Lässt sich eine reduzierte Lernumgebung mit derselben Definition auf KubeVirt und AWS bereitstellen?
 2. Welchen Nutzen und welchen zusätzlichen Aufwand bringt MCP gegenüber direkten Aufrufen der Plattformadapter?
 
+Die Ziele und die Erfolgskriterien dazu stehen in der Dokumentation unter [Ziele und Erfolgskriterien](https://cancani.com/diplomarbeit/dokumentation/#14-ziele-und-erfolgskriterien).
+
 ---
 
 ## Sprint Status
@@ -60,6 +78,8 @@ Die Arbeit beantwortet zwei Fragen:
 | Sprint 1 | 14.09. bis 18.10.2026 | Ausgangsmessungen, lokaler Referenzlauf, AWS-Smoke-Test, Architekturentwurf | ![status](https://img.shields.io/badge/done-brightgreen?style=flat-square) |
 | Sprint 2 | 19.10. bis 15.11.2026 | Modell und Agent, lokaler Lebenszyklus, automatisiertes create, status und delete auf AWS | ![status](https://img.shields.io/badge/done-brightgreen?style=flat-square) |
 | Sprint 3 | 16.11. bis 18.12.2026 | AWS-Reset und Wiederaufnahme, sechs formale PoC-Läufe, Schulung, Bewertung, Abgabe | ![status](https://img.shields.io/badge/done-brightgreen?style=flat-square) |
+
+Wie die Sprints verlaufen sind, beschreibt die Dokumentation unter [Verlauf der drei Sprints](https://cancani.com/diplomarbeit/dokumentation/#23-verlauf-der-drei-sprints).
 
 ---
 
@@ -79,7 +99,7 @@ flowchart TD
     Status["MCP-Statusserver, nur lesend"] --> Zustand
 ```
 
-Ein Erstellungsbefehl durchläuft immer dieselben Stationen: Modell prüfen, Auftrag speichern, Ressourcen über den Adapter anlegen, Kennungen sichern und den HTTP-Testdienst prüfen, bis er antwortet.
+Ein Erstellungsbefehl durchläuft immer dieselben Stationen: Modell prüfen, Auftrag speichern, Ressourcen über den Adapter anlegen, Kennungen sichern und den HTTP-Testdienst prüfen, bis er antwortet. Die ganze Architektur beschreibt die Dokumentation unter [Zielarchitektur](https://cancani.com/diplomarbeit/dokumentation/#35-zielarchitektur), die Begründungen stehen in den [Architekturentscheiden (ADRs)](https://cancani.com/diplomarbeit/dokumentation/#architekturentscheide-adrs).
 
 ![Sequenzdiagramm mit Bedienperson, Agent, MCP-Adapter, Plattform und Lernumgebung](docs/bilder/diagramme/sequenz-weg-eines-befehls.png)
 
@@ -132,7 +152,7 @@ python -m agent status --name cloud-01
 python -m agent delete --name cloud-01
 ```
 
-Die Plattform wird nur bei `create` gewählt. `status`, `reset` und `delete` lesen sie aus dem gespeicherten Lauf. Mit `--count` und `--parallel` entstehen mehrere Lernumgebungen als Gruppe, mit `--json` liefert jeder Befehl eine maschinenlesbare Ausgabe. Nach einem Abbruch nennt die Ausgabe eine Operationskennung, mit der derselbe Befehl den Auftrag fortsetzt.
+Die Plattform wird nur bei `create` gewählt. `status`, `reset` und `delete` lesen sie aus dem gespeicherten Lauf. Mit `--count` und `--parallel` entstehen mehrere Lernumgebungen als Gruppe, mit `--json` liefert jeder Befehl eine maschinenlesbare Ausgabe. Nach einem Abbruch nennt die Ausgabe eine Operationskennung, mit der derselbe Befehl den Auftrag fortsetzt. Voraussetzungen, Fehleranalyse und Wiederaufnahme beschreibt das [Runbook](https://cancani.com/diplomarbeit/runbook/).
 
 Die Tests laufen ohne Cluster und ohne AWS-Konto:
 
@@ -145,18 +165,18 @@ python scripts/check-repository.py
 
 ## Ergebnisse in Kürze
 
-Auf beiden Plattformen bestanden je drei aufeinanderfolgende Läufe mit create, reset und delete ohne manuelle Korrektur. Die Tabelle zeigt die Mediane für die Referenzumgebung mit einer VM.
+Auf beiden Plattformen bestanden je drei aufeinanderfolgende Läufe mit create, reset und delete ohne manuelle Korrektur. Die Tabelle zeigt die Mediane für die Referenzumgebung mit einer VM. Alle Läufe stehen unter [Formale PoC-Serien](https://cancani.com/diplomarbeit/dokumentation/#53-formale-poc-serien), die Einordnung unter [Vergleich mit LernMAAS](https://cancani.com/diplomarbeit/dokumentation/#54-vergleich-mit-lernmaas).
 
 | Phase | LernMAAS | Agent auf KubeVirt | Agent auf AWS |
 | --- | ---: | ---: | ---: |
 | Aufbau bis HTTP-Bereitschaft | 532 s (515 s ohne manuelles Deployment) | 106 s | 61 s |
 | Endgültiger Abbau mit Nachkontrolle | 17 s | 47 s | 228 s |
 
-Der Aufbau war mit dem Agenten auf beiden Plattformen kürzer als mit LernMAAS, der Abbau dauerte länger, weil der Agent auf den Endzustand aller Ressourcen wartet. Im LernMAAS-Aufbau stecken rund 17 Sekunden, in denen das Deployment in der Oberfläche von Hand ausgelöst wird; das Diagramm zeigt den Wert ohne diesen Bedienabschnitt. Die Verfahren liefen auf unterschiedlicher Infrastruktur; die Werte beschreiben den beobachteten Ablauf und sind kein reiner Leistungsvergleich der Plattformen.
+Der Aufbau war mit dem Agenten auf beiden Plattformen kürzer als mit LernMAAS, der Abbau dauerte länger, weil der Agent auf den Endzustand aller Ressourcen wartet. Im LernMAAS-Aufbau stecken rund 17 Sekunden, in denen das Deployment in der Oberfläche von Hand ausgelöst wird. Das Diagramm zeigt den Wert ohne diesen Bedienabschnitt. Die Verfahren liefen auf unterschiedlicher Infrastruktur. Die Werte beschreiben den beobachteten Ablauf und sind kein reiner Leistungsvergleich der Plattformen.
 
 ![Balkendiagramm der Mediane für Aufbau und Abbau mit LernMAAS, Agent auf KubeVirt und Agent auf AWS](docs/bilder/diagramme/diagramm-mediane.png)
 
-Die Bewertung der MCP-Anbindung nach fünf Kriterien ergab 2,4 Punkte für den direkten Aufruf der Adapter und 2,2 Punkte für MCP. In meiner Umsetzung startet jeder Werkzeugaufruf einen eigenen Adapterprozess. Für die Verbindung auf demselben Host bringt MCP mehr Aufwand als Nutzen. Die Einordnung steht in der Dokumentation.
+Die Bewertung der MCP-Anbindung nach fünf Kriterien ergab 2,4 Punkte für den direkten Aufruf der Adapter und 2,2 Punkte für MCP. In meiner Umsetzung startet jeder Werkzeugaufruf einen eigenen Adapterprozess. Für die Verbindung auf demselben Host bringt MCP mehr Aufwand als Nutzen. Die Einordnung steht unter [Bewertung der MCP-Anbindung](https://cancani.com/diplomarbeit/dokumentation/#55-bewertung-der-mcp-anbindung).
 
 ---
 
